@@ -1,0 +1,48 @@
+{
+  "pollutant": "CO",
+  "model": {
+    "name": "s5p_co_baseline",
+    "version": "v1.2.0"
+  },
+  "created_at": "2026-11-13T15:36:25Z",
+  "holdout": {
+    "path": "s5p_co_baseline_v1.2.0.holdout.csv",
+    "cell_months": 102322,
+    "periods": [
+      "2025-01",
+      "2026-10"
+    ],
+    "min_baseline_years": 3
+  },
+  "checks": [
+    {
+      "reference": "firms",
+      "dataset": "FIRMS (MODIS Collection 6 active fires, NASA LANCE)",
+      "asset": "FIRMS",
+      "independence": "independent sensor (MODIS Terra/Aqua thermal)",
+      "quantity": "fire-pixel-days per 27.75 km cell and month (confidence >= 50)",
+      "test": "flagged vs unflagged cell-months: odds of >= 1 fire detection, stratified by month",
+      "result": {
+        "n_cell_months": 102322,
+        "n_flagged": 34,
+        "p_exposed_given_flagged": 0.3235,
+        "p_exposed_given_unflagged": 0.2424,
+        "odds_ratio_mh": 1.1,
+        "ci95": [
+          0.445,
+          2.24
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "inconclusive: no significant association",
+      "caveat": "Stratifying by month removes the national fire season, not each cell's own fire regime; fires are one of several possible drivers, so association supports plausibility, not attribution.",
+      "kind": "detector"
+    }
+  ],
+  "status": "detector not validated (inconclusive)",
+  "what_this_is_not": "Not an accuracy, precision or recall estimate: there are no labelled events. Ground monitors (CPCB/OpenAQ) are not used because no API key is configured; satellite columns would also not be directly comparable to surface concentrations.",
+  "not_available": {
+    "surface_monitors": "CPCB / OpenAQ need API keys (not configured)",
+    "independent_columns": "no independent NO2 / SO2 / HCHO / CO column product is available in the configured Earth Engine catalogue"
+  }
+}

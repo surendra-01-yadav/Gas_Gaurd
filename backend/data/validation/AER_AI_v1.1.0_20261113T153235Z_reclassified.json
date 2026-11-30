@@ -1,0 +1,89 @@
+{
+  "pollutant": "AER_AI",
+  "model": {
+    "name": "s5p_aer_ai_baseline",
+    "version": "v1.1.0"
+  },
+  "created_at": "2026-11-13T15:30:37Z",
+  "holdout": {
+    "path": "s5p_aer_ai_baseline_v1.1.0.holdout.csv",
+    "cell_months": 102322,
+    "periods": [
+      "2025-01",
+      "2026-10"
+    ],
+    "min_baseline_years": 3
+  },
+  "checks": [
+    {
+      "reference": "firms",
+      "dataset": "FIRMS (MODIS Collection 6 active fires, NASA LANCE)",
+      "asset": "FIRMS",
+      "independence": "independent sensor (MODIS Terra/Aqua thermal)",
+      "quantity": "fire-pixel-days per 27.75 km cell and month (confidence >= 50)",
+      "test": "flagged vs unflagged cell-months: odds of >= 1 fire detection, stratified by month",
+      "result": {
+        "n_cell_months": 102322,
+        "n_flagged": 237,
+        "p_exposed_given_flagged": 0.0506,
+        "p_exposed_given_unflagged": 0.2429,
+        "odds_ratio_mh": 1.136,
+        "ci95": [
+          0.516,
+          1.943
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "inconclusive: no significant association",
+      "caveat": "Stratifying by month removes the national fire season, not each cell's own fire regime; fires are one of several possible drivers, so association supports plausibility, not attribution.",
+      "kind": "detector"
+    },
+    {
+      "reference": "modis_aod",
+      "dataset": "MODIS Terra monthly atmosphere L3 (MOD08_M3, C6.1)",
+      "asset": "MODIS/061/MOD08_M3",
+      "independence": "independent instrument (MODIS Terra); different quantity (AOD, not absorbing index)",
+      "quantity": "Aerosol_Optical_Depth_Land_Ocean_Mean_Mean x 0.001",
+      "test": "monthly aerosol index vs MODIS AOD per cell",
+      "result": {
+        "n": 92556,
+        "pearson_r": 0.008,
+        "spearman_rho": 0.013
+      },
+      "verdict": "inconclusive: no monthly association between the absorbing index and total AOD (different quantities; not a contradiction)",
+      "caveat": "The absorbing aerosol index responds to absorbing aerosol (smoke, dust) and aerosol height; AOD counts all aerosol. Only a partial correlation is expected.",
+      "kind": "measurement"
+    },
+    {
+      "reference": "modis_aod",
+      "dataset": "MODIS Terra monthly atmosphere L3 (MOD08_M3, C6.1)",
+      "asset": "MODIS/061/MOD08_M3",
+      "independence": "independent instrument (MODIS Terra); different quantity (AOD, not absorbing index)",
+      "quantity": "Aerosol_Optical_Depth_Land_Ocean_Mean_Mean x 0.001",
+      "test": "flagged vs unflagged: odds of MODIS AOD in the top decile, stratified by month",
+      "result": {
+        "n_cell_months": 92556,
+        "n_flagged": 179,
+        "p_exposed_given_flagged": 0.4022,
+        "p_exposed_given_unflagged": 0.0993,
+        "odds_ratio_mh": 5.097,
+        "ci95": [
+          3.56,
+          7.852
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "consistent: flagged cell-months are significantly more often co-located with the independent signal",
+      "caveat": "Different quantities; plausibility only.",
+      "kind": "detector"
+    }
+  ],
+  "status": "detector consistent with independent evidence",
+  "what_this_is_not": "Not an accuracy, precision or recall estimate: there are no labelled events. Ground monitors (CPCB/OpenAQ) are not used because no API key is configured; satellite columns would also not be directly comparable to surface concentrations.",
+  "not_available": {
+    "surface_monitors": "CPCB / OpenAQ need API keys (not configured)",
+    "independent_columns": "no independent NO2 / SO2 / HCHO / CO column product is available in the configured Earth Engine catalogue"
+  },
+  "reclassified_at": "2026-11-13T15:32:35Z",
+  "reclassification_note": "Status rule revised: measurement checks and detector checks are reported separately."
+}

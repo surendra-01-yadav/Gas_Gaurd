@@ -1,0 +1,3200 @@
+{
+  "label_policy": "matched_pure",
+  "test_period": [
+    "2025-07",
+    "2025-12"
+  ],
+  "results": {
+    "matched_pure": {
+      "rows": 2698,
+      "positives": 29,
+      "prevalence": 0.01075,
+      "xgboost_v2.1": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.01464,
+        "accuracy": 0.9318,
+        "precision": 0.0064,
+        "recall": 0.0345,
+        "f1": 0.0108,
+        "roc_auc": 0.4957,
+        "average_precision": 0.0112,
+        "brier": 0.01068,
+        "confusion_matrix": {
+          "tn": 2513,
+          "fp": 156,
+          "fn": 28,
+          "tp": 1
+        },
+        "false_positive_rate": 0.0584,
+        "pr_curve": [
+          {
+            "threshold": 0.00052,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00155,
+            "precision": 0.0111,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00189,
+            "precision": 0.0108,
+            "recall": 0.931
+          },
+          {
+            "threshold": 0.00219,
+            "precision": 0.0105,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.00242,
+            "precision": 0.0094,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.00258,
+            "precision": 0.0096,
+            "recall": 0.6897
+          },
+          {
+            "threshold": 0.00281,
+            "precision": 0.0103,
+            "recall": 0.6897
+          },
+          {
+            "threshold": 0.00303,
+            "precision": 0.0106,
+            "recall": 0.6552
+          },
+          {
+            "threshold": 0.00336,
+            "precision": 0.0108,
+            "recall": 0.6207
+          },
+          {
+            "threshold": 0.0037,
+            "precision": 0.011,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.0041,
+            "precision": 0.0119,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.00452,
+            "precision": 0.0113,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00504,
+            "precision": 0.0114,
+            "recall": 0.4828
+          },
+          {
+            "threshold": 0.00554,
+            "precision": 0.0117,
+            "recall": 0.4483
+          },
+          {
+            "threshold": 0.00607,
+            "precision": 0.0119,
+            "recall": 0.4138
+          },
+          {
+            "threshold": 0.00658,
+            "precision": 0.0121,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 0.00719,
+            "precision": 0.0099,
+            "recall": 0.2759
+          },
+          {
+            "threshold": 0.00787,
+            "precision": 0.0112,
+            "recall": 0.2759
+          },
+          {
+            "threshold": 0.0085,
+            "precision": 0.013,
+            "recall": 0.2759
+          },
+          {
+            "threshold": 0.00922,
+            "precision": 0.0099,
+            "recall": 0.1724
+          },
+          {
+            "threshold": 0.01004,
+            "precision": 0.0098,
+            "recall": 0.1379
+          },
+          {
+            "threshold": 0.01134,
+            "precision": 0.0065,
+            "recall": 0.069
+          },
+          {
+            "threshold": 0.01325,
+            "precision": 0.0099,
+            "recall": 0.069
+          },
+          {
+            "threshold": 0.01646,
+            "precision": 0.0098,
+            "recall": 0.0345
+          },
+          {
+            "threshold": 0.03371,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0017,
+            "observed_rate": 0.0118,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0025,
+            "observed_rate": 0.0148,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.003,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0038,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0052,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.007,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0093,
+            "observed_rate": 0.0178,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0154,
+            "observed_rate": 0.0059,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.0556,
+            "roc_auc_vs_all_negatives": 0.4897
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.5054
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.0417,
+            "roc_auc": 0.4189
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.0,
+            "roc_auc": 0.5604
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.0345
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8621,
+            "2025-08": 0.6746,
+            "2025-09": 0.2466,
+            "2025-10": 0.4367,
+            "2025-11": 0.7412,
+            "2025-12": 0.4736
+          }
+        },
+        "inference_ms_per_cell": 0.0599
+      },
+      "random_forest_v2.1": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.01379,
+        "accuracy": 0.9885,
+        "precision": 0.25,
+        "recall": 0.0345,
+        "f1": 0.0606,
+        "roc_auc": 0.5334,
+        "average_precision": 0.0297,
+        "brier": 0.01066,
+        "confusion_matrix": {
+          "tn": 2666,
+          "fp": 3,
+          "fn": 28,
+          "tp": 1
+        },
+        "false_positive_rate": 0.0011,
+        "pr_curve": [
+          {
+            "threshold": 9e-05,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00207,
+            "precision": 0.0108,
+            "recall": 0.931
+          },
+          {
+            "threshold": 0.00245,
+            "precision": 0.0105,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.00281,
+            "precision": 0.011,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.00312,
+            "precision": 0.0116,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.00339,
+            "precision": 0.0122,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.00361,
+            "precision": 0.0113,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.00384,
+            "precision": 0.0115,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.00414,
+            "precision": 0.0116,
+            "recall": 0.6897
+          },
+          {
+            "threshold": 0.00457,
+            "precision": 0.0105,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.00504,
+            "precision": 0.0113,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.00538,
+            "precision": 0.0114,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.0057,
+            "precision": 0.0124,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.00598,
+            "precision": 0.0126,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00627,
+            "precision": 0.0139,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00657,
+            "precision": 0.0144,
+            "recall": 0.4828
+          },
+          {
+            "threshold": 0.00691,
+            "precision": 0.0127,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 0.00723,
+            "precision": 0.0132,
+            "recall": 0.3448
+          },
+          {
+            "threshold": 0.00768,
+            "precision": 0.0093,
+            "recall": 0.2069
+          },
+          {
+            "threshold": 0.00827,
+            "precision": 0.0111,
+            "recall": 0.2069
+          },
+          {
+            "threshold": 0.00882,
+            "precision": 0.0069,
+            "recall": 0.1034
+          },
+          {
+            "threshold": 0.0095,
+            "precision": 0.0093,
+            "recall": 0.1034
+          },
+          {
+            "threshold": 0.01023,
+            "precision": 0.0092,
+            "recall": 0.069
+          },
+          {
+            "threshold": 0.01114,
+            "precision": 0.0183,
+            "recall": 0.069
+          },
+          {
+            "threshold": 0.01425,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0017,
+            "observed_rate": 0.0118,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.003,
+            "observed_rate": 0.003,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0038,
+            "observed_rate": 0.0148,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.005,
+            "observed_rate": 0.0089,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.006,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.007,
+            "observed_rate": 0.0208,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0085,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0108,
+            "observed_rate": 0.0089,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.0556,
+            "roc_auc_vs_all_negatives": 0.4806
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.6198
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.0417,
+            "roc_auc": 0.4802
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.0,
+            "roc_auc": 0.5593
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.0345
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.7931,
+            "2025-08": 0.4921,
+            "2025-09": 0.5914,
+            "2025-10": 0.4116,
+            "2025-11": 0.6896,
+            "2025-12": 0.5242
+          }
+        },
+        "inference_ms_per_cell": 0.154
+      },
+      "logistic_v2.1": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.01299,
+        "accuracy": 0.8907,
+        "precision": 0.0146,
+        "recall": 0.1379,
+        "f1": 0.0264,
+        "roc_auc": 0.5434,
+        "average_precision": 0.0149,
+        "brier": 0.01066,
+        "confusion_matrix": {
+          "tn": 2399,
+          "fp": 270,
+          "fn": 25,
+          "tp": 4
+        },
+        "false_positive_rate": 0.1012,
+        "pr_curve": [
+          {
+            "threshold": 0.00021,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00137,
+            "precision": 0.0108,
+            "recall": 0.9655
+          },
+          {
+            "threshold": 0.00172,
+            "precision": 0.0113,
+            "recall": 0.9655
+          },
+          {
+            "threshold": 0.002,
+            "precision": 0.0119,
+            "recall": 0.9655
+          },
+          {
+            "threshold": 0.00227,
+            "precision": 0.0116,
+            "recall": 0.8966
+          },
+          {
+            "threshold": 0.00253,
+            "precision": 0.0112,
+            "recall": 0.8276
+          },
+          {
+            "threshold": 0.00283,
+            "precision": 0.0109,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.00316,
+            "precision": 0.0099,
+            "recall": 0.6552
+          },
+          {
+            "threshold": 0.00354,
+            "precision": 0.0094,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.00394,
+            "precision": 0.0101,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.00434,
+            "precision": 0.0102,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.00482,
+            "precision": 0.0109,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.00521,
+            "precision": 0.0111,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00567,
+            "precision": 0.0121,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00623,
+            "precision": 0.0133,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00683,
+            "precision": 0.0148,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00751,
+            "precision": 0.0167,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.00828,
+            "precision": 0.0165,
+            "recall": 0.4483
+          },
+          {
+            "threshold": 0.0091,
+            "precision": 0.0148,
+            "recall": 0.3448
+          },
+          {
+            "threshold": 0.00998,
+            "precision": 0.016,
+            "recall": 0.3103
+          },
+          {
+            "threshold": 0.01101,
+            "precision": 0.0133,
+            "recall": 0.2069
+          },
+          {
+            "threshold": 0.0121,
+            "precision": 0.0118,
+            "recall": 0.1379
+          },
+          {
+            "threshold": 0.01388,
+            "precision": 0.0177,
+            "recall": 0.1379
+          },
+          {
+            "threshold": 0.01699,
+            "precision": 0.0175,
+            "recall": 0.069
+          },
+          {
+            "threshold": 0.06038,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0015,
+            "observed_rate": 0.003,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0024,
+            "observed_rate": 0.0178,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0034,
+            "observed_rate": 0.0148,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0046,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.006,
+            "observed_rate": 0.0,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.008,
+            "observed_rate": 0.0148,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0105,
+            "observed_rate": 0.0178,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0168,
+            "observed_rate": 0.0119,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.1667,
+            "roc_auc_vs_all_negatives": 0.5143
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.0909,
+            "roc_auc_vs_all_negatives": 0.5909
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.125,
+            "roc_auc": 0.4469
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.2,
+            "roc_auc": 0.5256
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.1379
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.931,
+            "2025-08": 0.4365,
+            "2025-09": 0.4307,
+            "2025-10": 0.5091,
+            "2025-11": 0.7835,
+            "2025-12": 0.6402
+          }
+        },
+        "inference_ms_per_cell": 0.0337
+      },
+      "s5p_ch4_plume_xgb_v2.0.1": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.05455,
+        "accuracy": 0.788,
+        "precision": 0.0178,
+        "recall": 0.3448,
+        "f1": 0.0338,
+        "roc_auc": 0.6548,
+        "average_precision": 0.0279,
+        "brier": 0.01543,
+        "confusion_matrix": {
+          "tn": 2116,
+          "fp": 553,
+          "fn": 19,
+          "tp": 10
+        },
+        "false_positive_rate": 0.2072,
+        "pr_curve": [
+          {
+            "threshold": 0.012,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01221,
+            "precision": 0.0112,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01239,
+            "precision": 0.0113,
+            "recall": 0.9655
+          },
+          {
+            "threshold": 0.01258,
+            "precision": 0.0119,
+            "recall": 0.9655
+          },
+          {
+            "threshold": 0.01282,
+            "precision": 0.012,
+            "recall": 0.931
+          },
+          {
+            "threshold": 0.01309,
+            "precision": 0.0122,
+            "recall": 0.8966
+          },
+          {
+            "threshold": 0.01339,
+            "precision": 0.0124,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.0138,
+            "precision": 0.0131,
+            "recall": 0.8621
+          },
+          {
+            "threshold": 0.01428,
+            "precision": 0.0122,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.01488,
+            "precision": 0.0124,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.01564,
+            "precision": 0.0133,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.01665,
+            "precision": 0.0144,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.01802,
+            "precision": 0.0156,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.01991,
+            "precision": 0.017,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02231,
+            "precision": 0.0187,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02506,
+            "precision": 0.0208,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02954,
+            "precision": 0.0222,
+            "recall": 0.6897
+          },
+          {
+            "threshold": 0.03513,
+            "precision": 0.0203,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.04354,
+            "precision": 0.0178,
+            "recall": 0.4138
+          },
+          {
+            "threshold": 0.05468,
+            "precision": 0.0178,
+            "recall": 0.3448
+          },
+          {
+            "threshold": 0.07344,
+            "precision": 0.02,
+            "recall": 0.3103
+          },
+          {
+            "threshold": 0.09589,
+            "precision": 0.0207,
+            "recall": 0.2414
+          },
+          {
+            "threshold": 0.1357,
+            "precision": 0.0265,
+            "recall": 0.2069
+          },
+          {
+            "threshold": 0.21236,
+            "precision": 0.0351,
+            "recall": 0.1379
+          },
+          {
+            "threshold": 0.49364,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0123,
+            "observed_rate": 0.003,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.013,
+            "observed_rate": 0.0089,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0141,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0162,
+            "observed_rate": 0.0,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0212,
+            "observed_rate": 0.0,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0329,
+            "observed_rate": 0.0267,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0652,
+            "observed_rate": 0.0148,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.194,
+            "observed_rate": 0.0208,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.2778,
+            "roc_auc_vs_all_negatives": 0.688
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.4545,
+            "roc_auc_vs_all_negatives": 0.6004
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.4167,
+            "roc_auc": 0.5444
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.0,
+            "roc_auc": 0.5926
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.3448
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.7931,
+            "2025-08": 0.3968,
+            "2025-09": 0.5674,
+            "2025-10": 0.6983,
+            "2025-11": 0.8715,
+            "2025-12": 0.7648
+          }
+        },
+        "inference_ms_per_cell": 0.0393
+      },
+      "s5p_ch4_plume_rf_v2.0.1": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.03902,
+        "accuracy": 0.6371,
+        "precision": 0.0192,
+        "recall": 0.6552,
+        "f1": 0.0374,
+        "roc_auc": 0.6148,
+        "average_precision": 0.0209,
+        "brier": 0.02397,
+        "confusion_matrix": {
+          "tn": 1700,
+          "fp": 969,
+          "fn": 10,
+          "tp": 19
+        },
+        "false_positive_rate": 0.3631,
+        "pr_curve": [
+          {
+            "threshold": 0.01267,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.0133,
+            "precision": 0.0106,
+            "recall": 0.931
+          },
+          {
+            "threshold": 0.01387,
+            "precision": 0.0107,
+            "recall": 0.8966
+          },
+          {
+            "threshold": 0.0146,
+            "precision": 0.0099,
+            "recall": 0.7931
+          },
+          {
+            "threshold": 0.01555,
+            "precision": 0.0104,
+            "recall": 0.7931
+          },
+          {
+            "threshold": 0.01637,
+            "precision": 0.0109,
+            "recall": 0.7931
+          },
+          {
+            "threshold": 0.01737,
+            "precision": 0.0111,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.01857,
+            "precision": 0.0117,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.01989,
+            "precision": 0.0124,
+            "recall": 0.7586
+          },
+          {
+            "threshold": 0.0213,
+            "precision": 0.0127,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02307,
+            "precision": 0.0136,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02538,
+            "precision": 0.0146,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.02833,
+            "precision": 0.0158,
+            "recall": 0.7241
+          },
+          {
+            "threshold": 0.0308,
+            "precision": 0.0164,
+            "recall": 0.6897
+          },
+          {
+            "threshold": 0.03445,
+            "precision": 0.0172,
+            "recall": 0.6552
+          },
+          {
+            "threshold": 0.03871,
+            "precision": 0.0191,
+            "recall": 0.6552
+          },
+          {
+            "threshold": 0.04332,
+            "precision": 0.0192,
+            "recall": 0.5862
+          },
+          {
+            "threshold": 0.04983,
+            "precision": 0.0168,
+            "recall": 0.4483
+          },
+          {
+            "threshold": 0.05946,
+            "precision": 0.0166,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 0.06987,
+            "precision": 0.0199,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 0.08969,
+            "precision": 0.0203,
+            "recall": 0.3103
+          },
+          {
+            "threshold": 0.12303,
+            "precision": 0.021,
+            "recall": 0.2414
+          },
+          {
+            "threshold": 0.1805,
+            "precision": 0.0315,
+            "recall": 0.2414
+          },
+          {
+            "threshold": 0.31698,
+            "precision": 0.0268,
+            "recall": 0.1034
+          },
+          {
+            "threshold": 0.95474,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0134,
+            "observed_rate": 0.0148,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0157,
+            "observed_rate": 0.0059,
+            "n": 338
+          },
+          {
+            "mean_predicted": 0.0189,
+            "observed_rate": 0.0,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0239,
+            "observed_rate": 0.003,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0324,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0466,
+            "observed_rate": 0.0237,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.0816,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.2887,
+            "observed_rate": 0.0208,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.7222,
+            "roc_auc_vs_all_negatives": 0.6578
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.5455,
+            "roc_auc_vs_all_negatives": 0.5446
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.7083,
+            "roc_auc": 0.5413
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.4,
+            "roc_auc": 0.5431
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.6552
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 1.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8621,
+            "2025-08": 0.0754,
+            "2025-09": 0.4105,
+            "2025-10": 0.7608,
+            "2025-11": 0.9331,
+            "2025-12": 0.6745
+          }
+        },
+        "inference_ms_per_cell": 0.1099
+      },
+      "baseline_local_enhancement_only": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 32.63605,
+        "accuracy": 0.9785,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.5219,
+        "average_precision": 0.0121,
+        "brier": null,
+        "confusion_matrix": {
+          "tn": 2640,
+          "fp": 29,
+          "fn": 29,
+          "tp": 0
+        },
+        "false_positive_rate": 0.0109,
+        "pr_curve": [
+          {
+            "threshold": -96.5855,
+            "precision": 0.0107,
+            "recall": 1.0
+          },
+          {
+            "threshold": -16.19913,
+            "precision": 0.0112,
+            "recall": 1.0
+          },
+          {
+            "threshold": -9.50438,
+            "precision": 0.0113,
+            "recall": 0.9655
+          },
+          {
+            "threshold": -6.91675,
+            "precision": 0.0106,
+            "recall": 0.8621
+          },
+          {
+            "threshold": -5.2845,
+            "precision": 0.0102,
+            "recall": 0.7931
+          },
+          {
+            "threshold": -4.15114,
+            "precision": 0.0103,
+            "recall": 0.7586
+          },
+          {
+            "threshold": -3.269,
+            "precision": 0.0108,
+            "recall": 0.7586
+          },
+          {
+            "threshold": -2.56562,
+            "precision": 0.0115,
+            "recall": 0.7586
+          },
+          {
+            "threshold": -1.93488,
+            "precision": 0.0116,
+            "recall": 0.7241
+          },
+          {
+            "threshold": -1.31071,
+            "precision": 0.0118,
+            "recall": 0.6897
+          },
+          {
+            "threshold": -0.81225,
+            "precision": 0.0107,
+            "recall": 0.5862
+          },
+          {
+            "threshold": -0.32262,
+            "precision": 0.0109,
+            "recall": 0.5517
+          },
+          {
+            "threshold": 0.18262,
+            "precision": 0.0112,
+            "recall": 0.5172
+          },
+          {
+            "threshold": 0.65913,
+            "precision": 0.0114,
+            "recall": 0.4828
+          },
+          {
+            "threshold": 1.11837,
+            "precision": 0.0108,
+            "recall": 0.4138
+          },
+          {
+            "threshold": 1.58875,
+            "precision": 0.011,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 2.18312,
+            "precision": 0.0123,
+            "recall": 0.3793
+          },
+          {
+            "threshold": 2.77357,
+            "precision": 0.0128,
+            "recall": 0.3448
+          },
+          {
+            "threshold": 3.39288,
+            "precision": 0.015,
+            "recall": 0.3448
+          },
+          {
+            "threshold": 4.27625,
+            "precision": 0.0162,
+            "recall": 0.3103
+          },
+          {
+            "threshold": 5.44525,
+            "precision": 0.0157,
+            "recall": 0.2414
+          },
+          {
+            "threshold": 7.10317,
+            "precision": 0.012,
+            "recall": 0.1379
+          },
+          {
+            "threshold": 9.8525,
+            "precision": 0.0045,
+            "recall": 0.0345
+          },
+          {
+            "threshold": 15.68262,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "threshold": 110.552,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": -17.0291,
+            "observed_rate": 0.0118,
+            "n": 338
+          },
+          {
+            "mean_predicted": -4.7169,
+            "observed_rate": 0.0089,
+            "n": 338
+          },
+          {
+            "mean_predicted": -2.1753,
+            "observed_rate": 0.0059,
+            "n": 337
+          },
+          {
+            "mean_predicted": -0.5108,
+            "observed_rate": 0.0148,
+            "n": 337
+          },
+          {
+            "mean_predicted": 0.8527,
+            "observed_rate": 0.0119,
+            "n": 337
+          },
+          {
+            "mean_predicted": 2.4438,
+            "observed_rate": 0.003,
+            "n": 337
+          },
+          {
+            "mean_predicted": 4.9122,
+            "observed_rate": 0.0178,
+            "n": 337
+          },
+          {
+            "mean_predicted": 16.1662,
+            "observed_rate": 0.0119,
+            "n": 337
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 18,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.5752
+          },
+          "new_sites": {
+            "positives": 11,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.4349
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 24,
+            "recall": 0.0,
+            "roc_auc": 0.5239
+          },
+          "other_regions": {
+            "positives": 5,
+            "recall": 0.0,
+            "roc_auc": 0.5361
+          },
+          "positives_with_tanager": {
+            "positives": 29,
+            "recall": 0.0
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8621,
+            "2025-08": 0.4841,
+            "2025-09": 0.4789,
+            "2025-10": 0.5185,
+            "2025-11": 0.5754,
+            "2025-12": 0.5053
+          }
+        }
+      },
+      "reference_site_history_rule (no satellite data)": {
+        "n": 2698,
+        "positives": 29,
+        "prevalence": 0.01075,
+        "threshold": 0.5,
+        "accuracy": 0.9944,
+        "precision": 0.8182,
+        "recall": 0.6207,
+        "f1": 0.7059,
+        "roc_auc": 0.8096,
+        "average_precision": 0.5119,
+        "brier": 0.00556,
+        "confusion_matrix": {
+          "tn": 2665,
+          "fp": 4,
+          "fn": 11,
+          "tp": 18
+        },
+        "false_positive_rate": 0.0015
+      },
+      "baseline_isolation_forest_v1.0.0": {
+        "roc_auc": 0.4989,
+        "average_precision": 0.0106,
+        "note": "Anomaly score used as a ranking against plume labels; the Isolation Forest never saw labels."
+      }
+    },
+    "v2_original": {
+      "rows": 2883,
+      "positives": 86,
+      "prevalence": 0.02983,
+      "xgboost_v2.1": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.01464,
+        "accuracy": 0.9154,
+        "precision": 0.0753,
+        "recall": 0.1628,
+        "f1": 0.1029,
+        "roc_auc": 0.6028,
+        "average_precision": 0.0565,
+        "brier": 0.02939,
+        "confusion_matrix": {
+          "tn": 2625,
+          "fp": 172,
+          "fn": 72,
+          "tp": 14
+        },
+        "false_positive_rate": 0.0615,
+        "pr_curve": [
+          {
+            "threshold": 0.00052,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00157,
+            "precision": 0.0306,
+            "recall": 0.9884
+          },
+          {
+            "threshold": 0.00191,
+            "precision": 0.0303,
+            "recall": 0.9419
+          },
+          {
+            "threshold": 0.00219,
+            "precision": 0.0314,
+            "recall": 0.9302
+          },
+          {
+            "threshold": 0.00243,
+            "precision": 0.0297,
+            "recall": 0.8256
+          },
+          {
+            "threshold": 0.00261,
+            "precision": 0.0315,
+            "recall": 0.814
+          },
+          {
+            "threshold": 0.00284,
+            "precision": 0.0329,
+            "recall": 0.7907
+          },
+          {
+            "threshold": 0.0031,
+            "precision": 0.0345,
+            "recall": 0.7674
+          },
+          {
+            "threshold": 0.0034,
+            "precision": 0.0339,
+            "recall": 0.6977
+          },
+          {
+            "threshold": 0.00375,
+            "precision": 0.034,
+            "recall": 0.6512
+          },
+          {
+            "threshold": 0.00414,
+            "precision": 0.036,
+            "recall": 0.6395
+          },
+          {
+            "threshold": 0.00458,
+            "precision": 0.0374,
+            "recall": 0.6163
+          },
+          {
+            "threshold": 0.00512,
+            "precision": 0.0391,
+            "recall": 0.593
+          },
+          {
+            "threshold": 0.00568,
+            "precision": 0.0421,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.0062,
+            "precision": 0.0444,
+            "recall": 0.5581
+          },
+          {
+            "threshold": 0.00677,
+            "precision": 0.045,
+            "recall": 0.5116
+          },
+          {
+            "threshold": 0.00737,
+            "precision": 0.047,
+            "recall": 0.4767
+          },
+          {
+            "threshold": 0.008,
+            "precision": 0.0471,
+            "recall": 0.4186
+          },
+          {
+            "threshold": 0.00866,
+            "precision": 0.0516,
+            "recall": 0.3953
+          },
+          {
+            "threshold": 0.00938,
+            "precision": 0.0497,
+            "recall": 0.314
+          },
+          {
+            "threshold": 0.01024,
+            "precision": 0.055,
+            "recall": 0.2791
+          },
+          {
+            "threshold": 0.01158,
+            "precision": 0.0693,
+            "recall": 0.2674
+          },
+          {
+            "threshold": 0.0136,
+            "precision": 0.0769,
+            "recall": 0.1977
+          },
+          {
+            "threshold": 0.01688,
+            "precision": 0.0991,
+            "recall": 0.1279
+          },
+          {
+            "threshold": 0.03371,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0017,
+            "observed_rate": 0.0194,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0025,
+            "observed_rate": 0.0277,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.003,
+            "observed_rate": 0.0222,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0039,
+            "observed_rate": 0.0222,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0053,
+            "observed_rate": 0.0139,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0072,
+            "observed_rate": 0.0361,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0095,
+            "observed_rate": 0.0333,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0158,
+            "observed_rate": 0.0639,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.1579,
+            "roc_auc_vs_all_negatives": 0.5881
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.2,
+            "roc_auc_vs_all_negatives": 0.7146
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.1379,
+            "roc_auc": 0.5356
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.2143,
+            "roc_auc": 0.6633
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.1628
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8919,
+            "2025-08": 0.5395,
+            "2025-09": 0.2866,
+            "2025-10": 0.5359,
+            "2025-11": 0.7024,
+            "2025-12": 0.6412
+          }
+        },
+        "inference_ms_per_cell": 0.0229
+      },
+      "random_forest_v2.1": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.01379,
+        "accuracy": 0.9688,
+        "precision": 0.1667,
+        "recall": 0.0116,
+        "f1": 0.0217,
+        "roc_auc": 0.5754,
+        "average_precision": 0.0474,
+        "brier": 0.02948,
+        "confusion_matrix": {
+          "tn": 2792,
+          "fp": 5,
+          "fn": 85,
+          "tp": 1
+        },
+        "false_positive_rate": 0.0018,
+        "pr_curve": [
+          {
+            "threshold": 9e-05,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00208,
+            "precision": 0.0304,
+            "recall": 0.9419
+          },
+          {
+            "threshold": 0.00245,
+            "precision": 0.0303,
+            "recall": 0.8953
+          },
+          {
+            "threshold": 0.00281,
+            "precision": 0.0309,
+            "recall": 0.8721
+          },
+          {
+            "threshold": 0.00312,
+            "precision": 0.0316,
+            "recall": 0.8488
+          },
+          {
+            "threshold": 0.00339,
+            "precision": 0.031,
+            "recall": 0.7907
+          },
+          {
+            "threshold": 0.00362,
+            "precision": 0.0313,
+            "recall": 0.7558
+          },
+          {
+            "threshold": 0.00387,
+            "precision": 0.0321,
+            "recall": 0.7326
+          },
+          {
+            "threshold": 0.00417,
+            "precision": 0.0341,
+            "recall": 0.7326
+          },
+          {
+            "threshold": 0.00461,
+            "precision": 0.0335,
+            "recall": 0.6744
+          },
+          {
+            "threshold": 0.00509,
+            "precision": 0.0353,
+            "recall": 0.6628
+          },
+          {
+            "threshold": 0.00542,
+            "precision": 0.036,
+            "recall": 0.6279
+          },
+          {
+            "threshold": 0.00574,
+            "precision": 0.0368,
+            "recall": 0.593
+          },
+          {
+            "threshold": 0.00603,
+            "precision": 0.0394,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.00633,
+            "precision": 0.0416,
+            "recall": 0.5581
+          },
+          {
+            "threshold": 0.00662,
+            "precision": 0.0395,
+            "recall": 0.4767
+          },
+          {
+            "threshold": 0.00697,
+            "precision": 0.0379,
+            "recall": 0.407
+          },
+          {
+            "threshold": 0.00732,
+            "precision": 0.0408,
+            "recall": 0.3837
+          },
+          {
+            "threshold": 0.00777,
+            "precision": 0.0433,
+            "recall": 0.3488
+          },
+          {
+            "threshold": 0.00836,
+            "precision": 0.0484,
+            "recall": 0.3256
+          },
+          {
+            "threshold": 0.00894,
+            "precision": 0.0433,
+            "recall": 0.2326
+          },
+          {
+            "threshold": 0.00962,
+            "precision": 0.049,
+            "recall": 0.1977
+          },
+          {
+            "threshold": 0.01031,
+            "precision": 0.0431,
+            "recall": 0.1163
+          },
+          {
+            "threshold": 0.01122,
+            "precision": 0.0598,
+            "recall": 0.0814
+          },
+          {
+            "threshold": 0.01462,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0017,
+            "observed_rate": 0.0249,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.003,
+            "observed_rate": 0.0277,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0038,
+            "observed_rate": 0.0139,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.005,
+            "observed_rate": 0.0278,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0061,
+            "observed_rate": 0.0222,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.007,
+            "observed_rate": 0.0389,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0086,
+            "observed_rate": 0.0361,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0109,
+            "observed_rate": 0.0472,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.0132,
+            "roc_auc_vs_all_negatives": 0.5632
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.6678
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.0172,
+            "roc_auc": 0.5209
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.0,
+            "roc_auc": 0.5963
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.0116
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8378,
+            "2025-08": 0.3308,
+            "2025-09": 0.5501,
+            "2025-10": 0.4465,
+            "2025-11": 0.6795,
+            "2025-12": 0.5679
+          }
+        },
+        "inference_ms_per_cell": 0.0997
+      },
+      "logistic_v2.1": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.01299,
+        "accuracy": 0.872,
+        "precision": 0.0564,
+        "recall": 0.2093,
+        "f1": 0.0889,
+        "roc_auc": 0.6144,
+        "average_precision": 0.0464,
+        "brier": 0.02938,
+        "confusion_matrix": {
+          "tn": 2496,
+          "fp": 301,
+          "fn": 68,
+          "tp": 18
+        },
+        "false_positive_rate": 0.1076,
+        "pr_curve": [
+          {
+            "threshold": 0.00021,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.00137,
+            "precision": 0.0304,
+            "recall": 0.9767
+          },
+          {
+            "threshold": 0.00174,
+            "precision": 0.0314,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.00202,
+            "precision": 0.0325,
+            "recall": 0.9535
+          },
+          {
+            "threshold": 0.0023,
+            "precision": 0.0325,
+            "recall": 0.907
+          },
+          {
+            "threshold": 0.00257,
+            "precision": 0.0324,
+            "recall": 0.8605
+          },
+          {
+            "threshold": 0.00287,
+            "precision": 0.0324,
+            "recall": 0.814
+          },
+          {
+            "threshold": 0.00321,
+            "precision": 0.0323,
+            "recall": 0.7674
+          },
+          {
+            "threshold": 0.00359,
+            "precision": 0.0338,
+            "recall": 0.7558
+          },
+          {
+            "threshold": 0.00398,
+            "precision": 0.0349,
+            "recall": 0.7326
+          },
+          {
+            "threshold": 0.00442,
+            "precision": 0.0362,
+            "recall": 0.7093
+          },
+          {
+            "threshold": 0.00491,
+            "precision": 0.0365,
+            "recall": 0.6628
+          },
+          {
+            "threshold": 0.00529,
+            "precision": 0.0395,
+            "recall": 0.6628
+          },
+          {
+            "threshold": 0.00584,
+            "precision": 0.0424,
+            "recall": 0.6512
+          },
+          {
+            "threshold": 0.00639,
+            "precision": 0.0416,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.00701,
+            "precision": 0.0453,
+            "recall": 0.5698
+          },
+          {
+            "threshold": 0.00778,
+            "precision": 0.0457,
+            "recall": 0.5116
+          },
+          {
+            "threshold": 0.00857,
+            "precision": 0.0475,
+            "recall": 0.4651
+          },
+          {
+            "threshold": 0.00931,
+            "precision": 0.0512,
+            "recall": 0.4302
+          },
+          {
+            "threshold": 0.0102,
+            "precision": 0.0532,
+            "recall": 0.3721
+          },
+          {
+            "threshold": 0.01129,
+            "precision": 0.0581,
+            "recall": 0.3256
+          },
+          {
+            "threshold": 0.01245,
+            "precision": 0.0552,
+            "recall": 0.2326
+          },
+          {
+            "threshold": 0.01418,
+            "precision": 0.0496,
+            "recall": 0.1395
+          },
+          {
+            "threshold": 0.01724,
+            "precision": 0.041,
+            "recall": 0.0581
+          },
+          {
+            "threshold": 0.06038,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0015,
+            "observed_rate": 0.0111,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0024,
+            "observed_rate": 0.0332,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0034,
+            "observed_rate": 0.0194,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0047,
+            "observed_rate": 0.0167,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0061,
+            "observed_rate": 0.0222,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0082,
+            "observed_rate": 0.0333,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0108,
+            "observed_rate": 0.0472,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0172,
+            "observed_rate": 0.0556,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.1974,
+            "roc_auc_vs_all_negatives": 0.5887
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.3,
+            "roc_auc_vs_all_negatives": 0.8098
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.1724,
+            "roc_auc": 0.4955
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.2857,
+            "roc_auc": 0.6606
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.2093
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.9459,
+            "2025-08": 0.718,
+            "2025-09": 0.4748,
+            "2025-10": 0.5372,
+            "2025-11": 0.6539,
+            "2025-12": 0.6682
+          }
+        },
+        "inference_ms_per_cell": 0.0249
+      },
+      "s5p_ch4_plume_xgb_v2.0.1": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.05455,
+        "accuracy": 0.77,
+        "precision": 0.0428,
+        "recall": 0.314,
+        "f1": 0.0753,
+        "roc_auc": 0.6269,
+        "average_precision": 0.0473,
+        "brier": 0.03268,
+        "confusion_matrix": {
+          "tn": 2193,
+          "fp": 604,
+          "fn": 59,
+          "tp": 27
+        },
+        "false_positive_rate": 0.2159,
+        "pr_curve": [
+          {
+            "threshold": 0.012,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01221,
+            "precision": 0.0311,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.0124,
+            "precision": 0.0314,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.0126,
+            "precision": 0.0329,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.01283,
+            "precision": 0.0337,
+            "recall": 0.9419
+          },
+          {
+            "threshold": 0.01315,
+            "precision": 0.0351,
+            "recall": 0.9302
+          },
+          {
+            "threshold": 0.01346,
+            "precision": 0.0361,
+            "recall": 0.907
+          },
+          {
+            "threshold": 0.0139,
+            "precision": 0.0367,
+            "recall": 0.8721
+          },
+          {
+            "threshold": 0.01442,
+            "precision": 0.0369,
+            "recall": 0.8256
+          },
+          {
+            "threshold": 0.01505,
+            "precision": 0.0372,
+            "recall": 0.7791
+          },
+          {
+            "threshold": 0.01586,
+            "precision": 0.038,
+            "recall": 0.7442
+          },
+          {
+            "threshold": 0.01702,
+            "precision": 0.0371,
+            "recall": 0.6744
+          },
+          {
+            "threshold": 0.01845,
+            "precision": 0.0388,
+            "recall": 0.6512
+          },
+          {
+            "threshold": 0.0207,
+            "precision": 0.0408,
+            "recall": 0.6279
+          },
+          {
+            "threshold": 0.02295,
+            "precision": 0.0433,
+            "recall": 0.6047
+          },
+          {
+            "threshold": 0.02603,
+            "precision": 0.0472,
+            "recall": 0.593
+          },
+          {
+            "threshold": 0.03089,
+            "precision": 0.0499,
+            "recall": 0.5581
+          },
+          {
+            "threshold": 0.03755,
+            "precision": 0.0452,
+            "recall": 0.4419
+          },
+          {
+            "threshold": 0.04543,
+            "precision": 0.0402,
+            "recall": 0.3372
+          },
+          {
+            "threshold": 0.05739,
+            "precision": 0.0449,
+            "recall": 0.314
+          },
+          {
+            "threshold": 0.07635,
+            "precision": 0.0499,
+            "recall": 0.2791
+          },
+          {
+            "threshold": 0.10307,
+            "precision": 0.0499,
+            "recall": 0.2093
+          },
+          {
+            "threshold": 0.14158,
+            "precision": 0.0498,
+            "recall": 0.1395
+          },
+          {
+            "threshold": 0.2248,
+            "precision": 0.0579,
+            "recall": 0.0814
+          },
+          {
+            "threshold": 0.49364,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0123,
+            "observed_rate": 0.0083,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.013,
+            "observed_rate": 0.0139,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0142,
+            "observed_rate": 0.0305,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0165,
+            "observed_rate": 0.0306,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0219,
+            "observed_rate": 0.0139,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0347,
+            "observed_rate": 0.0611,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0689,
+            "observed_rate": 0.0306,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.2044,
+            "observed_rate": 0.05,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.3026,
+            "roc_auc_vs_all_negatives": 0.6121
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.4,
+            "roc_auc_vs_all_negatives": 0.7398
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.3103,
+            "roc_auc": 0.4865
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.3214,
+            "roc_auc": 0.649
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.314
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.7838,
+            "2025-08": 0.6579,
+            "2025-09": 0.6023,
+            "2025-10": 0.5642,
+            "2025-11": 0.7276,
+            "2025-12": 0.5673
+          }
+        },
+        "inference_ms_per_cell": 0.0244
+      },
+      "s5p_ch4_plume_rf_v2.0.1": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.03902,
+        "accuracy": 0.624,
+        "precision": 0.0447,
+        "recall": 0.5698,
+        "f1": 0.0829,
+        "roc_auc": 0.6131,
+        "average_precision": 0.046,
+        "brier": 0.04032,
+        "confusion_matrix": {
+          "tn": 1750,
+          "fp": 1047,
+          "fn": 37,
+          "tp": 49
+        },
+        "false_positive_rate": 0.3743,
+        "pr_curve": [
+          {
+            "threshold": 0.01267,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01332,
+            "precision": 0.0309,
+            "recall": 0.9767
+          },
+          {
+            "threshold": 0.01388,
+            "precision": 0.0319,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.01465,
+            "precision": 0.0315,
+            "recall": 0.907
+          },
+          {
+            "threshold": 0.0156,
+            "precision": 0.0322,
+            "recall": 0.8837
+          },
+          {
+            "threshold": 0.01646,
+            "precision": 0.0325,
+            "recall": 0.8488
+          },
+          {
+            "threshold": 0.01746,
+            "precision": 0.0325,
+            "recall": 0.8023
+          },
+          {
+            "threshold": 0.01872,
+            "precision": 0.0339,
+            "recall": 0.7907
+          },
+          {
+            "threshold": 0.02021,
+            "precision": 0.0355,
+            "recall": 0.7791
+          },
+          {
+            "threshold": 0.02175,
+            "precision": 0.0356,
+            "recall": 0.7326
+          },
+          {
+            "threshold": 0.02377,
+            "precision": 0.0375,
+            "recall": 0.7209
+          },
+          {
+            "threshold": 0.02625,
+            "precision": 0.0391,
+            "recall": 0.6977
+          },
+          {
+            "threshold": 0.02904,
+            "precision": 0.0409,
+            "recall": 0.6744
+          },
+          {
+            "threshold": 0.0321,
+            "precision": 0.0416,
+            "recall": 0.6279
+          },
+          {
+            "threshold": 0.03592,
+            "precision": 0.0423,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.04024,
+            "precision": 0.0442,
+            "recall": 0.5465
+          },
+          {
+            "threshold": 0.04529,
+            "precision": 0.0455,
+            "recall": 0.5
+          },
+          {
+            "threshold": 0.05322,
+            "precision": 0.0423,
+            "recall": 0.407
+          },
+          {
+            "threshold": 0.06204,
+            "precision": 0.048,
+            "recall": 0.3953
+          },
+          {
+            "threshold": 0.07359,
+            "precision": 0.0541,
+            "recall": 0.3721
+          },
+          {
+            "threshold": 0.09577,
+            "precision": 0.0529,
+            "recall": 0.2907
+          },
+          {
+            "threshold": 0.13003,
+            "precision": 0.0535,
+            "recall": 0.2209
+          },
+          {
+            "threshold": 0.19482,
+            "precision": 0.0591,
+            "recall": 0.1628
+          },
+          {
+            "threshold": 0.3342,
+            "precision": 0.0588,
+            "recall": 0.0814
+          },
+          {
+            "threshold": 0.95474,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": 0.0134,
+            "observed_rate": 0.0194,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0157,
+            "observed_rate": 0.0277,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0191,
+            "observed_rate": 0.0111,
+            "n": 361
+          },
+          {
+            "mean_predicted": 0.0245,
+            "observed_rate": 0.0167,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0335,
+            "observed_rate": 0.0333,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0489,
+            "observed_rate": 0.0361,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.0868,
+            "observed_rate": 0.0417,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.2995,
+            "observed_rate": 0.0528,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.5395,
+            "roc_auc_vs_all_negatives": 0.6021
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.8,
+            "roc_auc_vs_all_negatives": 0.6964
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.5345,
+            "roc_auc": 0.4953
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.6429,
+            "roc_auc": 0.6318
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.5698
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 1.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8649,
+            "2025-08": 0.3816,
+            "2025-09": 0.5128,
+            "2025-10": 0.541,
+            "2025-11": 0.7422,
+            "2025-12": 0.5612
+          }
+        },
+        "inference_ms_per_cell": 0.0984
+      },
+      "baseline_local_enhancement_only": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 19.96904,
+        "accuracy": 0.9424,
+        "precision": 0.0349,
+        "recall": 0.0349,
+        "f1": 0.0349,
+        "roc_auc": 0.5821,
+        "average_precision": 0.039,
+        "brier": null,
+        "confusion_matrix": {
+          "tn": 2714,
+          "fp": 83,
+          "fn": 83,
+          "tp": 3
+        },
+        "false_positive_rate": 0.0297,
+        "pr_curve": [
+          {
+            "threshold": -96.5855,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": -15.13707,
+            "precision": 0.0311,
+            "recall": 1.0
+          },
+          {
+            "threshold": -9.33263,
+            "precision": 0.0317,
+            "recall": 0.9767
+          },
+          {
+            "threshold": -6.73463,
+            "precision": 0.0313,
+            "recall": 0.9186
+          },
+          {
+            "threshold": -5.121,
+            "precision": 0.032,
+            "recall": 0.8953
+          },
+          {
+            "threshold": -4.064,
+            "precision": 0.0328,
+            "recall": 0.8721
+          },
+          {
+            "threshold": -3.17467,
+            "precision": 0.0341,
+            "recall": 0.8605
+          },
+          {
+            "threshold": -2.4882,
+            "precision": 0.0351,
+            "recall": 0.8372
+          },
+          {
+            "threshold": -1.88125,
+            "precision": 0.0346,
+            "recall": 0.7791
+          },
+          {
+            "threshold": -1.27138,
+            "precision": 0.0347,
+            "recall": 0.7326
+          },
+          {
+            "threshold": -0.75667,
+            "precision": 0.0342,
+            "recall": 0.6744
+          },
+          {
+            "threshold": -0.22375,
+            "precision": 0.0349,
+            "recall": 0.6395
+          },
+          {
+            "threshold": 0.26588,
+            "precision": 0.035,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.74287,
+            "precision": 0.0351,
+            "recall": 0.5349
+          },
+          {
+            "threshold": 1.2245,
+            "precision": 0.037,
+            "recall": 0.5116
+          },
+          {
+            "threshold": 1.70643,
+            "precision": 0.0374,
+            "recall": 0.4651
+          },
+          {
+            "threshold": 2.27438,
+            "precision": 0.041,
+            "recall": 0.4535
+          },
+          {
+            "threshold": 2.90737,
+            "precision": 0.042,
+            "recall": 0.407
+          },
+          {
+            "threshold": 3.49238,
+            "precision": 0.0449,
+            "recall": 0.3721
+          },
+          {
+            "threshold": 4.49388,
+            "precision": 0.0438,
+            "recall": 0.3023
+          },
+          {
+            "threshold": 5.60037,
+            "precision": 0.0484,
+            "recall": 0.2674
+          },
+          {
+            "threshold": 7.38675,
+            "precision": 0.0448,
+            "recall": 0.186
+          },
+          {
+            "threshold": 9.9385,
+            "precision": 0.0462,
+            "recall": 0.1279
+          },
+          {
+            "threshold": 16.12063,
+            "precision": 0.05,
+            "recall": 0.0698
+          },
+          {
+            "threshold": 110.552,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ],
+        "calibration_bins": [
+          {
+            "mean_predicted": -16.5098,
+            "observed_rate": 0.0194,
+            "n": 361
+          },
+          {
+            "mean_predicted": -4.6035,
+            "observed_rate": 0.0166,
+            "n": 361
+          },
+          {
+            "mean_predicted": -2.1072,
+            "observed_rate": 0.0332,
+            "n": 361
+          },
+          {
+            "mean_predicted": -0.4415,
+            "observed_rate": 0.0278,
+            "n": 360
+          },
+          {
+            "mean_predicted": 0.9339,
+            "observed_rate": 0.0306,
+            "n": 360
+          },
+          {
+            "mean_predicted": 2.5584,
+            "observed_rate": 0.0222,
+            "n": 360
+          },
+          {
+            "mean_predicted": 5.1002,
+            "observed_rate": 0.0417,
+            "n": 360
+          },
+          {
+            "mean_predicted": 16.3096,
+            "observed_rate": 0.0472,
+            "n": 360
+          }
+        ],
+        "subgroups": {
+          "known_sites (cell positive in development)": {
+            "positives": 76,
+            "recall": 0.0395,
+            "roc_auc_vs_all_negatives": 0.5917
+          },
+          "new_sites": {
+            "positives": 10,
+            "recall": 0.0,
+            "roc_auc_vs_all_negatives": 0.5087
+          },
+          "top4_regions (Assam, Ahmedabad, Mumbai, Delhi)": {
+            "positives": 58,
+            "recall": 0.0517,
+            "roc_auc": 0.5875
+          },
+          "other_regions": {
+            "positives": 28,
+            "recall": 0.0,
+            "roc_auc": 0.5537
+          },
+          "positives_with_tanager": {
+            "positives": 86,
+            "recall": 0.0349
+          },
+          "positives_with_emit": {
+            "positives": 2,
+            "recall": 0.0
+          },
+          "by_month_roc_auc": {
+            "2025-07": 0.8649,
+            "2025-08": 0.703,
+            "2025-09": 0.4847,
+            "2025-10": 0.5923,
+            "2025-11": 0.6083,
+            "2025-12": 0.5764
+          }
+        }
+      },
+      "reference_site_history_rule (no satellite data)": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.5,
+        "accuracy": 0.9889,
+        "precision": 0.7755,
+        "recall": 0.8837,
+        "f1": 0.8261,
+        "roc_auc": 0.9379,
+        "average_precision": 0.6888,
+        "brier": 0.0111,
+        "confusion_matrix": {
+          "tn": 2775,
+          "fp": 22,
+          "fn": 10,
+          "tp": 76
+        },
+        "false_positive_rate": 0.0079
+      },
+      "baseline_isolation_forest_v1.0.0": {
+        "roc_auc": 0.4354,
+        "average_precision": 0.0249,
+        "note": "Anomaly score used as a ranking against plume labels; the Isolation Forest never saw labels."
+      }
+    }
+  },
+  "registered": {
+    "xgboost": {
+      "id": 6,
+      "name": "s5p_ch4_plume_xgb",
+      "version": "v2.1.0",
+      "active": false
+    },
+    "random_forest": {
+      "id": 7,
+      "name": "s5p_ch4_plume_rf",
+      "version": "v2.1.0",
+      "active": false
+    }
+  },
+  "candidates_dev": {
+    "xgboost": {
+      "feature_set": "all_v2_0_1_minus_constant",
+      "features": [
+        "xch4_ppb",
+        "uncertainty_ppb",
+        "aod",
+        "spatial_deviation_ppb",
+        "local_enhancement_ppb",
+        "neighbour_std_ppb",
+        "neighbour_count",
+        "temporal_z",
+        "temporal_delta_ppb",
+        "wind_speed_ms",
+        "wind_u_ms",
+        "wind_v_ms",
+        "temperature_2m_k",
+        "precipitation_m"
+      ],
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 1,
+        "learning_rate": 0.05,
+        "min_child_weight": 5,
+        "monotone": true
+      },
+      "spatial_cv": {
+        "block2": {
+          "roc_auc_mean": 0.6181,
+          "roc_auc_sd": 0.0869,
+          "average_precision_mean": 0.014,
+          "ap_lift_mean": 1.934,
+          "folds": 15
+        },
+        "block4": {
+          "roc_auc_mean": 0.6658,
+          "roc_auc_sd": 0.0685,
+          "average_precision_mean": 0.0152,
+          "ap_lift_mean": 2.101,
+          "folds": 15
+        },
+        "roc_auc_mean": 0.642,
+        "ap_lift_mean": 2.018
+      },
+      "oof_calibrated": {
+        "n": 12707,
+        "positives": 92,
+        "prevalence": 0.00724,
+        "threshold": 0.01464,
+        "accuracy": 0.9351,
+        "precision": 0.0222,
+        "recall": 0.1848,
+        "f1": 0.0396,
+        "roc_auc": 0.6693,
+        "average_precision": 0.0134,
+        "brier": 0.00717,
+        "confusion_matrix": {
+          "tn": 11865,
+          "fp": 750,
+          "fn": 75,
+          "tp": 17
+        },
+        "false_positive_rate": 0.0595
+      },
+      "platt": {
+        "a": 0.7105602299942233,
+        "b": -4.6218488882256805
+      },
+      "threshold": 0.014639178003961683,
+      "temporal_validation": {
+        "n": 2293,
+        "positives": 25,
+        "prevalence": 0.0109,
+        "threshold": 0.68957,
+        "accuracy": 0.9782,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.6692,
+        "average_precision": 0.0227,
+        "brier": 0.12807,
+        "confusion_matrix": {
+          "tn": 2243,
+          "fp": 25,
+          "fn": 25,
+          "tp": 0
+        },
+        "false_positive_rate": 0.011,
+        "note": "Threshold here = top-prevalence quantile (ranking metrics are the ones used for promotion).",
+        "new_site_positives": 3
+      },
+      "final_fit_time_s": 0.376
+    },
+    "random_forest": {
+      "feature_set": "without_weather",
+      "features": [
+        "xch4_ppb",
+        "uncertainty_ppb",
+        "aod",
+        "spatial_deviation_ppb",
+        "local_enhancement_ppb",
+        "neighbour_std_ppb",
+        "neighbour_count",
+        "temporal_z",
+        "temporal_delta_ppb"
+      ],
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 8,
+        "min_samples_leaf": 40
+      },
+      "spatial_cv": {
+        "block2": {
+          "roc_auc_mean": 0.5647,
+          "roc_auc_sd": 0.0619,
+          "average_precision_mean": 0.0123,
+          "ap_lift_mean": 1.704,
+          "folds": 15
+        },
+        "block4": {
+          "roc_auc_mean": 0.6078,
+          "roc_auc_sd": 0.0385,
+          "average_precision_mean": 0.0147,
+          "ap_lift_mean": 2.025,
+          "folds": 15
+        },
+        "roc_auc_mean": 0.5862,
+        "ap_lift_mean": 1.865
+      },
+      "oof_calibrated": {
+        "n": 12707,
+        "positives": 92,
+        "prevalence": 0.00724,
+        "threshold": 0.01379,
+        "accuracy": 0.9715,
+        "precision": 0.0213,
+        "recall": 0.0652,
+        "f1": 0.0321,
+        "roc_auc": 0.6039,
+        "average_precision": 0.0101,
+        "brier": 0.00718,
+        "confusion_matrix": {
+          "tn": 12339,
+          "fp": 276,
+          "fn": 86,
+          "tp": 6
+        },
+        "false_positive_rate": 0.0219
+      },
+      "platt": {
+        "a": 0.36561942382146617,
+        "b": -4.311851357760432
+      },
+      "threshold": 0.013787120007439984,
+      "temporal_validation": {
+        "n": 2293,
+        "positives": 25,
+        "prevalence": 0.0109,
+        "threshold": 0.46993,
+        "accuracy": 0.9791,
+        "precision": 0.04,
+        "recall": 0.04,
+        "f1": 0.04,
+        "roc_auc": 0.5932,
+        "average_precision": 0.0172,
+        "brier": 0.05098,
+        "confusion_matrix": {
+          "tn": 2244,
+          "fp": 24,
+          "fn": 24,
+          "tp": 1
+        },
+        "false_positive_rate": 0.0106,
+        "note": "Threshold here = top-prevalence quantile (ranking metrics are the ones used for promotion).",
+        "new_site_positives": 3
+      },
+      "final_fit_time_s": 5.071
+    },
+    "logistic": {
+      "feature_set": "all_v2_0_1_minus_constant",
+      "features": [
+        "xch4_ppb",
+        "uncertainty_ppb",
+        "aod",
+        "spatial_deviation_ppb",
+        "local_enhancement_ppb",
+        "neighbour_std_ppb",
+        "neighbour_count",
+        "temporal_z",
+        "temporal_delta_ppb",
+        "wind_speed_ms",
+        "wind_u_ms",
+        "wind_v_ms",
+        "temperature_2m_k",
+        "precipitation_m"
+      ],
+      "params": {
+        "C": 0.03
+      },
+      "spatial_cv": {
+        "block2": {
+          "roc_auc_mean": 0.6294,
+          "roc_auc_sd": 0.1297,
+          "average_precision_mean": 0.0207,
+          "ap_lift_mean": 2.867,
+          "folds": 15
+        },
+        "block4": {
+          "roc_auc_mean": 0.6545,
+          "roc_auc_sd": 0.0532,
+          "average_precision_mean": 0.016,
+          "ap_lift_mean": 2.21,
+          "folds": 15
+        },
+        "roc_auc_mean": 0.642,
+        "ap_lift_mean": 2.538
+      },
+      "oof_calibrated": {
+        "n": 12707,
+        "positives": 92,
+        "prevalence": 0.00724,
+        "threshold": 0.01299,
+        "accuracy": 0.9349,
+        "precision": 0.0158,
+        "recall": 0.1304,
+        "f1": 0.0282,
+        "roc_auc": 0.6532,
+        "average_precision": 0.0123,
+        "brier": 0.00718,
+        "confusion_matrix": {
+          "tn": 11868,
+          "fp": 747,
+          "fn": 80,
+          "tp": 12
+        },
+        "false_positive_rate": 0.0592
+      },
+      "platt": {
+        "a": 0.4119693701816263,
+        "b": -4.803530898940029
+      },
+      "threshold": 0.012994234300682927,
+      "temporal_validation": {
+        "n": 2293,
+        "positives": 25,
+        "prevalence": 0.0109,
+        "threshold": 0.84431,
+        "accuracy": 0.9782,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.6936,
+        "average_precision": 0.02,
+        "brier": 0.14542,
+        "confusion_matrix": {
+          "tn": 2243,
+          "fp": 25,
+          "fn": 25,
+          "tp": 0
+        },
+        "false_positive_rate": 0.011,
+        "note": "Threshold here = top-prevalence quantile (ranking metrics are the ones used for promotion).",
+        "new_site_positives": 3
+      },
+      "final_fit_time_s": 0.029
+    }
+  },
+  "criteria": {
+    "xgboost": {
+      "checks": {
+        "temporal_validation_roc_auc_ge_0.65": true,
+        "temporal_validation_ap_ge_2x_prevalence": true,
+        "spatial_cv_roc_auc_ge_0.65 (2 and 4 deg blocks)": false,
+        "spatial_cv_ap_ge_2x_prevalence (2 and 4 deg blocks)": false
+      },
+      "meets": false
+    },
+    "random_forest": {
+      "checks": {
+        "temporal_validation_roc_auc_ge_0.65": false,
+        "temporal_validation_ap_ge_2x_prevalence": false,
+        "spatial_cv_roc_auc_ge_0.65 (2 and 4 deg blocks)": false,
+        "spatial_cv_ap_ge_2x_prevalence (2 and 4 deg blocks)": false
+      },
+      "meets": false
+    },
+    "logistic": {
+      "checks": {
+        "temporal_validation_roc_auc_ge_0.65": true,
+        "temporal_validation_ap_ge_2x_prevalence": false,
+        "spatial_cv_roc_auc_ge_0.65 (2 and 4 deg blocks)": false,
+        "spatial_cv_ap_ge_2x_prevalence (2 and 4 deg blocks)": true
+      },
+      "meets": false
+    }
+  },
+  "created_at": "2026-11-13T07:21:02+05:30",
+  "bootstrap_ci": {
+    "matched_pure": {
+      "s5p_ch4_plume_xgb_v2.0.1": {
+        "roc_auc_95ci": [
+          0.555,
+          0.759
+        ],
+        "ap_95ci": [
+          0.0131,
+          0.0788
+        ]
+      },
+      "s5p_ch4_plume_xgb_v2.1.0": {
+        "roc_auc_95ci": [
+          0.391,
+          0.616
+        ],
+        "ap_95ci": [
+          0.0072,
+          0.0192
+        ]
+      },
+      "s5p_ch4_plume_rf_v2.0.1": {
+        "roc_auc_95ci": [
+          0.499,
+          0.741
+        ],
+        "ap_95ci": [
+          0.0115,
+          0.0441
+        ]
+      },
+      "s5p_ch4_plume_rf_v2.1.0": {
+        "roc_auc_95ci": [
+          0.429,
+          0.642
+        ],
+        "ap_95ci": [
+          0.0085,
+          0.1167
+        ]
+      }
+    },
+    "v2_original": {
+      "s5p_ch4_plume_xgb_v2.0.1": {
+        "roc_auc_95ci": [
+          0.569,
+          0.681
+        ],
+        "ap_95ci": [
+          0.035,
+          0.0731
+        ]
+      },
+      "s5p_ch4_plume_xgb_v2.1.0": {
+        "roc_auc_95ci": [
+          0.536,
+          0.671
+        ],
+        "ap_95ci": [
+          0.0384,
+          0.0925
+        ]
+      },
+      "s5p_ch4_plume_rf_v2.0.1": {
+        "roc_auc_95ci": [
+          0.548,
+          0.675
+        ],
+        "ap_95ci": [
+          0.0337,
+          0.0652
+        ]
+      },
+      "s5p_ch4_plume_rf_v2.1.0": {
+        "roc_auc_95ci": [
+          0.51,
+          0.643
+        ],
+        "ap_95ci": [
+          0.0323,
+          0.0855
+        ]
+      }
+    }
+  }
+}

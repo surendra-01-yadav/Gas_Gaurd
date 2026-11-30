@@ -1,0 +1,57 @@
+{
+  "events_sampled": 766,
+  "events_with_same_overpass_image": 760,
+  "events_with_no_image_or_error": 6,
+  "valid_fraction_28km": {
+    "count": 760.0,
+    "mean": 0.837,
+    "std": 0.203,
+    "min": 0.0,
+    "25%": 0.724,
+    "50%": 0.917,
+    "75%": 1.0,
+    "max": 1.0
+  },
+  "enhancement_ppb_by_radius": {
+    "3.5 km": {
+      "n": 730,
+      "median": 26.09,
+      "p25": 18.35,
+      "p75": 38.71
+    },
+    "7 km": {
+      "n": 745,
+      "median": 22.67,
+      "p25": 15.35,
+      "p75": 33.74
+    },
+    "14 km": {
+      "n": 754,
+      "median": 18.17,
+      "p25": 12.47,
+      "p75": 27.58
+    },
+    "28 km": {
+      "n": 756,
+      "median": 12.98,
+      "p25": 8.4,
+      "p75": 19.67
+    }
+  },
+  "fraction_z_ge_2": {
+    "3.5 km": 0.581,
+    "7 km": 0.455,
+    "14 km": 0.265,
+    "28 km": 0.103
+  },
+  "downwind_7km_enhancement_ppb": {
+    "n": 705,
+    "median": 24.52
+  },
+  "same_day_vs_30day_composite": {
+    "n": 326,
+    "same_day_7km_median_ppb": 23.29,
+    "composite_27.75km_local_enhancement_median_ppb": 3.33
+  },
+  "interpretation": "The enhancement measured on the detection overpass shrinks as the averaging radius grows and is largely absent from the 30-day, 27.75 km composite used by GasGuard. This quantifies the aggregation-scale mismatch: event-scale references need same-overpass, native-pixel features (~7 km), not monthly 27.75 km medians."
+}

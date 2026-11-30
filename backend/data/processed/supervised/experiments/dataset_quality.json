@@ -1,0 +1,76 @@
+{
+  "label_states": {
+    "verified_plume_positive": 245,
+    "no_verified_plume_observed (EMIT scene, no plume)": 15933,
+    "unknown / not observed (excluded upstream)": "see dataset provenance unlabelled_excluded"
+  },
+  "positives_by_instrument_source": {
+    "carbon_mapper:tan": 182,
+    "carbon_mapper:emi": 49,
+    "carbon_mapper:emi,carbon_mapper:tan": 10,
+    "carbon_mapper:emi,nasa_emit_plm:emi": 3,
+    "nasa_emit_plm:emi": 1
+  },
+  "positives_with_emit_scene_coverage": {
+    "train": {
+      "with": 67,
+      "without (Tanager-targeted only)": 44
+    },
+    "validation": {
+      "with": 25,
+      "without (Tanager-targeted only)": 23
+    },
+    "test": {
+      "with": 29,
+      "without (Tanager-targeted only)": 57
+    }
+  },
+  "distinct_positive_cells": 59,
+  "positive_cell_months": 245,
+  "positive_cell_months_per_cell": {
+    "count": 59.0,
+    "mean": 4.15,
+    "std": 3.08,
+    "min": 1.0,
+    "25%": 1.0,
+    "50%": 4.0,
+    "75%": 6.0,
+    "max": 12.0
+  },
+  "geographic_concentration": {
+    "blocks_with_positives": 29,
+    "blocks_total": 102,
+    "top4_blocks_share_of_positives": 0.637,
+    "top_blocks": {
+      "13_47 (Assam oil fields)": 51,
+      "11_36 (Ahmedabad / Gujarat)": 42,
+      "9_36 (Mumbai)": 33,
+      "14_38 (Delhi NCR)": 30,
+      "6_40 ()": 14,
+      "6_38 ()": 9,
+      "10_36 ()": 9,
+      "13_37 ()": 8
+    }
+  },
+  "repeat_site_leakage_in_temporal_split": {
+    "validation_positives_at_cells_positive_in_train": {
+      "positives": 48,
+      "at_previously_positive_cells": 46
+    },
+    "test_positives_at_cells_positive_in_train_or_validation": {
+      "positives": 86,
+      "at_previously_positive_cells": 76
+    }
+  },
+  "plume_emission_rate_kg_h": {
+    "n_with_rate": 677,
+    "n_without_rate": 165,
+    "median": 713.7323658032851,
+    "p90": 2450.4192464121616,
+    "n_ge_1000": 243,
+    "n_ge_3000": 44
+  },
+  "resolution_note": "Reference plumes are mapped at 30-60 m and are mostly < 1.5 t/h. A 27.75 km, 30-day TROPOMI median dilutes such a source to well below the ~10-15 ppb single-overpass noise; only the largest or most persistent sources can plausibly leave a column signal.",
+  "temporal_alignment_note": "Labels are matched by calendar month to the monthly composite; a plume seen on one day may be absent from most of the 30-day median, and intermittent sources may be missed by EMIT.",
+  "generated_at": "2026-11-13T06:17:20"
+}

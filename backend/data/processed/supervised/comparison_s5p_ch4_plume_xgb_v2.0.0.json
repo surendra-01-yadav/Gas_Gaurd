@@ -1,0 +1,1063 @@
+{
+  "selected": "xgboost",
+  "promoted": null,
+  "registered": {
+    "xgboost": {
+      "id": 2,
+      "name": "s5p_ch4_plume_xgb",
+      "version": "v2.0.0",
+      "path": "D:\\gas_gaurd_qoder\\backend\\data\\models\\s5p_ch4_plume_xgb_v2.0.0.joblib"
+    },
+    "random_forest": {
+      "id": 3,
+      "name": "s5p_ch4_plume_rf",
+      "version": "v2.0.0",
+      "path": "D:\\gas_gaurd_qoder\\backend\\data\\models\\s5p_ch4_plume_rf_v2.0.0.joblib"
+    }
+  },
+  "results": {
+    "xgboost": {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 4,
+        "learning_rate": 0.06,
+        "min_child_weight": 5
+      },
+      "validation_search": [
+        {
+          "ap": 0.0315,
+          "n_estimators": 300,
+          "max_depth": 2,
+          "learning_rate": 0.03,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.0309,
+          "n_estimators": 300,
+          "max_depth": 2,
+          "learning_rate": 0.03,
+          "min_child_weight": 5
+        },
+        {
+          "ap": 0.0342,
+          "n_estimators": 300,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.0337,
+          "n_estimators": 300,
+          "max_depth": 3,
+          "learning_rate": 0.03,
+          "min_child_weight": 5
+        },
+        {
+          "ap": 0.0368,
+          "n_estimators": 300,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.035,
+          "n_estimators": 300,
+          "max_depth": 4,
+          "learning_rate": 0.03,
+          "min_child_weight": 5
+        },
+        {
+          "ap": 0.036,
+          "n_estimators": 150,
+          "max_depth": 2,
+          "learning_rate": 0.06,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.0359,
+          "n_estimators": 150,
+          "max_depth": 2,
+          "learning_rate": 0.06,
+          "min_child_weight": 5
+        },
+        {
+          "ap": 0.0413,
+          "n_estimators": 150,
+          "max_depth": 3,
+          "learning_rate": 0.06,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.0423,
+          "n_estimators": 150,
+          "max_depth": 3,
+          "learning_rate": 0.06,
+          "min_child_weight": 5
+        },
+        {
+          "ap": 0.0406,
+          "n_estimators": 150,
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "min_child_weight": 1
+        },
+        {
+          "ap": 0.0583,
+          "n_estimators": 150,
+          "max_depth": 4,
+          "learning_rate": 0.06,
+          "min_child_weight": 5
+        }
+      ],
+      "validation": {
+        "n": 2460,
+        "positives": 48,
+        "prevalence": 0.01951,
+        "threshold": 0.04372,
+        "accuracy": 0.9614,
+        "precision": 0.1017,
+        "recall": 0.125,
+        "f1": 0.1121,
+        "roc_auc": 0.6028,
+        "average_precision": 0.0583,
+        "brier": 0.01897,
+        "confusion_matrix": {
+          "tn": 2359,
+          "fp": 53,
+          "fn": 42,
+          "tp": 6
+        },
+        "false_positive_rate": 0.022
+      },
+      "spatial_cv": {
+        "folds": 5,
+        "grouping": "2 deg lat/lon blocks (no block in both train and test fold)",
+        "periods": "train + validation periods (2024-01 to 2025-06); test period never used",
+        "average_precision_mean": 0.0188,
+        "average_precision_std": 0.0042,
+        "roc_auc_mean": 0.5604,
+        "roc_auc_std": 0.0901,
+        "prevalence_mean": 0.01196,
+        "ap_lift_mean": 1.574
+      },
+      "training_time_s": 0.111,
+      "meets_promotion_criteria": false,
+      "test": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.04372,
+        "accuracy": 0.7895,
+        "precision": 0.0666,
+        "recall": 0.4651,
+        "f1": 0.1164,
+        "roc_auc": 0.6675,
+        "average_precision": 0.073,
+        "brier": 0.04137,
+        "confusion_matrix": {
+          "tn": 2236,
+          "fp": 561,
+          "fn": 46,
+          "tp": 40
+        },
+        "false_positive_rate": 0.2006,
+        "pr_curve": [
+          {
+            "threshold": 0.01432,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01445,
+            "precision": 0.0311,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01453,
+            "precision": 0.0326,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01462,
+            "precision": 0.0337,
+            "recall": 0.9884
+          },
+          {
+            "threshold": 0.01473,
+            "precision": 0.0346,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.01484,
+            "precision": 0.0359,
+            "recall": 0.9535
+          },
+          {
+            "threshold": 0.01498,
+            "precision": 0.037,
+            "recall": 0.9302
+          },
+          {
+            "threshold": 0.01515,
+            "precision": 0.0382,
+            "recall": 0.907
+          },
+          {
+            "threshold": 0.01541,
+            "precision": 0.038,
+            "recall": 0.8488
+          },
+          {
+            "threshold": 0.01574,
+            "precision": 0.0383,
+            "recall": 0.8023
+          },
+          {
+            "threshold": 0.01619,
+            "precision": 0.0387,
+            "recall": 0.7558
+          },
+          {
+            "threshold": 0.0168,
+            "precision": 0.0378,
+            "recall": 0.686
+          },
+          {
+            "threshold": 0.0176,
+            "precision": 0.0389,
+            "recall": 0.6512
+          },
+          {
+            "threshold": 0.01867,
+            "precision": 0.0416,
+            "recall": 0.6395
+          },
+          {
+            "threshold": 0.01997,
+            "precision": 0.0433,
+            "recall": 0.6047
+          },
+          {
+            "threshold": 0.02173,
+            "precision": 0.0472,
+            "recall": 0.593
+          },
+          {
+            "threshold": 0.02458,
+            "precision": 0.0499,
+            "recall": 0.5581
+          },
+          {
+            "threshold": 0.0286,
+            "precision": 0.0547,
+            "recall": 0.5349
+          },
+          {
+            "threshold": 0.0345,
+            "precision": 0.0596,
+            "recall": 0.5
+          },
+          {
+            "threshold": 0.04378,
+            "precision": 0.0666,
+            "recall": 0.4651
+          },
+          {
+            "threshold": 0.06154,
+            "precision": 0.0686,
+            "recall": 0.3837
+          },
+          {
+            "threshold": 0.10221,
+            "precision": 0.0665,
+            "recall": 0.2791
+          },
+          {
+            "threshold": 0.19547,
+            "precision": 0.0664,
+            "recall": 0.186
+          },
+          {
+            "threshold": 0.39596,
+            "precision": 0.0909,
+            "recall": 0.1279
+          },
+          {
+            "threshold": 0.81293,
+            "precision": 1.0,
+            "recall": 0.0116
+          }
+        ]
+      },
+      "test_uncalibrated_average_precision": 0.073,
+      "inference_ms_per_cell": 0.0017,
+      "error_analysis": {
+        "false_positives": 561,
+        "false_negatives": 46,
+        "true_positives": 40,
+        "median_features": {
+          "false_positive": {
+            "xch4_ppb": 1965.919,
+            "spatial_deviation_ppb": 6.168,
+            "local_enhancement_ppb": 0.982,
+            "temporal_delta_ppb": -5.582,
+            "uncertainty_ppb": 2.032,
+            "wind_speed_ms": 1.074
+          },
+          "false_negative": {
+            "xch4_ppb": 1968.22,
+            "spatial_deviation_ppb": 4.921,
+            "local_enhancement_ppb": 0.831,
+            "temporal_delta_ppb": 13.705,
+            "uncertainty_ppb": 2.487,
+            "wind_speed_ms": 0.667
+          },
+          "true_positive": {
+            "xch4_ppb": 1959.481,
+            "spatial_deviation_ppb": 2.88,
+            "local_enhancement_ppb": 1.39,
+            "temporal_delta_ppb": -13.573,
+            "uncertainty_ppb": 2.098,
+            "wind_speed_ms": 1.001
+          }
+        },
+        "false_negative_label_sources": {
+          "carbon_mapper:tan": 46
+        },
+        "true_positive_label_sources": {
+          "carbon_mapper:tan": 40,
+          "carbon_mapper:emi": 2
+        },
+        "top_false_positives": [
+          {
+            "grid_cell": "28.25:77.75",
+            "period": "2025-12",
+            "lat": 28.2936,
+            "lon": 77.6515,
+            "prob": 0.8036,
+            "xch4_ppb": 1969.032,
+            "local_enhancement_ppb": 5.9021
+          },
+          {
+            "grid_cell": "30.50:75.00",
+            "period": "2025-11",
+            "lat": 30.5371,
+            "lon": 74.9094,
+            "prob": 0.7994,
+            "xch4_ppb": 1968.438,
+            "local_enhancement_ppb": -0.7776
+          },
+          {
+            "grid_cell": "24.00:87.75",
+            "period": "2025-12",
+            "lat": 24.0558,
+            "lon": 87.8721,
+            "prob": 0.7921,
+            "xch4_ppb": 1965.885,
+            "local_enhancement_ppb": 1.3181
+          },
+          {
+            "grid_cell": "31.25:75.00",
+            "period": "2025-11",
+            "lat": 31.285,
+            "lon": 74.9094,
+            "prob": 0.7809,
+            "xch4_ppb": 1989.278,
+            "local_enhancement_ppb": 9.1519
+          },
+          {
+            "grid_cell": "31.25:75.75",
+            "period": "2025-11",
+            "lat": 31.285,
+            "lon": 75.6572,
+            "prob": 0.7794,
+            "xch4_ppb": 1970.098,
+            "local_enhancement_ppb": 3.6089
+          },
+          {
+            "grid_cell": "27.75:78.25",
+            "period": "2025-12",
+            "lat": 27.795,
+            "lon": 78.1501,
+            "prob": 0.7774,
+            "xch4_ppb": 1968.537,
+            "local_enhancement_ppb": 8.0951
+          },
+          {
+            "grid_cell": "23.75:87.75",
+            "period": "2025-12",
+            "lat": 23.8065,
+            "lon": 87.8721,
+            "prob": 0.7737,
+            "xch4_ppb": 1966.753,
+            "local_enhancement_ppb": 1.4776
+          },
+          {
+            "grid_cell": "28.00:78.00",
+            "period": "2025-12",
+            "lat": 28.0443,
+            "lon": 77.9008,
+            "prob": 0.7731,
+            "xch4_ppb": 1960.245,
+            "local_enhancement_ppb": -1.776
+          }
+        ],
+        "notes": "False negatives are expected for small point sources (tens to hundreds of kg/h) that a 27.75 km, 30-day TROPOMI composite cannot resolve. False positives are cells EMIT covered without a reported plume; they may include real emissions the imager missed (cloud, sensitivity), so they are not proven clean."
+      },
+      "feature_importance": [
+        {
+          "feature": "neighbour_std_ppb",
+          "permutation_ap_drop": 0.02695,
+          "permutation_ap_drop_std": 0.00483,
+          "native_importance": 0.06538
+        },
+        {
+          "feature": "surface_pressure_pa",
+          "permutation_ap_drop": 0.02603,
+          "permutation_ap_drop_std": 0.0062,
+          "native_importance": 0.07786
+        },
+        {
+          "feature": "aerosol_height_m",
+          "permutation_ap_drop": 0.01751,
+          "permutation_ap_drop_std": 0.00349,
+          "native_importance": 0.0586
+        },
+        {
+          "feature": "temporal_delta_ppb",
+          "permutation_ap_drop": 0.01461,
+          "permutation_ap_drop_std": 0.00566,
+          "native_importance": 0.05584
+        },
+        {
+          "feature": "wind_u_ms",
+          "permutation_ap_drop": 0.01231,
+          "permutation_ap_drop_std": 0.00504,
+          "native_importance": 0.07246
+        },
+        {
+          "feature": "temperature_2m_k",
+          "permutation_ap_drop": 0.01211,
+          "permutation_ap_drop_std": 0.00451,
+          "native_importance": 0.06947
+        },
+        {
+          "feature": "temporal_z",
+          "permutation_ap_drop": 0.01044,
+          "permutation_ap_drop_std": 0.00484,
+          "native_importance": 0.04792
+        },
+        {
+          "feature": "precipitation_m",
+          "permutation_ap_drop": 0.01042,
+          "permutation_ap_drop_std": 0.00433,
+          "native_importance": 0.05987
+        },
+        {
+          "feature": "xch4_ppb",
+          "permutation_ap_drop": 0.00511,
+          "permutation_ap_drop_std": 0.00344,
+          "native_importance": 0.07196
+        },
+        {
+          "feature": "wind_speed_ms",
+          "permutation_ap_drop": 0.00501,
+          "permutation_ap_drop_std": 0.00308,
+          "native_importance": 0.06434
+        },
+        {
+          "feature": "local_enhancement_ppb",
+          "permutation_ap_drop": 0.00332,
+          "permutation_ap_drop_std": 0.00438,
+          "native_importance": 0.05353
+        },
+        {
+          "feature": "neighbour_count",
+          "permutation_ap_drop": 0.00298,
+          "permutation_ap_drop_std": 0.0035,
+          "native_importance": 0.0547
+        },
+        {
+          "feature": "uncertainty_ppb",
+          "permutation_ap_drop": 0.00194,
+          "permutation_ap_drop_std": 0.00714,
+          "native_importance": 0.07037
+        },
+        {
+          "feature": "quality_limited",
+          "permutation_ap_drop": 0.0,
+          "permutation_ap_drop_std": 0.0,
+          "native_importance": 0.0
+        },
+        {
+          "feature": "spatial_deviation_ppb",
+          "permutation_ap_drop": -0.00144,
+          "permutation_ap_drop_std": 0.001,
+          "native_importance": 0.04373
+        },
+        {
+          "feature": "aod",
+          "permutation_ap_drop": -0.00311,
+          "permutation_ap_drop_std": 0.00826,
+          "native_importance": 0.0517
+        },
+        {
+          "feature": "wind_v_ms",
+          "permutation_ap_drop": -0.0035,
+          "permutation_ap_drop_std": 0.00943,
+          "native_importance": 0.08228
+        }
+      ],
+      "emit_only_sensitivity": {
+        "evaluable": false,
+        "positives": 2,
+        "reason": "fewer than 10 EMIT-only positives in the test period"
+      }
+    },
+    "random_forest": {
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 6,
+        "min_samples_leaf": 5
+      },
+      "validation_search": [
+        {
+          "ap": 0.0344,
+          "n_estimators": 400,
+          "max_depth": 4,
+          "min_samples_leaf": 5
+        },
+        {
+          "ap": 0.0342,
+          "n_estimators": 400,
+          "max_depth": 4,
+          "min_samples_leaf": 20
+        },
+        {
+          "ap": 0.0353,
+          "n_estimators": 400,
+          "max_depth": 6,
+          "min_samples_leaf": 5
+        },
+        {
+          "ap": 0.0328,
+          "n_estimators": 400,
+          "max_depth": 6,
+          "min_samples_leaf": 20
+        },
+        {
+          "ap": 0.0327,
+          "n_estimators": 400,
+          "max_depth": 10,
+          "min_samples_leaf": 5
+        },
+        {
+          "ap": 0.0328,
+          "n_estimators": 400,
+          "max_depth": 10,
+          "min_samples_leaf": 20
+        },
+        {
+          "ap": 0.0308,
+          "n_estimators": 400,
+          "max_depth": null,
+          "min_samples_leaf": 5
+        },
+        {
+          "ap": 0.0319,
+          "n_estimators": 400,
+          "max_depth": null,
+          "min_samples_leaf": 20
+        }
+      ],
+      "validation": {
+        "n": 2460,
+        "positives": 48,
+        "prevalence": 0.01951,
+        "threshold": 0.03384,
+        "accuracy": 0.9508,
+        "precision": 0.0899,
+        "recall": 0.1667,
+        "f1": 0.1168,
+        "roc_auc": 0.6111,
+        "average_precision": 0.0353,
+        "brier": 0.01909,
+        "confusion_matrix": {
+          "tn": 2331,
+          "fp": 81,
+          "fn": 40,
+          "tp": 8
+        },
+        "false_positive_rate": 0.0336
+      },
+      "spatial_cv": {
+        "folds": 5,
+        "grouping": "2 deg lat/lon blocks (no block in both train and test fold)",
+        "periods": "train + validation periods (2024-01 to 2025-06); test period never used",
+        "average_precision_mean": 0.0222,
+        "average_precision_std": 0.0092,
+        "roc_auc_mean": 0.5433,
+        "roc_auc_std": 0.1117,
+        "prevalence_mean": 0.01196,
+        "ap_lift_mean": 1.854
+      },
+      "training_time_s": 1.245,
+      "meets_promotion_criteria": false,
+      "test": {
+        "n": 2883,
+        "positives": 86,
+        "prevalence": 0.02983,
+        "threshold": 0.03384,
+        "accuracy": 0.6278,
+        "precision": 0.0526,
+        "recall": 0.6744,
+        "f1": 0.0976,
+        "roc_auc": 0.6708,
+        "average_precision": 0.052,
+        "brier": 0.02931,
+        "confusion_matrix": {
+          "tn": 1752,
+          "fp": 1045,
+          "fn": 28,
+          "tp": 58
+        },
+        "false_positive_rate": 0.3736,
+        "pr_curve": [
+          {
+            "threshold": 0.0127,
+            "precision": 0.0298,
+            "recall": 1.0
+          },
+          {
+            "threshold": 0.01392,
+            "precision": 0.0308,
+            "recall": 0.9884
+          },
+          {
+            "threshold": 0.01468,
+            "precision": 0.0314,
+            "recall": 0.9651
+          },
+          {
+            "threshold": 0.0155,
+            "precision": 0.0325,
+            "recall": 0.9535
+          },
+          {
+            "threshold": 0.01642,
+            "precision": 0.0333,
+            "recall": 0.9302
+          },
+          {
+            "threshold": 0.01748,
+            "precision": 0.0342,
+            "recall": 0.907
+          },
+          {
+            "threshold": 0.01845,
+            "precision": 0.0347,
+            "recall": 0.8721
+          },
+          {
+            "threshold": 0.01943,
+            "precision": 0.0362,
+            "recall": 0.8605
+          },
+          {
+            "threshold": 0.02036,
+            "precision": 0.0369,
+            "recall": 0.8256
+          },
+          {
+            "threshold": 0.02165,
+            "precision": 0.0383,
+            "recall": 0.8023
+          },
+          {
+            "threshold": 0.02306,
+            "precision": 0.0398,
+            "recall": 0.7791
+          },
+          {
+            "threshold": 0.02443,
+            "precision": 0.0409,
+            "recall": 0.7442
+          },
+          {
+            "threshold": 0.02619,
+            "precision": 0.043,
+            "recall": 0.7209
+          },
+          {
+            "threshold": 0.02805,
+            "precision": 0.0469,
+            "recall": 0.7209
+          },
+          {
+            "threshold": 0.03054,
+            "precision": 0.0491,
+            "recall": 0.686
+          },
+          {
+            "threshold": 0.03437,
+            "precision": 0.0536,
+            "recall": 0.6744
+          },
+          {
+            "threshold": 0.03926,
+            "precision": 0.0572,
+            "recall": 0.6395
+          },
+          {
+            "threshold": 0.04505,
+            "precision": 0.0594,
+            "recall": 0.5814
+          },
+          {
+            "threshold": 0.05059,
+            "precision": 0.0651,
+            "recall": 0.5465
+          },
+          {
+            "threshold": 0.05793,
+            "precision": 0.0648,
+            "recall": 0.4535
+          },
+          {
+            "threshold": 0.0687,
+            "precision": 0.0685,
+            "recall": 0.3837
+          },
+          {
+            "threshold": 0.07861,
+            "precision": 0.0552,
+            "recall": 0.2326
+          },
+          {
+            "threshold": 0.09572,
+            "precision": 0.0579,
+            "recall": 0.1628
+          },
+          {
+            "threshold": 0.12979,
+            "precision": 0.041,
+            "recall": 0.0581
+          },
+          {
+            "threshold": 0.27231,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ]
+      },
+      "test_uncalibrated_average_precision": 0.052,
+      "inference_ms_per_cell": 0.0316,
+      "error_analysis": {
+        "false_positives": 1045,
+        "false_negatives": 28,
+        "true_positives": 58,
+        "median_features": {
+          "false_positive": {
+            "xch4_ppb": 1963.848,
+            "spatial_deviation_ppb": 6.529,
+            "local_enhancement_ppb": 0.778,
+            "temporal_delta_ppb": -4.432,
+            "uncertainty_ppb": 2.096,
+            "wind_speed_ms": 1.118
+          },
+          "false_negative": {
+            "xch4_ppb": 1985.442,
+            "spatial_deviation_ppb": 8.969,
+            "local_enhancement_ppb": 3.201,
+            "temporal_delta_ppb": 25.532,
+            "uncertainty_ppb": 2.799,
+            "wind_speed_ms": 0.369
+          },
+          "true_positive": {
+            "xch4_ppb": 1956.906,
+            "spatial_deviation_ppb": 3.409,
+            "local_enhancement_ppb": 0.756,
+            "temporal_delta_ppb": -9.982,
+            "uncertainty_ppb": 2.119,
+            "wind_speed_ms": 1.107
+          }
+        },
+        "false_negative_label_sources": {
+          "carbon_mapper:tan": 28
+        },
+        "true_positive_label_sources": {
+          "carbon_mapper:tan": 58,
+          "carbon_mapper:emi": 2
+        },
+        "top_false_positives": [
+          {
+            "grid_cell": "24.25:87.75",
+            "period": "2025-12",
+            "lat": 24.305,
+            "lon": 87.8721,
+            "prob": 0.2723,
+            "xch4_ppb": 1965.891,
+            "local_enhancement_ppb": 4.6426
+          },
+          {
+            "grid_cell": "24.00:87.75",
+            "period": "2025-12",
+            "lat": 24.0558,
+            "lon": 87.8721,
+            "prob": 0.2583,
+            "xch4_ppb": 1965.885,
+            "local_enhancement_ppb": 1.3181
+          },
+          {
+            "grid_cell": "23.75:87.75",
+            "period": "2025-12",
+            "lat": 23.8065,
+            "lon": 87.8721,
+            "prob": 0.2526,
+            "xch4_ppb": 1966.753,
+            "local_enhancement_ppb": 1.4776
+          },
+          {
+            "grid_cell": "23.50:88.00",
+            "period": "2025-12",
+            "lat": 23.5572,
+            "lon": 88.1214,
+            "prob": 0.246,
+            "xch4_ppb": 1967.69,
+            "local_enhancement_ppb": 3.7596
+          },
+          {
+            "grid_cell": "24.50:87.75",
+            "period": "2025-12",
+            "lat": 24.5543,
+            "lon": 87.8721,
+            "prob": 0.2349,
+            "xch4_ppb": 1960.233,
+            "local_enhancement_ppb": 0.8635
+          },
+          {
+            "grid_cell": "21.25:83.75",
+            "period": "2025-11",
+            "lat": 21.3136,
+            "lon": 83.6343,
+            "prob": 0.2187,
+            "xch4_ppb": 1974.257,
+            "local_enhancement_ppb": 3.4715
+          },
+          {
+            "grid_cell": "23.75:88.00",
+            "period": "2025-12",
+            "lat": 23.8065,
+            "lon": 88.1214,
+            "prob": 0.2176,
+            "xch4_ppb": 1972.32,
+            "local_enhancement_ppb": 8.2746
+          },
+          {
+            "grid_cell": "20.00:85.75",
+            "period": "2025-12",
+            "lat": 20.0672,
+            "lon": 85.6285,
+            "prob": 0.2123,
+            "xch4_ppb": 1971.969,
+            "local_enhancement_ppb": 4.1562
+          }
+        ],
+        "notes": "False negatives are expected for small point sources (tens to hundreds of kg/h) that a 27.75 km, 30-day TROPOMI composite cannot resolve. False positives are cells EMIT covered without a reported plume; they may include real emissions the imager missed (cloud, sensitivity), so they are not proven clean."
+      },
+      "feature_importance": [
+        {
+          "feature": "surface_pressure_pa",
+          "permutation_ap_drop": 0.01253,
+          "permutation_ap_drop_std": 0.00338,
+          "native_importance": 0.15142
+        },
+        {
+          "feature": "neighbour_std_ppb",
+          "permutation_ap_drop": 0.00641,
+          "permutation_ap_drop_std": 0.00107,
+          "native_importance": 0.06278
+        },
+        {
+          "feature": "aerosol_height_m",
+          "permutation_ap_drop": 0.00214,
+          "permutation_ap_drop_std": 0.00106,
+          "native_importance": 0.05644
+        },
+        {
+          "feature": "temporal_delta_ppb",
+          "permutation_ap_drop": 0.00148,
+          "permutation_ap_drop_std": 0.00088,
+          "native_importance": 0.03652
+        },
+        {
+          "feature": "local_enhancement_ppb",
+          "permutation_ap_drop": 0.00125,
+          "permutation_ap_drop_std": 0.00085,
+          "native_importance": 0.03192
+        },
+        {
+          "feature": "temporal_z",
+          "permutation_ap_drop": 0.00093,
+          "permutation_ap_drop_std": 0.00048,
+          "native_importance": 0.02919
+        },
+        {
+          "feature": "neighbour_count",
+          "permutation_ap_drop": 0.00077,
+          "permutation_ap_drop_std": 0.00054,
+          "native_importance": 0.01012
+        },
+        {
+          "feature": "uncertainty_ppb",
+          "permutation_ap_drop": 0.00022,
+          "permutation_ap_drop_std": 0.00085,
+          "native_importance": 0.05859
+        },
+        {
+          "feature": "temperature_2m_k",
+          "permutation_ap_drop": 0.00017,
+          "permutation_ap_drop_std": 0.00134,
+          "native_importance": 0.09203
+        },
+        {
+          "feature": "xch4_ppb",
+          "permutation_ap_drop": 0.00015,
+          "permutation_ap_drop_std": 0.00118,
+          "native_importance": 0.08239
+        },
+        {
+          "feature": "precipitation_m",
+          "permutation_ap_drop": 5e-05,
+          "permutation_ap_drop_std": 0.00164,
+          "native_importance": 0.0654
+        },
+        {
+          "feature": "quality_limited",
+          "permutation_ap_drop": 0.0,
+          "permutation_ap_drop_std": 0.0,
+          "native_importance": 0.0
+        },
+        {
+          "feature": "wind_speed_ms",
+          "permutation_ap_drop": -0.00102,
+          "permutation_ap_drop_std": 0.00093,
+          "native_importance": 0.04495
+        },
+        {
+          "feature": "spatial_deviation_ppb",
+          "permutation_ap_drop": -0.0012,
+          "permutation_ap_drop_std": 0.00139,
+          "native_importance": 0.04775
+        },
+        {
+          "feature": "wind_u_ms",
+          "permutation_ap_drop": -0.0034,
+          "permutation_ap_drop_std": 0.00179,
+          "native_importance": 0.05727
+        },
+        {
+          "feature": "wind_v_ms",
+          "permutation_ap_drop": -0.00403,
+          "permutation_ap_drop_std": 0.00254,
+          "native_importance": 0.11162
+        },
+        {
+          "feature": "aod",
+          "permutation_ap_drop": -0.00868,
+          "permutation_ap_drop_std": 0.0052,
+          "native_importance": 0.06162
+        }
+      ],
+      "emit_only_sensitivity": {
+        "evaluable": false,
+        "positives": 2,
+        "reason": "fewer than 10 EMIT-only positives in the test period"
+      }
+    }
+  },
+  "baselines": {
+    "prevalence_test": 0.02983,
+    "single_feature_local_enhancement_ppb": {
+      "roc_auc": 0.5821,
+      "average_precision": 0.039
+    },
+    "single_feature_spatial_deviation_ppb": {
+      "roc_auc": 0.5208,
+      "average_precision": 0.03
+    },
+    "single_feature_xch4_ppb": {
+      "roc_auc": 0.4992,
+      "average_precision": 0.0293
+    },
+    "isolation_forest_v1.0.0": {
+      "roc_auc": 0.4354,
+      "average_precision": 0.0249,
+      "note": "Anomaly score used as a ranking against plume labels; the Isolation Forest never saw labels."
+    }
+  },
+  "dataset": {
+    "task": "PLUME_DETECTED vs NO_VERIFIED_PLUME per S5P 27.75 km cell-month (not a pipeline-leak label)",
+    "positive_sources": {
+      "carbon_mapper": "Carbon Mapper public plume catalogue (EMIT + Tanager), stored in external_observation",
+      "nasa_emit_plm": "NASA EMIT L2B CH4PLM v002 plume complexes (CMR)"
+    },
+    "negative_source": "NASA EMIT L2B CH4ENH v002 scene footprints (CMR, 10452 granules, retrieved 2026-11-12T22:34:38Z)",
+    "plume_events_total": 842,
+    "plume_events_matched_to_cells": 603,
+    "cell_months_total": 72010,
+    "cell_months_emit_covered": 16054,
+    "positives": 245,
+    "negatives": 15933,
+    "unlabelled_excluded": 55832,
+    "positives_emit_only": 63,
+    "positives_without_emit_coverage": 124,
+    "dataset_hash": "e83d74296e38c71c",
+    "dataset_version": "plume-ds-fa8c817322e1",
+    "dataset_sha256": "fa8c817322e14dd3c2d96c836e0e31c648d408b07d7138203142375cb9658116",
+    "features_source": "external_observation (Sentinel-5P archive, Pipeline A) + ERA5-Land DAILY_AGGR (Google Earth Engine)",
+    "rows": 16178,
+    "split_counts": {
+      "train": {
+        "rows": 10835,
+        "positives": 111
+      },
+      "validation": {
+        "rows": 2460,
+        "positives": 48
+      },
+      "test": {
+        "rows": 2883,
+        "positives": 86
+      }
+    },
+    "feature_missing_fraction": {
+      "xch4_ppb": 0.0,
+      "uncertainty_ppb": 0.0,
+      "aod": 0.0,
+      "aerosol_height_m": 0.0,
+      "quality_limited": 0.0,
+      "spatial_deviation_ppb": 0.0,
+      "local_enhancement_ppb": 0.0028,
+      "neighbour_std_ppb": 0.0117,
+      "neighbour_count": 0.0,
+      "temporal_z": 0.0732,
+      "temporal_delta_ppb": 0.0284,
+      "wind_speed_ms": 0.0037,
+      "wind_u_ms": 0.0037,
+      "wind_v_ms": 0.0037,
+      "temperature_2m_k": 0.0037,
+      "surface_pressure_pa": 0.0037,
+      "precipitation_m": 0.0037
+    },
+    "synthetic_rows": 0,
+    "file": "D:\\gas_gaurd_qoder\\backend\\data\\processed\\supervised\\plume-ds-fa8c817322e1.csv"
+  },
+  "selection_rule": "Primary: mean spatial-block CV average precision (generalisation to unseen regions); secondary: validation average precision; ties within 0.005 go to fewer validation false positives at the chosen threshold. The test set is evaluated only after selection.",
+  "promotion_criteria": {
+    "description": "Declared before training. A candidate may be promoted only if, on VALIDATION and on spatial-block CV (never the test set), ROC-AUC >= 0.65 and average precision >= 2x the positive prevalence.",
+    "min_roc_auc": 0.65,
+    "min_ap_lift": 2.0
+  },
+  "created_at": "2026-11-13T04:13:31+05:30"
+}

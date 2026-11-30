@@ -1,0 +1,16 @@
+{
+ "investigation_id": "LIVE-20261127-064825-8D65",
+ "finding_ref": "LF-01",
+ "kind": "3d",
+ "title": "3D anomaly view",
+ "file": "3d-LF-01.jpg",
+ "bytes": 264706,
+ "captured_at": "2026-11-27T06:53:11Z",
+ "view": {
+  "mode": "cutaway",
+  "basemap": "satellite",
+  "relief": 3,
+  "frame": "30-day median to 2026-11-24"
+ },
+ "caption": "Illustrative 3D representation \u2014 vertical structure and dispersion are not directly measured by Sentinel-5P. The footprint, the seasonal-deviation colour and the terrain are measured; the plume's height, shape and spread are not."
+}

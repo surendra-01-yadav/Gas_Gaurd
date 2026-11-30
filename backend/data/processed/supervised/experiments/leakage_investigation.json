@@ -1,0 +1,87 @@
+{
+  "population": "development periods only (2024-01..2025-06)",
+  "rows": 13295,
+  "positives": 159,
+  "v2_0_1_features": {
+    "cell": {
+      "roc_auc_mean": 0.702,
+      "roc_auc_sd": 0.0605,
+      "ap_mean": 0.0586,
+      "ap_lift": 4.9,
+      "folds": 15,
+      "grouping": "cell"
+    },
+    "block2": {
+      "roc_auc_mean": 0.5525,
+      "roc_auc_sd": 0.1177,
+      "ap_mean": 0.0213,
+      "ap_lift": 1.783,
+      "folds": 15,
+      "grouping": "block2"
+    },
+    "block4": {
+      "roc_auc_mean": 0.5725,
+      "roc_auc_sd": 0.1507,
+      "ap_mean": 0.025,
+      "ap_lift": 2.09,
+      "folds": 15,
+      "grouping": "block4"
+    },
+    "temporal_train_to_validation": {
+      "roc_auc": 0.5896,
+      "ap": 0.0508,
+      "prevalence": 0.0195,
+      "positives": 48,
+      "new_sites_only": {
+        "positives": 2,
+        "roc_auc": 0.6072
+      }
+    }
+  },
+  "location_only_lat_lon": {
+    "cell": {
+      "roc_auc_mean": 0.7098,
+      "roc_auc_sd": 0.1112,
+      "ap_mean": 0.0907,
+      "ap_lift": 7.583,
+      "folds": 15,
+      "grouping": "cell"
+    },
+    "block2": {
+      "roc_auc_mean": 0.4569,
+      "roc_auc_sd": 0.2266,
+      "ap_mean": 0.0274,
+      "ap_lift": 2.294,
+      "folds": 15,
+      "grouping": "block2"
+    },
+    "block4": {
+      "roc_auc_mean": 0.5007,
+      "roc_auc_sd": 0.1357,
+      "ap_mean": 0.0213,
+      "ap_lift": 1.786,
+      "folds": 15,
+      "grouping": "block4"
+    },
+    "temporal_train_to_validation": {
+      "roc_auc": 0.9335,
+      "ap": 0.2957,
+      "prevalence": 0.0195,
+      "positives": 48,
+      "new_sites_only": {
+        "positives": 2,
+        "roc_auc": 0.1731
+      }
+    }
+  },
+  "site_history_lookup": {
+    "rule": "cell had a verified plume in the train period",
+    "validation_roc_auc": 0.9742,
+    "validation_ap": 0.6306,
+    "validation_precision": 0.6571,
+    "validation_recall": 0.9583,
+    "note": "Uses no satellite data. If it beats the satellite model on the temporal split, that split rewards site memory."
+  },
+  "interpretation": "Grouping by individual cell lets neighbouring cells of the same source cluster sit in train and test; 2 deg and 4 deg blocks remove that. A lat/lon-only model scoring high under a random/cell split but at chance under block CV indicates site memorisation; the satellite-feature model should be judged on block CV and on new sites only.",
+  "generated_at": "2026-11-13T06:18:30"
+}

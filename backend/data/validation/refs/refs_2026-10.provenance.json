@@ -1,0 +1,29 @@
+{
+  "period": "2026-10",
+  "retrieved_at": "2026-11-13T15:15:19Z",
+  "cells": 4651,
+  "firms_images": 31,
+  "omi_images": 31,
+  "modis_images": 1,
+  "sha256": "edb36a57342f99d1a9d6929d9e1f868bcfba9edd2c33742e3c736be639b5a5eb",
+  "references": {
+    "firms": {
+      "dataset": "FIRMS (MODIS Collection 6 active fires, NASA LANCE)",
+      "asset": "FIRMS",
+      "independence": "independent sensor (MODIS Terra/Aqua thermal)",
+      "quantity": "fire-pixel-days per 27.75 km cell and month (confidence >= 50)"
+    },
+    "omi_o3": {
+      "dataset": "TOMS/OMI merged total ozone v4 (NASA)",
+      "asset": "TOMS/MERGED_V4",
+      "independence": "independent instrument (OMI on Aura)",
+      "quantity": "monthly mean total ozone column, DU"
+    },
+    "modis_aod": {
+      "dataset": "MODIS Terra monthly atmosphere L3 (MOD08_M3, C6.1)",
+      "asset": "MODIS/061/MOD08_M3",
+      "independence": "independent instrument (MODIS Terra); different quantity (AOD, not absorbing index)",
+      "quantity": "Aerosol_Optical_Depth_Land_Ocean_Mean_Mean x 0.001"
+    }
+  }
+}

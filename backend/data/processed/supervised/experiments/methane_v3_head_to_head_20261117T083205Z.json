@@ -1,0 +1,57 @@
+{
+  "study": "methane_v3_head_to_head",
+  "created_at": "2026-11-17T08:32:05Z",
+  "code_sha256": "48eadcdeaaa7ebc5",
+  "dataset_version": "plume-ds-fa8c817322e1",
+  "test_period": "2025-07..2025-12",
+  "rows": 2883,
+  "positives": 86,
+  "prevalence": 0.02983,
+  "candidate": {
+    "model": "s5p_ch4_plume_hgb v3.0.0",
+    "ap": 0.0402,
+    "auc": 0.5714,
+    "n": 2883,
+    "pos": 86,
+    "pr_auc_ci95": [
+      0.0265,
+      0.0687
+    ],
+    "roc_auc_ci95": [
+      0.5188,
+      0.6251
+    ],
+    "resamples": 1000,
+    "unit": "grid cell",
+    "never_seen_blocks": {
+      "ap": 0.0086,
+      "auc": 0.7513,
+      "n": 1990,
+      "pos": 7
+    }
+  },
+  "active": {
+    "model": "s5p_ch4_plume_xgb v2.0.1",
+    "ap": 0.0473,
+    "auc": 0.6269,
+    "n": 2883,
+    "pos": 86,
+    "pr_auc_ci95": [
+      0.0305,
+      0.077
+    ],
+    "roc_auc_ci95": [
+      0.5718,
+      0.6775
+    ],
+    "resamples": 1000,
+    "unit": "grid cell",
+    "never_seen_blocks": {
+      "ap": 0.0193,
+      "auc": 0.7888,
+      "n": 1990,
+      "pos": 7
+    }
+  },
+  "outcome": "candidate not demonstrably better than the active model on the independent test period"
+}

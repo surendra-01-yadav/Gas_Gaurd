@@ -1,0 +1,93 @@
+{
+ "source_file": "20260831-NGPL-MIS-Report.pdf",
+ "reference_file": "20260630-NGPL-Network.pdf",
+ "records": 37,
+ "sections": {
+  "operational": 22,
+  "partially_commissioned": 9,
+  "under_construction": 6
+ },
+ "checks": [
+  {
+   "check_id": "ngpl_authorised_total_cross_document",
+   "label": "Total authorised NGPL length, August MIS header vs June Network report",
+   "value_a": 34978.0,
+   "value_b": 34803.0,
+   "difference": 175.0,
+   "status": "discrepancy",
+   "detail": "The August 2026 MIS report states a total authorised NGPL length of 34,978 km 'as on June 2026'. The June 2026 NGPL Network report states 34,803 km for the same as-on date. The 175 km difference is left unresolved and displayed in the Data Observatory."
+  },
+  {
+   "check_id": "ngpl_authorised_register_reconciliation",
+   "label": "Register common-carrier total + tie-in + dedicated = header total",
+   "value_a": 34978.0,
+   "value_b": 34978.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Common carrier register sums to 33,202 km across operational, partially commissioned and under-construction sections; adding tie-in (997 km) and dedicated (779 km) pipelines reported in the June Network report gives 34,978 km."
+  },
+  {
+   "check_id": "ngpl_operating_total_cross_document",
+   "label": "Total operational NGPL length, August MIS header vs register + other categories",
+   "value_a": 28157.0,
+   "value_b": 28157.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "The register reports 26,655 km of operating common-carrier pipelines; adding June Network report tie-in (291 km), dedicated (653 km) and STPL (558 km) reconciles to the 28,157 km header."
+  },
+  {
+   "check_id": "ngpl_operational_authorised_length_km",
+   "label": "Operational authorised length km: rows vs published total",
+   "value_a": 17209.0,
+   "value_b": 17209.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  },
+  {
+   "check_id": "ngpl_operational_operating_length_km",
+   "label": "Operational operating length km: rows vs published total",
+   "value_a": 17695.0,
+   "value_b": 17695.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  },
+  {
+   "check_id": "ngpl_partially_commissioned_authorised_length_km",
+   "label": "Partially Commissioned authorised length km: rows vs published total",
+   "value_a": 14133.0,
+   "value_b": 14133.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  },
+  {
+   "check_id": "ngpl_partially_commissioned_operating_length_km",
+   "label": "Partially Commissioned operating length km: rows vs published total",
+   "value_a": 8960.0,
+   "value_b": 8959.0,
+   "difference": 1.0,
+   "status": "discrepancy",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  },
+  {
+   "check_id": "ngpl_under_construction_authorised_length_km",
+   "label": "Under Construction authorised length km: rows vs published total",
+   "value_a": 1860.0,
+   "value_b": 1860.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  },
+  {
+   "check_id": "ngpl_under_construction_operating_length_km",
+   "label": "Under Construction operating length km: rows vs published total",
+   "value_a": 0,
+   "value_b": 0.0,
+   "difference": 0.0,
+   "status": "match",
+   "detail": "Sum of parsed pipeline rows compared with the source section total."
+  }
+ ]
+}

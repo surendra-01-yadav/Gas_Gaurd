@@ -1,0 +1,14 @@
+﻿section,sno,name,entity,authorisation_date,states,authorised_length_km,authorised_capacity_mmscmd,design_capacity_mmscmd,monthly_gas_supplied_mmscmd,capacity_utilisation_pct,operating_length_km,under_construction_length_km,target_completion,source_document_id,page
+operational,5,Hazira-Vijaipur-Jagdishpur -GREP - Dahej-Vijaipur HVJ/VDPL Dadri,GAIL,2010-04-19,Uttar Pradesh; Madhya Pradesh; Rajasthan; Gujarat; Haryana; Delhi; Uttarakhand,6169,111.3,111.3,77.4,70,6732,,,31,2
+operational,15,Mumbai-Nagpur-Jharsuguda,GAIL,2020-05-15,Maharashtra; Madhya Pradesh; Chhattisgarh; Odisha,1755,16.5,16.5,0.6,4,1707,,,31,2
+operational,12,Dadri-Bawana-Nangal,GAIL,2011-02-15,Punjab; Haryana; Uttar Pradesh; Uttarakhand; Delhi; Himachal Pradesh,921,31,31,6.4,21,998,,,31,2
+operational,7,Dahej-Uran-Panvel-Dabhol,GAIL,2010-05-10,Gujarat; Maharashtra; Dadra and Nagar Haveli and Daman and Diu,920,22.5,22.5,27.9,124,943,,,31,2
+operational,8,KG Basin Network,GAIL,2010-05-12,Andhra Pradesh,878,16,19.4,2.3,12,867,,,31,2
+operational,9,Gujarat Regional Network,GAIL,2010-12-03,Gujarat,609,8.3,8.3,2.9,35,585,,,31,2
+operational,11,Chainsa-Jhajjar-Hissar,GAIL,2010-12-13,Haryana; Rajasthan; Delhi,455,35,13.2,1.7,13,440,,,31,2
+operational,4,Cauvery Basin Network,GAIL,2009-11-04,Puducherry; Tamil Nadu,240,4.3,4.3,1.3,30,242,,,31,2
+operational,13,Mumbai Regional Network,GAIL,2011-03-14,Maharashtra,129,7,7,6.1,86,125,,,31,2
+operational,10,Agartala Regional Network,GAIL,2010-12-13,Tripura,55,2,2,0.4,21,65,,,31,2
+operational,3,Assam Regional Network,GAIL,2009-11-04,Assam,8,2.5,2.5,0,0,8,,,31,2
+operational,14,Dukli - Maharajganj,GAIL,2014-01-09,,5,0.1,0.1,0,0,0,,,31,2
+operational,6,Dahej-Vijaipur (DVPL)-Vijaipur- Dadri (GREP) Upgd. DVPL & VDPL,GAIL,2011-02-14,Uttar Pradesh; Madhya Pradesh; Rajasthan; Gujarat; Haryana; Delhi; Uttarakhand,,,,,,,,,31,2

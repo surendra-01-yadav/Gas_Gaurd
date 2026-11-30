@@ -1,0 +1,102 @@
+{
+  "name": "s5p_co_baseline",
+  "version": "v1.0.0",
+  "pollutant": "CO",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T14:01:32Z",
+  "dataset_version": "co-hist-e1a4feedcb1c",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month)"
+  ],
+  "rule": "flagged = seasonal_z >= 3 AND local_enhancement > 0 AND a seasonal baseline exists; severity by z (3 / 4.5 / 6)",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "evaluation": {
+    "design": "baselines from 2024 only; scored on 2025 (temporal holdout). Without labels, only flag rates and distributions can be reported.",
+    "holdout_cells_scored": 55812,
+    "holdout_flagged": 6,
+    "holdout_flag_rate": 0.0001,
+    "holdout_with_baseline": 55812,
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 40.633
+      },
+      {
+        "period": "2025-02",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 39.5715
+      },
+      {
+        "period": "2025-03",
+        "cells": 4651,
+        "flagged": 4,
+        "median": 41.2735
+      },
+      {
+        "period": "2025-04",
+        "cells": 4651,
+        "flagged": 2,
+        "median": 41.0398
+      },
+      {
+        "period": "2025-05",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 37.1898
+      },
+      {
+        "period": "2025-06",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 33.1451
+      },
+      {
+        "period": "2025-07",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 31.2804
+      },
+      {
+        "period": "2025-08",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 31.2671
+      },
+      {
+        "period": "2025-09",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 32.3772
+      },
+      {
+        "period": "2025-10",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 32.5434
+      },
+      {
+        "period": "2025-11",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 37.6394
+      },
+      {
+        "period": "2025-12",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 36.893
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "Long lifetime (weeks to months): CO patterns are dominated by transport, not by local sources. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source."
+}

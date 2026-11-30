@@ -1,0 +1,102 @@
+{
+  "name": "s5p_so2_baseline",
+  "version": "v1.0.0",
+  "pollutant": "SO2",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T13:56:00Z",
+  "dataset_version": "so2-hist-645df4f448df",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month)"
+  ],
+  "rule": "flagged = seasonal_z >= 3 AND local_enhancement > 0 AND a seasonal baseline exists; severity by z (3 / 4.5 / 6)",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "evaluation": {
+    "design": "baselines from 2024 only; scored on 2025 (temporal holdout). Without labels, only flag rates and distributions can be reported.",
+    "holdout_cells_scored": 54212,
+    "holdout_flagged": 210,
+    "holdout_flag_rate": 0.0039,
+    "holdout_with_baseline": 53708,
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4338,
+        "flagged": 3,
+        "median": 0.1219
+      },
+      {
+        "period": "2025-02",
+        "cells": 4335,
+        "flagged": 6,
+        "median": 0.1389
+      },
+      {
+        "period": "2025-03",
+        "cells": 4319,
+        "flagged": 3,
+        "median": 0.1269
+      },
+      {
+        "period": "2025-04",
+        "cells": 4397,
+        "flagged": 3,
+        "median": 0.0825
+      },
+      {
+        "period": "2025-05",
+        "cells": 4572,
+        "flagged": 2,
+        "median": 0.0582
+      },
+      {
+        "period": "2025-06",
+        "cells": 4632,
+        "flagged": 10,
+        "median": 0.0214
+      },
+      {
+        "period": "2025-07",
+        "cells": 4623,
+        "flagged": 88,
+        "median": 0.0011
+      },
+      {
+        "period": "2025-08",
+        "cells": 4627,
+        "flagged": 33,
+        "median": 0.0106
+      },
+      {
+        "period": "2025-09",
+        "cells": 4638,
+        "flagged": 7,
+        "median": 0.0239
+      },
+      {
+        "period": "2025-10",
+        "cells": 4627,
+        "flagged": 5,
+        "median": 0.0421
+      },
+      {
+        "period": "2025-11",
+        "cells": 4586,
+        "flagged": 3,
+        "median": 0.059
+      },
+      {
+        "period": "2025-12",
+        "cells": 4518,
+        "flagged": 47,
+        "median": 0.1098
+      }
+    ]
+  },
+  "baseline_cells": 4641,
+  "limitations": "Anthropogenic SO\u2082 columns are close to the detection limit; single-pixel values are very noisy and can be negative. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source."
+}

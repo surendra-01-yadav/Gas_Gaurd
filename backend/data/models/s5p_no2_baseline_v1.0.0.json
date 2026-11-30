@@ -1,0 +1,102 @@
+{
+  "name": "s5p_no2_baseline",
+  "version": "v1.0.0",
+  "pollutant": "NO2",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T13:50:45Z",
+  "dataset_version": "no2-hist-62b83b4544f5",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v1",
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month)"
+  ],
+  "rule": "flagged = seasonal_z >= 3 AND local_enhancement > 0 AND a seasonal baseline exists; severity by z (3 / 4.5 / 6)",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "evaluation": {
+    "design": "baselines from 2024 only; scored on 2025 (temporal holdout). Without labels, only flag rates and distributions can be reported.",
+    "holdout_cells_scored": 55578,
+    "holdout_flagged": 13372,
+    "holdout_flag_rate": 0.2406,
+    "holdout_with_baseline": 55264,
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4646,
+        "flagged": 1318,
+        "median": 26.8366
+      },
+      {
+        "period": "2025-02",
+        "cells": 4645,
+        "flagged": 1449,
+        "median": 27.5678
+      },
+      {
+        "period": "2025-03",
+        "cells": 4641,
+        "flagged": 1735,
+        "median": 33.0033
+      },
+      {
+        "period": "2025-04",
+        "cells": 4646,
+        "flagged": 1480,
+        "median": 30.9801
+      },
+      {
+        "period": "2025-05",
+        "cells": 4632,
+        "flagged": 837,
+        "median": 28.8755
+      },
+      {
+        "period": "2025-06",
+        "cells": 4647,
+        "flagged": 572,
+        "median": 23.8395
+      },
+      {
+        "period": "2025-07",
+        "cells": 4563,
+        "flagged": 1132,
+        "median": 20.5975
+      },
+      {
+        "period": "2025-08",
+        "cells": 4574,
+        "flagged": 913,
+        "median": 18.4875
+      },
+      {
+        "period": "2025-09",
+        "cells": 4636,
+        "flagged": 1120,
+        "median": 21.3669
+      },
+      {
+        "period": "2025-10",
+        "cells": 4650,
+        "flagged": 858,
+        "median": 22.9379
+      },
+      {
+        "period": "2025-11",
+        "cells": 4650,
+        "flagged": 790,
+        "median": 26.9925
+      },
+      {
+        "period": "2025-12",
+        "cells": 4648,
+        "flagged": 1168,
+        "median": 27.0297
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "Short lifetime (hours), so enhancements sit near sources; strong weekday and seasonal cycles. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source."
+}

@@ -1,0 +1,185 @@
+{
+  "name": "s5p_o3_baseline",
+  "version": "v1.1.0",
+  "pollutant": "O3",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T15:07:41Z",
+  "dataset_version": "o3-hist-85129cbe66b9",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "archive_period": [
+    "2019-01",
+    "2026-10"
+  ],
+  "years_before_calibration": 5,
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month, robust spread)"
+  ],
+  "z_threshold": 3.91,
+  "min_baseline_years": 3,
+  "target_alert_rate": 0.005,
+  "rule": "flagged = seasonal_z >= 3.91 AND local_enhancement > 0 AND >= 3 archive year(s) for this cell-month; severity moderate / high / critical at z >= 3.91 / 5.41 / 6.91",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "calibration": {
+    "calibration_quantile_z": 3.911,
+    "eligible_fraction": 0.5039,
+    "flag_rate_at_fixed_z": {
+      "z>=2.5": 0.03583,
+      "z>=3.0": 0.01903,
+      "z>=4.0": 0.00437,
+      "z>=5.0": 0.00123
+    }
+  },
+  "evaluation": {
+    "design": "Baselines 2019-01..2023-12; z threshold calibrated on 2024 to an alert budget of 0.5% (never below 3); tested on 2025-01..2026-10 with a 2019-01..2024-12 baseline. Without labels only alert rates, stability and independent-reference consistency (see validation) can be reported.",
+    "holdout_cells_scored": 101727,
+    "holdout_flagged": 72,
+    "holdout_flag_rate": 0.00071,
+    "holdout_with_baseline": 101727,
+    "baseline_confidence": {
+      "high": 101650,
+      "medium": 62,
+      "insufficient": 15
+    },
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 263.6581
+      },
+      {
+        "period": "2025-02",
+        "cells": 4645,
+        "flagged": 0,
+        "median": 274.6396
+      },
+      {
+        "period": "2025-03",
+        "cells": 4627,
+        "flagged": 0,
+        "median": 278.8107
+      },
+      {
+        "period": "2025-04",
+        "cells": 4627,
+        "flagged": 0,
+        "median": 292.5411
+      },
+      {
+        "period": "2025-05",
+        "cells": 4627,
+        "flagged": 0,
+        "median": 294.6686
+      },
+      {
+        "period": "2025-06",
+        "cells": 4647,
+        "flagged": 0,
+        "median": 290.3176
+      },
+      {
+        "period": "2025-07",
+        "cells": 4572,
+        "flagged": 0,
+        "median": 283.5217
+      },
+      {
+        "period": "2025-08",
+        "cells": 4570,
+        "flagged": 0,
+        "median": 278.9052
+      },
+      {
+        "period": "2025-09",
+        "cells": 4635,
+        "flagged": 0,
+        "median": 276.899
+      },
+      {
+        "period": "2025-10",
+        "cells": 4650,
+        "flagged": 0,
+        "median": 274.5117
+      },
+      {
+        "period": "2025-11",
+        "cells": 4649,
+        "flagged": 0,
+        "median": 257.2254
+      },
+      {
+        "period": "2025-12",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 253.6276
+      },
+      {
+        "period": "2026-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 257.636
+      },
+      {
+        "period": "2026-02",
+        "cells": 4647,
+        "flagged": 0,
+        "median": 280.3363
+      },
+      {
+        "period": "2026-03",
+        "cells": 4635,
+        "flagged": 1,
+        "median": 279.0385
+      },
+      {
+        "period": "2026-04",
+        "cells": 4606,
+        "flagged": 0,
+        "median": 284.5192
+      },
+      {
+        "period": "2026-05",
+        "cells": 4627,
+        "flagged": 0,
+        "median": 296.1605
+      },
+      {
+        "period": "2026-06",
+        "cells": 4583,
+        "flagged": 0,
+        "median": 295.6783
+      },
+      {
+        "period": "2026-07",
+        "cells": 4602,
+        "flagged": 35,
+        "median": 289.8251
+      },
+      {
+        "period": "2026-08",
+        "cells": 4546,
+        "flagged": 12,
+        "median": 285.9207
+      },
+      {
+        "period": "2026-09",
+        "cells": 4628,
+        "flagged": 24,
+        "median": 284.9475
+      },
+      {
+        "period": "2026-10",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 276.0602
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "About 90% of the column is stratospheric: anomalies reflect meteorology, not ground-level pollution. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source. The threshold is an alert budget, not a validated detection limit."
+}

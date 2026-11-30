@@ -1,0 +1,184 @@
+{
+  "name": "s5p_co_baseline",
+  "version": "v1.2.0",
+  "pollutant": "CO",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T15:34:54Z",
+  "dataset_version": "co-hist-b7eaa146ae15",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "archive_period": [
+    "2019-01",
+    "2026-10"
+  ],
+  "years_before_calibration": 5,
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month, robust spread)"
+  ],
+  "anomaly_basis": "background_relative",
+  "z_threshold": 3.0,
+  "min_baseline_years": 3,
+  "target_alert_rate": 0.005,
+  "rule": "values relative to the India-wide median of the same month; flagged = seasonal_z >= 3.0 AND local_enhancement > 0 AND >= 3 archive year(s) for this cell-month; severity moderate / high / critical at z >= 3.0 / 4.5 / 6.0",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "calibration": {
+    "calibration_quantile_z": 2.075,
+    "eligible_fraction": 0.5062,
+    "flag_rate_at_fixed_z": {
+      "z>=2.5": 0.00168,
+      "z>=3.0": 0.00061,
+      "z>=4.0": 9e-05,
+      "z>=5.0": 0.0
+    }
+  },
+  "evaluation": {
+    "design": "Baselines 2019-01..2023-12; z threshold calibrated on 2024 to an alert budget of 0.5% (never below 3); tested on 2025-01..2026-10 with a 2019-01..2024-12 baseline. Without labels only alert rates, stability and independent-reference consistency (see validation) can be reported.",
+    "holdout_cells_scored": 102322,
+    "holdout_flagged": 34,
+    "holdout_flag_rate": 0.00033,
+    "holdout_with_baseline": 102322,
+    "baseline_confidence": {
+      "high": 102322
+    },
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-02",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-03",
+        "cells": 4651,
+        "flagged": 10,
+        "median": 0.0
+      },
+      {
+        "period": "2025-04",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-05",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-06",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-07",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-08",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-09",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-10",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-11",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2025-12",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-02",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-03",
+        "cells": 4651,
+        "flagged": 3,
+        "median": 0.0
+      },
+      {
+        "period": "2026-04",
+        "cells": 4651,
+        "flagged": 1,
+        "median": 0.0
+      },
+      {
+        "period": "2026-05",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-06",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-07",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-08",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-09",
+        "cells": 4651,
+        "flagged": 0,
+        "median": 0.0
+      },
+      {
+        "period": "2026-10",
+        "cells": 4651,
+        "flagged": 20,
+        "median": 0.0
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "Long lifetime (weeks to months): CO patterns are dominated by transport, not by local sources. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source. The threshold is an alert budget, not a validated detection limit."
+}

@@ -1,0 +1,8 @@
+{
+  "retrieved_at": "2026-11-13T14:42:29Z",
+  "plants": 845,
+  "dataset": "WRI Global Power Plant Database v1.3",
+  "asset": "WRI/GPPD/power_plants",
+  "independence": "independent inventory (static, c. 2019-2021)",
+  "quantity": "coal capacity (MW) within the cell and its 8 neighbours (~40 km)"
+}

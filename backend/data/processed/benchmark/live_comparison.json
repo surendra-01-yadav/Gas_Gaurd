@@ -1,0 +1,16 @@
+{
+  "distinct_live_cell_windows_scored": 440,
+  "reference_events_inside_a_scored_live_cell_window": 1,
+  "of_which_flagged_by_gasguard": 1,
+  "examples": [
+    {
+      "event_id": "EV-20261106T090158-+22.97+72.59",
+      "detected_at_utc": "2026-11-06T09:01:58Z",
+      "grid_cell": "23.00:72.75",
+      "flagged": true,
+      "model_plume_score": 0.16722,
+      "window_end": "2026-11-08T03:39:56Z"
+    }
+  ],
+  "note": "Live windows cover only the areas users investigated in 2026; this is an opportunistic comparison, not coverage-complete."
+}

@@ -1,0 +1,56 @@
+{
+  "task": "PLUME_DETECTED vs NO_VERIFIED_PLUME per S5P 27.75 km cell-month (not a pipeline-leak label)",
+  "positive_sources": {
+    "carbon_mapper": "Carbon Mapper public plume catalogue (EMIT + Tanager), stored in external_observation",
+    "nasa_emit_plm": "NASA EMIT L2B CH4PLM v002 plume complexes (CMR)"
+  },
+  "negative_source": "NASA EMIT L2B CH4ENH v002 scene footprints (CMR, 10452 granules, retrieved 2026-11-12T22:34:38Z)",
+  "plume_events_total": 842,
+  "plume_events_matched_to_cells": 603,
+  "cell_months_total": 72010,
+  "cell_months_emit_covered": 16054,
+  "positives": 245,
+  "negatives": 15933,
+  "unlabelled_excluded": 55832,
+  "positives_emit_only": 63,
+  "positives_without_emit_coverage": 124,
+  "dataset_hash": "e83d74296e38c71c",
+  "dataset_version": "plume-ds-fa8c817322e1",
+  "dataset_sha256": "fa8c817322e14dd3c2d96c836e0e31c648d408b07d7138203142375cb9658116",
+  "features_source": "external_observation (Sentinel-5P archive, Pipeline A) + ERA5-Land DAILY_AGGR (Google Earth Engine)",
+  "rows": 16178,
+  "split_counts": {
+    "train": {
+      "rows": 10835,
+      "positives": 111
+    },
+    "validation": {
+      "rows": 2460,
+      "positives": 48
+    },
+    "test": {
+      "rows": 2883,
+      "positives": 86
+    }
+  },
+  "feature_missing_fraction": {
+    "xch4_ppb": 0.0,
+    "uncertainty_ppb": 0.0,
+    "aod": 0.0,
+    "aerosol_height_m": 0.0,
+    "quality_limited": 0.0,
+    "spatial_deviation_ppb": 0.0,
+    "local_enhancement_ppb": 0.0028,
+    "neighbour_std_ppb": 0.0117,
+    "neighbour_count": 0.0,
+    "temporal_z": 0.0732,
+    "temporal_delta_ppb": 0.0284,
+    "wind_speed_ms": 0.0037,
+    "wind_u_ms": 0.0037,
+    "wind_v_ms": 0.0037,
+    "temperature_2m_k": 0.0037,
+    "surface_pressure_pa": 0.0037,
+    "precipitation_m": 0.0037
+  },
+  "synthetic_rows": 0
+}

@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "independent_source_regions_ge_30": true,
+    "new_regions_outside_phase2_sites_ge_10": true,
+    "detection_months_ge_12": true,
+    "labels_independent_of_feature_sensor": false,
+    "explicit_negative_evidence_available": false,
+    "same_overpass_signal_present_at_native_scale": true
+  },
+  "decision": "A new supervised experiment is NOT justified as an independent plume detector. The reference detections are TROPOMI-derived (circular with GasGuard's input) and carry no negative evidence. A clearly-labelled 'TROPOMI plume-detection emulation' experiment is technically feasible (diverse regions, many months) but must use same-overpass native-scale features, region-blocked validation and an independent-sensor check; its results could only be described as agreement with the SRON/CAMS algorithm.",
+  "proposed_protocol": {
+    "target": "SRON/CAMS event present on an overpass within a 7 km TROPOMI-scale cell (event = de-duplicated SRON+CAMS record)",
+    "unit": "single overpass x native-scale cell (~7 km), not 30-day 27.75 km composites",
+    "negatives": "cells observed clear-sky on the same overpass (valid-pixel fraction >= 0.5) with no event within 50 km +-1 day = 'no reference detection under observable conditions' (NOT confirmed emission-free); cloudy/low-coverage cells = unknown",
+    "uncertain": "cells within 15 km of an event, cells with valid fraction < 0.5, and Aug 2023 (SRON VIIRS cloud-product gap) excluded",
+    "features": "same-overpass native-scale enhancement, background statistics, quality; NO location, NO calendar features",
+    "validation": "region-blocked CV over 25 km source clusters grouped into 2-deg blocks; Phase-2 test set (2025-07..12) left untouched",
+    "independent_check": "Carbon Mapper / EMIT co-located large plumes only (rate >= 3 t/h) as an independent-sensor sanity check",
+    "reporting": "every metric labelled 'agreement with SRON/CAMS (shared TROPOMI input)'",
+    "not_done_now": "No model is trained, registered or activated in Phase 3."
+  }
+}

@@ -1,0 +1,1892 @@
+[
+ {
+  "file": "20241031-CGD-MIS.pdf",
+  "period": "2024-10",
+  "records": 307,
+  "numeric_edges": [
+   401.9,
+   450.7,
+   499.5,
+   538.7,
+   575.3,
+   616.5,
+   662.8,
+   702.5,
+   744.3
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 301.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 25792727,
+   "png_achieved": 13601319,
+   "cng_target": 18336,
+   "cng_prorata": 3812,
+   "cng_achieved": 7272,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 331065,
+   "inchkm_achieved": 266648
+  },
+  "sums": {
+   "png_achieved": 13601319,
+   "cng_achieved": 7272,
+   "inchkm_achieved": 266646
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13601319,
+    "published": 13601319,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7272,
+    "published": 7272,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 266646,
+    "published": 266648,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20241130-CGD-MIS.pdf",
+  "period": "2024-11",
+  "records": 307,
+  "numeric_edges": [
+   402.0,
+   450.8,
+   499.6,
+   538.8,
+   575.5,
+   616.6,
+   662.9,
+   702.6,
+   744.4
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 301.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 26628959,
+   "png_achieved": 13773135,
+   "cng_target": 18336,
+   "cng_prorata": 4025,
+   "cng_achieved": 7326,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 335772,
+   "inchkm_achieved": 268954
+  },
+  "sums": {
+   "png_achieved": 13773135,
+   "cng_achieved": 7326,
+   "inchkm_achieved": 268948
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13773135,
+    "published": 13773135,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7326,
+    "published": 7326,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 268948,
+    "published": 268954,
+    "difference": -6,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20241231-CGD-MIS.pdf",
+  "period": "2024-12",
+  "records": 307,
+  "numeric_edges": [
+   401.9,
+   450.7,
+   499.5,
+   538.7,
+   575.3,
+   616.5,
+   662.8,
+   702.5,
+   744.3
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 301.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 27465187,
+   "png_achieved": 13992819,
+   "cng_target": 18336,
+   "cng_prorata": 4237,
+   "cng_achieved": 7444,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 340477,
+   "inchkm_achieved": 272151
+  },
+  "sums": {
+   "png_achieved": 13992819,
+   "cng_achieved": 7444,
+   "inchkm_achieved": 272152
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13992819,
+    "published": 13992819,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7444,
+    "published": 7444,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 272152,
+    "published": 272151,
+    "difference": 1,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250131-CGD-MIS.pdf",
+  "period": "2025-01",
+  "records": 307,
+  "numeric_edges": [
+   406.0,
+   456.4,
+   505.2,
+   541.1,
+   579.4,
+   620.6,
+   666.9,
+   706.6,
+   748.4
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 28312276,
+   "png_achieved": 14233523,
+   "cng_target": 18336,
+   "cng_prorata": 4451,
+   "cng_achieved": 7525,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 345233,
+   "inchkm_achieved": 275770
+  },
+  "sums": {
+   "png_achieved": 14233523,
+   "cng_achieved": 7525,
+   "inchkm_achieved": 275766
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 14233523,
+    "published": 14233523,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7525,
+    "published": 7525,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 275766,
+    "published": 275770,
+    "difference": -4,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250228-CGD-MIS.pdf",
+  "period": "2025-02",
+  "records": 307,
+  "numeric_edges": [
+   405.0,
+   455.5,
+   504.3,
+   542.7,
+   581.0,
+   622.1,
+   668.4,
+   706.5,
+   750.0
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 29159365,
+   "png_achieved": 14490798,
+   "cng_target": 18336,
+   "cng_prorata": 4664,
+   "cng_achieved": 7651,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 349982,
+   "inchkm_achieved": 278938
+  },
+  "sums": {
+   "png_achieved": 14490798,
+   "cng_achieved": 7651,
+   "inchkm_achieved": 278936
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 14490798,
+    "published": 14490798,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7651,
+    "published": 7651,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 278936,
+    "published": 278938,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250331-CGD-MIS.pdf",
+  "period": "2025-03",
+  "records": 307,
+  "numeric_edges": [
+   405.0,
+   455.5,
+   504.3,
+   542.7,
+   581.0,
+   622.1,
+   668.4,
+   706.5,
+   750.0
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 30006455,
+   "png_achieved": 14832087,
+   "cng_target": 18336,
+   "cng_prorata": 4877,
+   "cng_achieved": 7996,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 354732,
+   "inchkm_achieved": 284358
+  },
+  "sums": {
+   "png_achieved": 14832087,
+   "cng_achieved": 7996,
+   "inchkm_achieved": 284356
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 14832087,
+    "published": 14832087,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7996,
+    "published": 7996,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 284356,
+    "published": 284358,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250430-CGD-MIS.pdf",
+  "period": "2025-04",
+  "records": 307,
+  "numeric_edges": [
+   384.2,
+   432.9,
+   483.4,
+   521.8,
+   560.1,
+   601.2,
+   645.9,
+   685.6,
+   727.4
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 31484187,
+   "png_achieved": 14936509,
+   "cng_target": 18336,
+   "cng_prorata": 4963,
+   "cng_achieved": 8037,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 357551,
+   "inchkm_achieved": 286863
+  },
+  "sums": {
+   "png_achieved": 14936509,
+   "cng_achieved": 8037,
+   "inchkm_achieved": 286870
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 14936509,
+    "published": 14936509,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8037,
+    "published": 8037,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 286870,
+    "published": 286863,
+    "difference": 7,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250531-CGD-MIS.pdf",
+  "period": "2025-05",
+  "records": 307,
+  "numeric_edges": [
+   405.0,
+   455.5,
+   504.3,
+   542.7,
+   581.0,
+   622.1,
+   668.4,
+   706.5,
+   750.0
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 32445256,
+   "png_achieved": 15047844,
+   "cng_target": 18336,
+   "cng_prorata": 5176,
+   "cng_achieved": 8083,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 361933,
+   "inchkm_achieved": 290094
+  },
+  "sums": {
+   "png_achieved": 15047844,
+   "cng_achieved": 8083,
+   "inchkm_achieved": 290098
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15047844,
+    "published": 15047844,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8083,
+    "published": 8083,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 290098,
+    "published": 290094,
+    "difference": 4,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250630-CGD-MIS.pdf",
+  "period": "2025-06",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 297.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 33405356,
+   "png_achieved": 15165810,
+   "cng_target": 18336,
+   "cng_prorata": 5389,
+   "cng_achieved": 8134,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 366301,
+   "inchkm_achieved": 292622
+  },
+  "sums": {
+   "png_achieved": 15165810,
+   "cng_achieved": 8134,
+   "inchkm_achieved": 292625
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15165810,
+    "published": 15165810,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8134,
+    "published": 8134,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 292625,
+    "published": 292622,
+    "difference": 3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250731-CGD-MIS.pdf",
+  "period": "2025-07",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 34387710,
+   "png_achieved": 15287356,
+   "cng_target": 18336,
+   "cng_prorata": 5613,
+   "cng_achieved": 8187,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 370708,
+   "inchkm_achieved": 295299
+  },
+  "sums": {
+   "png_achieved": 15287356,
+   "cng_achieved": 8187,
+   "inchkm_achieved": 295292
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15287356,
+    "published": 15287356,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8187,
+    "published": 8187,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 295292,
+    "published": 295299,
+    "difference": -7,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250831-CGD-MIS.pdf",
+  "period": "2025-08",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 34886959,
+   "png_achieved": 15412304,
+   "cng_target": 18336,
+   "cng_prorata": 5606,
+   "cng_achieved": 8269,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 372724,
+   "inchkm_achieved": 297268
+  },
+  "sums": {
+   "png_achieved": 15412304,
+   "cng_achieved": 8269,
+   "inchkm_achieved": 297271
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15412304,
+    "published": 15412304,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8269,
+    "published": 8269,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 297271,
+    "published": 297268,
+    "difference": 3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20250930-CGD-MIS.pdf",
+  "period": "2025-09",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 35858594,
+   "png_achieved": 15560920,
+   "cng_target": 18336,
+   "cng_prorata": 5826,
+   "cng_achieved": 8357,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 377022,
+   "inchkm_achieved": 299429
+  },
+  "sums": {
+   "png_achieved": 15560920,
+   "cng_achieved": 8357,
+   "inchkm_achieved": 299424
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15560920,
+    "published": 15560920,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8357,
+    "published": 8357,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 299424,
+    "published": 299429,
+    "difference": -5,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20251031-CGD-MIS.pdf",
+  "period": "2025-10",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 36303151,
+   "png_achieved": 15679696,
+   "cng_target": 18336,
+   "cng_prorata": 5855,
+   "cng_achieved": 8406,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 377960,
+   "inchkm_achieved": 301247
+  },
+  "sums": {
+   "png_achieved": 15679696,
+   "cng_achieved": 8406,
+   "inchkm_achieved": 301248
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15679696,
+    "published": 15679696,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8406,
+    "published": 8406,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 301248,
+    "published": 301247,
+    "difference": 1,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20251130-CGD-MIS.pdf",
+  "period": "2025-11",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 37354541,
+   "png_achieved": 15844099,
+   "cng_target": 18336,
+   "cng_prorata": 6080,
+   "cng_achieved": 8456,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 382318,
+   "inchkm_achieved": 303505
+  },
+  "sums": {
+   "png_achieved": 15844099,
+   "cng_achieved": 8456,
+   "inchkm_achieved": 303502
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 15844099,
+    "published": 15844099,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8456,
+    "published": 8456,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 303502,
+    "published": 303505,
+    "difference": -3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20251231-CGD-MIS.pdf",
+  "period": "2025-12",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 38409070,
+   "png_achieved": 16024538,
+   "cng_target": 18336,
+   "cng_prorata": 6305,
+   "cng_achieved": 8538,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 386677,
+   "inchkm_achieved": 306517
+  },
+  "sums": {
+   "png_achieved": 16024538,
+   "cng_achieved": 8538,
+   "inchkm_achieved": 306518
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 16024538,
+    "published": 16024538,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8538,
+    "published": 8538,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 306518,
+    "published": 306517,
+    "difference": 1,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260131-CGD-MIS.pdf",
+  "period": "2026-01",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 38911982,
+   "png_achieved": 16260754,
+   "cng_target": 18336,
+   "cng_prorata": 6360,
+   "cng_achieved": 8616,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 386693,
+   "inchkm_achieved": 309611
+  },
+  "sums": {
+   "png_achieved": 16260754,
+   "cng_achieved": 8616,
+   "inchkm_achieved": 309608
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 16260754,
+    "published": 16260754,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8616,
+    "published": 8616,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 309608,
+    "published": 309611,
+    "difference": -3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260228-CGD-MIS.pdf",
+  "period": "2026-02",
+  "records": 307,
+  "numeric_edges": [
+   420.8,
+   471.3,
+   518.7,
+   558.2,
+   595.2,
+   640.7,
+   681.2,
+   720.2,
+   764.7
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 39866255,
+   "png_achieved": 16476124,
+   "cng_target": 18336,
+   "cng_prorata": 6502,
+   "cng_achieved": 8622,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 390284,
+   "inchkm_achieved": 312547
+  },
+  "sums": {
+   "png_achieved": 16476124,
+   "cng_achieved": 8622,
+   "inchkm_achieved": 312539
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 16476124,
+    "published": 16476124,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8622,
+    "published": 8622,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 312539,
+    "published": 312547,
+    "difference": -8,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260331-CGD-MIS.pdf",
+  "period": "2026-03",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 304.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 40928070,
+   "png_achieved": 16724965,
+   "cng_target": 18336,
+   "cng_prorata": 6723,
+   "cng_achieved": 8846,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 394565,
+   "inchkm_achieved": 316231
+  },
+  "sums": {
+   "png_achieved": 16724965,
+   "cng_achieved": 8846,
+   "inchkm_achieved": 316224
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 16724965,
+    "published": 16724965,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8846,
+    "published": 8846,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 316224,
+    "published": 316231,
+    "difference": -7,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260430-CGD-MIS.pdf",
+  "period": "2026-04",
+  "records": 307,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.5,
+   558.0,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 160.0,
+   "state_entity": 215.0,
+   "entity_date": 357.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 41769864,
+   "png_achieved": 16885574,
+   "cng_target": 18336,
+   "cng_prorata": 6889,
+   "cng_achieved": 8878,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 397709,
+   "inchkm_achieved": 318469
+  },
+  "sums": {
+   "png_achieved": 16885574,
+   "cng_achieved": 8878,
+   "inchkm_achieved": 318463
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 16885574,
+    "published": 16885574,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8878,
+    "published": 8878,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 318463,
+    "published": 318469,
+    "difference": -6,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260531-CGD-MIS.pdf",
+  "period": "2026-05",
+  "records": 309,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.6,
+   558.1,
+   595.0,
+   640.6,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 160.0,
+   "state_entity": 215.0,
+   "entity_date": 357.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 43028780,
+   "png_achieved": 17069775,
+   "cng_target": 18336,
+   "cng_prorata": 7108,
+   "cng_achieved": 8936,
+   "inchkm_target": 547158,
+   "inchkm_prorata": 401371,
+   "inchkm_achieved": 323113
+  },
+  "sums": {
+   "png_achieved": 17069775,
+   "cng_achieved": 8936,
+   "inchkm_achieved": 323110
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 17069775,
+    "published": 17069775,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8936,
+    "published": 8936,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 323110,
+    "published": 323113,
+    "difference": -3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260630-CGD-MIS.pdf",
+  "period": "2026-06",
+  "records": 309,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.5,
+   558.0,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 160.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 44136269,
+   "png_achieved": 17218151,
+   "cng_target": 18336,
+   "cng_prorata": 7328,
+   "cng_achieved": 8983,
+   "inchkm_target": 547158,
+   "inchkm_prorata": 404971,
+   "inchkm_achieved": 325575
+  },
+  "sums": {
+   "png_achieved": 17218151,
+   "cng_achieved": 8983,
+   "inchkm_achieved": 325572
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 17218151,
+    "published": 17218151,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 8983,
+    "published": 8983,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 325572,
+    "published": 325575,
+    "difference": -3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260731-CGD-MIS.pdf",
+  "period": "2026-07",
+  "records": 309,
+  "numeric_edges": [
+   420.7,
+   471.1,
+   518.5,
+   558.0,
+   595.0,
+   640.5,
+   681.0,
+   720.1,
+   764.6
+  ],
+  "thresholds": {
+   "name_state": 160.0,
+   "state_entity": 215.0,
+   "entity_date": 302.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 45302011,
+   "png_achieved": 17359127,
+   "cng_target": 18336,
+   "cng_prorata": 7553,
+   "cng_achieved": 9053,
+   "inchkm_target": 547158,
+   "inchkm_prorata": 408429,
+   "inchkm_achieved": 328749
+  },
+  "sums": {
+   "png_achieved": 17359127,
+   "cng_achieved": 9053,
+   "inchkm_achieved": 328747
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 17359127,
+    "published": 17359127,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 9053,
+    "published": 9053,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 328747,
+    "published": 328749,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "20260831-CGD-MIS.pdf",
+  "period": "2026-08",
+  "records": 309,
+  "numeric_edges": [
+   420.8,
+   471.2,
+   518.7,
+   558.1,
+   595.2,
+   640.7,
+   681.2,
+   720.2,
+   764.8
+  ],
+  "thresholds": {
+   "name_state": 160.0,
+   "state_entity": 215.0,
+   "entity_date": 303.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 46235724,
+   "png_achieved": 17500072,
+   "cng_target": 18336,
+   "cng_prorata": 7698,
+   "cng_achieved": 9115,
+   "inchkm_target": 547158,
+   "inchkm_prorata": 410808,
+   "inchkm_achieved": 330815
+  },
+  "sums": {
+   "png_achieved": 17500072,
+   "cng_achieved": 9115,
+   "inchkm_achieved": 330810
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 17500072,
+    "published": 17500072,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 9115,
+    "published": 9115,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 330810,
+    "published": 330815,
+    "difference": -5,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20240606.pdf",
+  "period": "2024-04",
+  "records": 307,
+  "numeric_edges": [
+   373.7,
+   426.2,
+   477.2,
+   514.6,
+   554.4,
+   597.4,
+   645.6,
+   687.0,
+   730.5
+  ],
+  "thresholds": {
+   "name_state": 122.0,
+   "state_entity": 171.0,
+   "entity_date": 270.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 21957461,
+   "png_achieved": 12813732,
+   "cng_target": 18336,
+   "cng_prorata": 2926,
+   "cng_achieved": 6838,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 308265,
+   "inchkm_achieved": 250199
+  },
+  "sums": {
+   "png_achieved": 12813732,
+   "cng_achieved": 6838,
+   "inchkm_achieved": 250197
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 12813732,
+    "published": 12813732,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 6838,
+    "published": 6838,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 250197,
+    "published": 250199,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20240708.pdf",
+  "period": "2024-05",
+  "records": 307,
+  "numeric_edges": [
+   399.9,
+   456.6,
+   511.7,
+   553.9,
+   596.9,
+   643.2,
+   695.3,
+   738.1,
+   787.0
+  ],
+  "thresholds": {
+   "name_state": 130.0,
+   "state_entity": 183.0,
+   "entity_date": 285.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 22815482,
+   "png_achieved": 12926525,
+   "cng_target": 18336,
+   "cng_prorata": 3122,
+   "cng_achieved": 6890,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 313154,
+   "inchkm_achieved": 253377
+  },
+  "sums": {
+   "png_achieved": 12926525,
+   "cng_achieved": 6890,
+   "inchkm_achieved": 253369
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 12926525,
+    "published": 12926525,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 6890,
+    "published": 6890,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 253369,
+    "published": 253377,
+    "difference": -8,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20240808.pdf",
+  "period": "2024-06",
+  "records": 307,
+  "numeric_edges": [
+   399.9,
+   456.6,
+   511.7,
+   553.9,
+   596.9,
+   643.2,
+   695.3,
+   738.1,
+   787.0
+  ],
+  "thresholds": {
+   "name_state": 130.0,
+   "state_entity": 183.0,
+   "entity_date": 285.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 23673839,
+   "png_achieved": 13046391,
+   "cng_target": 18336,
+   "cng_prorata": 3287,
+   "cng_achieved": 6942,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 318039,
+   "inchkm_achieved": 256124
+  },
+  "sums": {
+   "png_achieved": 13046391,
+   "cng_achieved": 6942,
+   "inchkm_achieved": 256118
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13046391,
+    "published": 13046391,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 6942,
+    "published": 6942,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 256118,
+    "published": 256124,
+    "difference": -6,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20240904.pdf",
+  "period": "2024-07",
+  "records": 307,
+  "numeric_edges": [
+   399.9,
+   456.6,
+   511.7,
+   553.9,
+   596.9,
+   643.2,
+   695.3,
+   738.1,
+   787.0
+  ],
+  "thresholds": {
+   "name_state": 130.0,
+   "state_entity": 183.0,
+   "entity_date": 285.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 23417137,
+   "png_achieved": 13177199,
+   "cng_target": 18336,
+   "cng_prorata": 3218,
+   "cng_achieved": 7015,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 316544,
+   "inchkm_achieved": 258748
+  },
+  "sums": {
+   "png_achieved": 13177199,
+   "cng_achieved": 7015,
+   "inchkm_achieved": 258741
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13177199,
+    "published": 13177199,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7015,
+    "published": 7015,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 258741,
+    "published": 258748,
+    "difference": -7,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20241003.pdf",
+  "period": "2024-08",
+  "records": 307,
+  "numeric_edges": [
+   402.0,
+   450.8,
+   499.6,
+   538.8,
+   575.5,
+   616.6,
+   662.9,
+   702.6,
+   744.4
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 301.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 24197127,
+   "png_achieved": 13300050,
+   "cng_target": 18336,
+   "cng_prorata": 3418,
+   "cng_achieved": 7056,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 321452,
+   "inchkm_achieved": 261339
+  },
+  "sums": {
+   "png_achieved": 13300050,
+   "cng_achieved": 7056,
+   "inchkm_achieved": 261341
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13300050,
+    "published": 13300050,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7056,
+    "published": 7056,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 261341,
+    "published": 261339,
+    "difference": 2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-20241111.pdf",
+  "period": "2024-09",
+  "records": 307,
+  "numeric_edges": [
+   401.9,
+   450.7,
+   499.5,
+   538.7,
+   575.3,
+   616.5,
+   662.8,
+   702.5,
+   744.3
+  ],
+  "thresholds": {
+   "name_state": 161.0,
+   "state_entity": 215.0,
+   "entity_date": 301.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 24956496,
+   "png_achieved": 13447435,
+   "cng_target": 18336,
+   "cng_prorata": 3605,
+   "cng_achieved": 7190,
+   "inchkm_target": 546867,
+   "inchkm_prorata": 326358,
+   "inchkm_achieved": 264077
+  },
+  "sums": {
+   "png_achieved": 13447435,
+   "cng_achieved": 7190,
+   "inchkm_achieved": 264075
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 13447435,
+    "published": 13447435,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 7190,
+    "published": 7190,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 264075,
+    "published": 264077,
+    "difference": -2,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ },
+ {
+  "file": "CGD-MIS-28052024.pdf",
+  "period": "2024-03",
+  "records": 300,
+  "numeric_edges": [
+   373.0,
+   425.6,
+   474.8,
+   515.6,
+   555.5,
+   598.4,
+   647.6,
+   689.0,
+   732.6
+  ],
+  "thresholds": {
+   "name_state": 122.0,
+   "state_entity": 171.0,
+   "entity_date": 267.0
+  },
+  "published": {
+   "png_target": null,
+   "png_prorata": 21099433,
+   "png_achieved": 12731148,
+   "cng_target": 17751,
+   "cng_prorata": 2765,
+   "cng_achieved": 6792,
+   "inchkm_target": 542224,
+   "inchkm_prorata": 303173,
+   "inchkm_achieved": 247889
+  },
+  "sums": {
+   "png_achieved": 12731148,
+   "cng_achieved": 6792,
+   "inchkm_achieved": 247886
+  },
+  "checks": {
+   "png_achieved": {
+    "parsed": 12731148,
+    "published": 12731148,
+    "difference": 0,
+    "matches": true
+   },
+   "cng_achieved": {
+    "parsed": 6792,
+    "published": 6792,
+    "difference": 0,
+    "matches": true
+   },
+   "inchkm_achieved": {
+    "parsed": 247886,
+    "published": 247889,
+    "difference": -3,
+    "matches": false
+   }
+  },
+  "missing": {
+   "name": 0,
+   "state": 0,
+   "entity": 0,
+   "date": 0
+  }
+ }
+]

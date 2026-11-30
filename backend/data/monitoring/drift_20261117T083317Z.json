@@ -1,0 +1,286 @@
+{
+  "created_at": "2026-11-17T08:33:17Z",
+  "methane": {
+    "model": "s5p_ch4_plume_xgb v2.0.1",
+    "window_days": 30,
+    "live_rows": 21167,
+    "reference_rows": 13295,
+    "reference": "model development data (2024-01..2025-06)",
+    "features": {
+      "xch4_ppb": {
+        "psi": 3.6095,
+        "band": "major shift",
+        "ks_stat": 0.7595,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": 1963.7983,
+        "median_reference": 1936.331
+      },
+      "uncertainty_ppb": {
+        "psi": 1.0301,
+        "band": "major shift",
+        "ks_stat": 0.2837,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": 2.1162,
+        "median_reference": 1.826
+      },
+      "aod": {
+        "psi": 3.1852,
+        "band": "major shift",
+        "ks_stat": 0.5403,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": 0.0458,
+        "median_reference": 0.068
+      },
+      "quality_limited": {
+        "psi": null,
+        "band": "insufficient data",
+        "ks_stat": 0.0,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": 0.0,
+        "median_reference": 0.0
+      },
+      "spatial_deviation_ppb": {
+        "psi": 0.6453,
+        "band": "major shift",
+        "ks_stat": 0.3167,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": -5.2868,
+        "median_reference": 1.244
+      },
+      "local_enhancement_ppb": {
+        "psi": 0.0722,
+        "band": "stable",
+        "ks_stat": 0.0608,
+        "missing_live": 0.2839,
+        "missing_reference": 0.0025,
+        "median_live": -0.0311,
+        "median_reference": 0.093
+      },
+      "neighbour_std_ppb": {
+        "psi": 0.1526,
+        "band": "moderate shift",
+        "ks_stat": 0.1514,
+        "missing_live": 0.2895,
+        "missing_reference": 0.0099,
+        "median_live": 3.8622,
+        "median_reference": 4.4675
+      },
+      "neighbour_count": {
+        "psi": 0.0646,
+        "band": "stable",
+        "ks_stat": 0.1543,
+        "missing_live": 0.2831,
+        "missing_reference": 0.0,
+        "median_live": 8.0,
+        "median_reference": 8.0
+      },
+      "temporal_z": {
+        "psi": 3.4806,
+        "band": "major shift",
+        "ks_stat": 0.6832,
+        "missing_live": 0.2845,
+        "missing_reference": 0.0889,
+        "median_live": 1.5802,
+        "median_reference": -0.6049
+      },
+      "temporal_delta_ppb": {
+        "psi": 3.2429,
+        "band": "major shift",
+        "ks_stat": 0.7722,
+        "missing_live": 0.2834,
+        "missing_reference": 0.0345,
+        "median_live": 30.7889,
+        "median_reference": -5.2818
+      },
+      "wind_speed_ms": {
+        "psi": 0.2648,
+        "band": "major shift",
+        "ks_stat": 0.1124,
+        "missing_live": 0.296,
+        "missing_reference": 0.0034,
+        "median_live": 1.1328,
+        "median_reference": 1.0703
+      },
+      "wind_u_ms": {
+        "psi": 0.7654,
+        "band": "major shift",
+        "ks_stat": 0.2949,
+        "missing_live": 0.296,
+        "missing_reference": 0.0034,
+        "median_live": -0.3913,
+        "median_reference": 0.141
+      },
+      "wind_v_ms": {
+        "psi": 1.6101,
+        "band": "major shift",
+        "ks_stat": 0.446,
+        "missing_live": 0.296,
+        "missing_reference": 0.0034,
+        "median_live": -0.7999,
+        "median_reference": -0.0856
+      },
+      "temperature_2m_k": {
+        "psi": 2.653,
+        "band": "major shift",
+        "ks_stat": 0.362,
+        "missing_live": 0.296,
+        "missing_reference": 0.0034,
+        "median_live": 301.8556,
+        "median_reference": 300.1054
+      },
+      "precipitation_m": {
+        "psi": 1.7637,
+        "band": "major shift",
+        "ks_stat": 0.6002,
+        "missing_live": 0.296,
+        "missing_reference": 0.0034,
+        "median_live": 0.0,
+        "median_reference": 0.0005
+      }
+    },
+    "major_shift_features": [
+      "xch4_ppb",
+      "uncertainty_ppb",
+      "aod",
+      "spatial_deviation_ppb",
+      "temporal_z",
+      "temporal_delta_ppb",
+      "wind_speed_ms",
+      "wind_u_ms",
+      "wind_v_ms",
+      "temperature_2m_k",
+      "precipitation_m"
+    ],
+    "live_plume_score": {
+      "n": 15175,
+      "median": 0.0307,
+      "share_above_0.5": 0.0
+    },
+    "status": "drift detected in xch4_ppb, uncertainty_ppb, aod, spatial_deviation_ppb, temporal_z, temporal_delta_ppb, wind_speed_ms, wind_u_ms, wind_v_ms, temperature_2m_k, precipitation_m",
+    "note": "Live features are 30-day windows ending at the newest overpass; development features are calendar months, so some shift (e.g. temporal_z, wind) is expected from the different aggregation. Model performance on the live period cannot be measured until independent labels for it are matched to features."
+  },
+  "pollutants": {
+    "NO2": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 0.0278,
+      "band": "stable",
+      "median_recent": 22.21359,
+      "median_reference": 21.20855,
+      "cells_recent": {
+        "2026-08": 4540,
+        "2026-09": 4630,
+        "2026-10": 4650
+      },
+      "cells_typical": 4616,
+      "completeness_drop": false,
+      "live_processor_versions": {
+        "03.00.00": 1
+      }
+    },
+    "SO2": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 0.3892,
+      "band": "major shift",
+      "median_recent": 0.02703,
+      "median_reference": 0.02516,
+      "cells_recent": {
+        "2026-08": 4620,
+        "2026-09": 4638,
+        "2026-10": 4627
+      },
+      "cells_typical": 4484,
+      "completeness_drop": false,
+      "live_processor_versions": {}
+    },
+    "CO": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 0.1497,
+      "band": "moderate shift",
+      "median_recent": 34.43834,
+      "median_reference": 32.93651,
+      "cells_recent": {
+        "2026-08": 4651,
+        "2026-09": 4651,
+        "2026-10": 4651
+      },
+      "cells_typical": 4651,
+      "completeness_drop": false,
+      "live_processor_versions": {}
+    },
+    "HCHO": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 0.0895,
+      "band": "stable",
+      "median_recent": 149.30079,
+      "median_reference": 136.4854,
+      "cells_recent": {
+        "2026-08": 4406,
+        "2026-09": 4623,
+        "2026-10": 4649
+      },
+      "cells_typical": 4525,
+      "completeness_drop": false,
+      "live_processor_versions": {}
+    },
+    "O3": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 1.6139,
+      "band": "major shift",
+      "median_recent": 283.3817,
+      "median_reference": 276.04258,
+      "cells_recent": {
+        "2026-08": 4546,
+        "2026-09": 4628,
+        "2026-10": 4651
+      },
+      "cells_typical": 4631,
+      "completeness_drop": false,
+      "live_processor_versions": {}
+    },
+    "AER_AI": {
+      "recent_periods": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "psi_vs_same_months_earlier_years": 2.433,
+      "band": "major shift",
+      "median_recent": -0.48166,
+      "median_reference": -0.85278,
+      "cells_recent": {
+        "2026-08": 4651,
+        "2026-09": 4651,
+        "2026-10": 4651
+      },
+      "cells_typical": 4651,
+      "completeness_drop": false,
+      "live_processor_versions": {}
+    }
+  },
+  "principle": "Reports only. Drift never triggers retraining or promotion; data drift is not proof of model degradation."
+}

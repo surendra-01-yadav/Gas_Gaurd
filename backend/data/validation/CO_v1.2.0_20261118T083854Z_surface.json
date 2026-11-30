@@ -1,0 +1,69 @@
+{
+  "pollutant": "CO",
+  "model": {
+    "name": "s5p_co_baseline",
+    "version": "v1.2.0"
+  },
+  "created_at": "2026-11-18T08:38:54Z",
+  "holdout": {
+    "path": "s5p_co_baseline_v1.2.0.holdout.csv",
+    "cell_months": 102322,
+    "periods": [
+      "2025-01",
+      "2026-10"
+    ],
+    "min_baseline_years": 3
+  },
+  "checks": [
+    {
+      "reference": "firms",
+      "dataset": "FIRMS (MODIS Collection 6 active fires, NASA LANCE)",
+      "asset": "FIRMS",
+      "independence": "independent sensor (MODIS Terra/Aqua thermal)",
+      "quantity": "fire-pixel-days per 27.75 km cell and month (confidence >= 50)",
+      "test": "flagged vs unflagged cell-months: odds of >= 1 fire detection, stratified by month",
+      "result": {
+        "n_cell_months": 102322,
+        "n_flagged": 34,
+        "p_exposed_given_flagged": 0.3235,
+        "p_exposed_given_unflagged": 0.2424,
+        "odds_ratio_mh": 1.1,
+        "ci95": [
+          0.445,
+          2.24
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "inconclusive: no significant association",
+      "caveat": "Stratifying by month removes the national fire season, not each cell's own fire regime; fires are one of several possible drivers, so association supports plausibility, not attribution.",
+      "kind": "detector"
+    },
+    {
+      "reference": "surface_monitors",
+      "dataset": "OpenAQ v3 surface monitors (CPCB and others), India",
+      "kind": "measurement",
+      "independence": "independent instruments at the surface",
+      "quantity": "station mean, ppb",
+      "test": "Spearman rank correlation, station mean vs Sentinel-5P NRTI CO column mean (10 km around the station, same days)",
+      "result": {
+        "n": 531,
+        "spearman_rho": -0.017,
+        "p_value": 0.693,
+        "window": [
+          "2026-11-16T08:30:00Z",
+          "2026-11-18T07:30:00Z"
+        ],
+        "satellite_images": 523,
+        "unit": "ppb"
+      },
+      "verdict": "inconclusive: no significant positive association",
+      "caveat": "A column integrates the whole atmosphere and a station samples the surface at one point, so only a positive association is expected, not equality. Upstream unit labels can be wrong; only same-unit stations are used. For O3 the column is mostly stratospheric, so little association is expected."
+    }
+  ],
+  "status": "detector not validated (inconclusive)",
+  "what_this_is_not": "Not an accuracy, precision or recall estimate: there are no labelled events. Ground monitors (CPCB/OpenAQ) are not used because no API key is configured; satellite columns would also not be directly comparable to surface concentrations.",
+  "not_available": {
+    "surface_monitors": "CPCB / OpenAQ need API keys (not configured)",
+    "independent_columns": "no independent NO2 / SO2 / HCHO / CO column product is available in the configured Earth Engine catalogue"
+  }
+}

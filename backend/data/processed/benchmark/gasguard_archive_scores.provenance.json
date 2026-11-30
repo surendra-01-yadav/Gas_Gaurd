@@ -1,0 +1,8 @@
+{
+  "supervised_model": "s5p_ch4_plume_xgb v2.0.1 (active, loaded read-only; threshold 0.05455)",
+  "supplementary_model": "s5p_ch4_iforest v1.0.0 (active, read-only; flag = <=5th percentile and positive deviation)",
+  "rows": 72010,
+  "file": "gasguard_archive_scores_s5p_ch4_plume_xgb_v2.0.1.csv",
+  "generated_at": "2026-11-13T03:23:42Z",
+  "note": "Rows in 2024-01..2025-03 overlap the v2.0.1 training period (labelled rows only were used for training)."
+}

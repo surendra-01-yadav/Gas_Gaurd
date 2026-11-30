@@ -1,0 +1,137 @@
+{
+  "pollutant": "NO2",
+  "model": {
+    "name": "s5p_no2_baseline",
+    "version": "v1.1.0"
+  },
+  "created_at": "2026-11-18T08:46:02Z",
+  "holdout": {
+    "path": "s5p_no2_baseline_v1.1.0.holdout.csv",
+    "cell_months": 101569,
+    "periods": [
+      "2025-01",
+      "2026-10"
+    ],
+    "min_baseline_years": 3
+  },
+  "checks": [
+    {
+      "reference": "firms",
+      "dataset": "FIRMS (MODIS Collection 6 active fires, NASA LANCE)",
+      "asset": "FIRMS",
+      "independence": "independent sensor (MODIS Terra/Aqua thermal)",
+      "quantity": "fire-pixel-days per 27.75 km cell and month (confidence >= 50)",
+      "test": "flagged vs unflagged cell-months: odds of >= 1 fire detection, stratified by month",
+      "result": {
+        "n_cell_months": 101569,
+        "n_flagged": 407,
+        "p_exposed_given_flagged": 0.4865,
+        "p_exposed_given_unflagged": 0.2433,
+        "odds_ratio_mh": 2.784,
+        "ci95": [
+          2.199,
+          3.578
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "consistent: flagged cell-months are significantly more often co-located with the independent signal",
+      "caveat": "Stratifying by month removes the national fire season, not each cell's own fire regime; fires are one of several possible drivers, so association supports plausibility, not attribution.",
+      "kind": "detector"
+    },
+    {
+      "reference": "gppd",
+      "dataset": "WRI Global Power Plant Database v1.3",
+      "asset": "WRI/GPPD/power_plants",
+      "independence": "independent inventory (static, c. 2019-2021)",
+      "quantity": "coal capacity (MW) within the cell and its 8 neighbours (~40 km)",
+      "test": "mean holdout column near >= 1000 MW coal capacity vs cells with no coal plant",
+      "result": {
+        "coal_plants": 246,
+        "coal_capacity_mw": 188116,
+        "cells_with_>=1000MW_nearby": 562,
+        "cells_without_coal": 3581,
+        "median_column_ratio_near_vs_none": 1.479,
+        "mann_whitney_p_greater": 3.25e-149,
+        "n": 4651,
+        "pearson_r": 0.479,
+        "spearman_rho": 0.443
+      },
+      "verdict": "consistent: columns are higher near coal power plants",
+      "caveat": "Checks that the retrieved field shows known point sources; it does not validate the anomaly detector.",
+      "kind": "measurement"
+    },
+    {
+      "reference": "gppd",
+      "dataset": "WRI Global Power Plant Database v1.3",
+      "asset": "WRI/GPPD/power_plants",
+      "independence": "independent inventory (static, c. 2019-2021)",
+      "quantity": "coal capacity (MW) within the cell and its 8 neighbours (~40 km)",
+      "test": "flagged vs unflagged cell-months: odds of >= 1000 MW coal nearby, stratified by month",
+      "result": {
+        "n_cell_months": 101569,
+        "n_flagged": 407,
+        "p_exposed_given_flagged": 0.1794,
+        "p_exposed_given_unflagged": 0.1213,
+        "odds_ratio_mh": 1.583,
+        "ci95": [
+          1.129,
+          2.175
+        ],
+        "bootstrap": "400 cluster (grid-cell) resamples"
+      },
+      "verdict": "consistent: flagged cell-months are significantly more often co-located with the independent signal",
+      "caveat": "A static inventory cannot show when a plant's output changed; enrichment is plausibility only.",
+      "kind": "detector"
+    },
+    {
+      "reference": "surface_monitors_openaq",
+      "dataset": "OpenAQ v3 surface monitors, India (largely republished CPCB data)",
+      "kind": "measurement",
+      "independence": "independent instruments at the surface",
+      "quantity": "station mean, ppb",
+      "test": "Spearman rank correlation, station mean vs Sentinel-5P NRTI NO2 column mean (10 km around the station, same days)",
+      "result": {
+        "n": 532,
+        "spearman_rho": 0.207,
+        "p_value": 1.47e-06,
+        "window": [
+          "2026-11-16T02:30:00Z",
+          "2026-11-18T07:30:00Z"
+        ],
+        "satellite_images": 550,
+        "unit": "ppb"
+      },
+      "verdict": "inconclusive: weak but statistically significant positive association (rho <= 0.3, below the declared 0.3 bar)",
+      "caveat": "A column integrates the whole atmosphere and a station samples the surface at one point, so only a positive association is expected, not equality. Upstream unit labels can be wrong; only same-unit stations are used. For O3 the column is mostly stratospheric, so little association is expected."
+    },
+    {
+      "reference": "surface_monitors_cpcb",
+      "dataset": "CPCB real-time feed (data.gov.in)",
+      "kind": "measurement",
+      "independence": "independent instruments at the surface",
+      "quantity": "station mean, as published in the CPCB real-time AQI feed (per-record units not documented; compared only with other CPCB stations)",
+      "test": "Spearman rank correlation, station mean vs Sentinel-5P NRTI NO2 column mean (10 km around the station, same days)",
+      "result": {
+        "n": 422,
+        "spearman_rho": 0.16,
+        "p_value": 0.000989,
+        "window": [
+          "2026-11-18T07:30:00Z",
+          "2026-11-18T07:30:00Z"
+        ],
+        "satellite_images": 167,
+        "unit": "as published in the CPCB real-time AQI feed (per-record units not documented; compared only with other CPCB stations)"
+      },
+      "verdict": "inconclusive: weak but statistically significant positive association (rho <= 0.3, below the declared 0.3 bar)",
+      "caveat": "A column integrates the whole atmosphere and a station samples the surface at one point, so only a positive association is expected, not equality. Upstream unit labels can be wrong; only same-unit stations are used. For O3 the column is mostly stratospheric, so little association is expected."
+    }
+  ],
+  "status": "detector consistent with independent evidence; measurement consistent with an independent reference",
+  "what_this_is_not": "Not an accuracy, precision or recall estimate: there are no labelled events. Ground monitors (CPCB/OpenAQ) are not used because no API key is configured; satellite columns would also not be directly comparable to surface concentrations.",
+  "not_available": {
+    "surface_monitors": "CPCB / OpenAQ need API keys (not configured)",
+    "independent_columns": "no independent NO2 / SO2 / HCHO / CO column product is available in the configured Earth Engine catalogue"
+  },
+  "reclassified_at": "2026-11-13T15:32:35Z",
+  "reclassification_note": "Status rule revised: measurement checks and detector checks are reported separately."
+}

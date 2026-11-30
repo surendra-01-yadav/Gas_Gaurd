@@ -1,0 +1,345 @@
+{
+  "study": "methane_v3",
+  "created_at": "2026-11-17T08:27:54Z",
+  "protocol": "(declared in code before any run; saved with every experiment record)\n  development set  : split in {train, validation}  (2024-01 .. 2025-06)\n  independent test : split == test                 (2025-07 .. 2025-12), scored ONCE after selection\n  features         : ml_supervised.FEATURES (no coordinates, dates, state/city or location proxies)\n  algorithms       : logistic regression, XGBoost, HistGradientBoosting (LightGBM-family; lightgbm not installed),\n                     random forest, extra trees - one fixed, conservative configuration each (no test-set tuning)\n  baselines        : random (prevalence), single-feature rankings (local enhancement, spatial deviation), and the\n                     ACTIVE model v2.0.1 artifact\n  selection metric : mean average precision (PR-AUC) under 5-fold spatially blocked CV (2 deg blocks, 3 seeds) on the\n                     development set; a model must also beat the best single-feature baseline there\n  generalisation   : leave-one-region-out (5 macro-regions) and forward-in-time (2024 -> 2025-H1) on the dev set\n  leakage audits   : duplicate cell-months; coordinates-only \"shortcut\" model; test scored separately on blocks never\n                     seen with a positive in development\n  test reporting   : precision, recall, F1, FPR, FNR, confusion matrix at the threshold chosen on development OOF\n                     predictions (max F1); ROC-AUC and PR-AUC with 95% cell-cluster bootstrap CIs; Brier and ECE\n  promotion        : registered as CANDIDATE only. ACTIVE requires the declared PROMOTION_CRITERIA on development\n                     spatial CV AND beating v2.0.1 on development spatial-CV AP AND a test PR-AUC CI not below v2.0.1's\n                     point estimate. Promotion is a separate, explicit API call - never automatic.",
+  "label_policy": "v2_original",
+  "dataset_version": "plume-ds-fa8c817322e1",
+  "code_sha256": "7026aad1ccd48146",
+  "seeds": [
+    42,
+    7,
+    99
+  ],
+  "python": "3.13.15",
+  "libraries": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "features": [
+    "xch4_ppb",
+    "uncertainty_ppb",
+    "aod",
+    "quality_limited",
+    "spatial_deviation_ppb",
+    "local_enhancement_ppb",
+    "neighbour_std_ppb",
+    "neighbour_count",
+    "temporal_z",
+    "temporal_delta_ppb",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "temperature_2m_k",
+    "precipitation_m"
+  ],
+  "sizes": {
+    "development": {
+      "rows": 13295,
+      "positives": 159,
+      "prevalence": 0.01196
+    },
+    "test": {
+      "rows": 2883,
+      "positives": 86,
+      "prevalence": 0.02983
+    }
+  },
+  "leakage_audit": {
+    "duplicate_cell_months": 0,
+    "features_contain_location_or_time": false,
+    "coordinates_only_model_spatial_cv": {
+      "folds": 15,
+      "ap_mean": 0.0807,
+      "ap_std": 0.0827,
+      "auc_mean": 0.5383,
+      "auc_std": 0.2132,
+      "prevalence": 0.01196,
+      "ap_lift": 6.744,
+      "meaning": "how well location alone ranks plumes under spatial CV; a high value would mean labels are geographically clustered and location-like features could be shortcuts"
+    },
+    "test_rows_in_blocks_with_dev_positives": 893,
+    "test_rows_in_never_seen_positive_blocks": 1990,
+    "test_positives_in_never_seen_blocks": 7
+  },
+  "baselines_dev": {
+    "random (prevalence)": {
+      "ap": 0.012,
+      "auc": 0.5
+    },
+    "local_enhancement_ppb": {
+      "ap": 0.0158,
+      "auc": 0.592,
+      "n": 13295,
+      "pos": 159
+    },
+    "spatial_deviation_ppb": {
+      "ap": 0.0164,
+      "auc": 0.5992,
+      "n": 13295,
+      "pos": 159
+    },
+    "xch4_ppb": {
+      "ap": 0.0149,
+      "auc": 0.5951,
+      "n": 13295,
+      "pos": 159
+    },
+    "temporal_z": {
+      "ap": 0.0113,
+      "auc": 0.4777,
+      "n": 13295,
+      "pos": 159
+    }
+  },
+  "spatial_cv_dev": {
+    "logistic": {
+      "folds": 15,
+      "ap_mean": 0.0238,
+      "ap_std": 0.0096,
+      "auc_mean": 0.6058,
+      "auc_std": 0.1042,
+      "prevalence": 0.01196,
+      "ap_lift": 1.987
+    },
+    "xgboost": {
+      "folds": 15,
+      "ap_mean": 0.0234,
+      "ap_std": 0.011,
+      "auc_mean": 0.5489,
+      "auc_std": 0.1207,
+      "prevalence": 0.01196,
+      "ap_lift": 1.96
+    },
+    "hist_gb": {
+      "folds": 15,
+      "ap_mean": 0.0302,
+      "ap_std": 0.0138,
+      "auc_mean": 0.5433,
+      "auc_std": 0.128,
+      "prevalence": 0.01196,
+      "ap_lift": 2.529
+    },
+    "random_forest": {
+      "folds": 15,
+      "ap_mean": 0.0213,
+      "ap_std": 0.0088,
+      "auc_mean": 0.5399,
+      "auc_std": 0.1291,
+      "prevalence": 0.01196,
+      "ap_lift": 1.777
+    },
+    "extra_trees": {
+      "folds": 15,
+      "ap_mean": 0.0179,
+      "ap_std": 0.009,
+      "auc_mean": 0.5019,
+      "auc_std": 0.1209,
+      "prevalence": 0.01196,
+      "ap_lift": 1.495
+    }
+  },
+  "selection": {
+    "rule": "highest mean spatial-CV AP among models beating the best single-feature baseline (AP 0.0164); ties within 0.002 -> simpler model",
+    "chosen": "hist_gb"
+  },
+  "generalisation_dev": {
+    "leave_region_out": {
+      "west": {
+        "ap": 0.0457,
+        "auc": 0.6503,
+        "n": 2716,
+        "pos": 67,
+        "prevalence": 0.02467
+      },
+      "north": {
+        "ap": 0.0454,
+        "auc": 0.6123,
+        "n": 2228,
+        "pos": 31,
+        "prevalence": 0.01391
+      },
+      "central": {
+        "ap": 0.0073,
+        "auc": 0.7583,
+        "n": 2188,
+        "pos": 5,
+        "prevalence": 0.00229
+      },
+      "south": {
+        "ap": 0.011,
+        "auc": 0.5141,
+        "n": 3041,
+        "pos": 22,
+        "prevalence": 0.00723
+      },
+      "east": {
+        "ap": 0.011,
+        "auc": 0.4346,
+        "n": 3122,
+        "pos": 34,
+        "prevalence": 0.01089
+      }
+    },
+    "forward_in_time": {
+      "train": "2024-01..2024-12",
+      "evaluate": "2025-01..2025-06",
+      "ap": 0.0322,
+      "auc": 0.5584,
+      "n": 5690,
+      "pos": 105,
+      "prevalence": 0.01845
+    }
+  },
+  "test": {
+    "candidate": {
+      "model": "hist_gb",
+      "ap": 0.0402,
+      "auc": 0.5714,
+      "n": 2883,
+      "pos": 86,
+      "prevalence": 0.02983,
+      "pr_auc_ci95": [
+        0.0265,
+        0.0687
+      ],
+      "roc_auc_ci95": [
+        0.5188,
+        0.6251
+      ],
+      "resamples": 1000,
+      "unit": "grid cell",
+      "at_dev_threshold": {
+        "threshold": 0.64034,
+        "precision": 0.1667,
+        "recall": 0.0233,
+        "f1": 0.0408,
+        "false_positive_rate": 0.0036,
+        "false_negative_rate": 0.9767,
+        "confusion": {
+          "tp": 2,
+          "fp": 10,
+          "fn": 84,
+          "tn": 2787
+        }
+      },
+      "calibration": {
+        "brier": 0.22237,
+        "ece": 0.43773,
+        "bins": [
+          {
+            "mean_predicted": 0.3833,
+            "observed_rate": 0.0047,
+            "n": 214
+          },
+          {
+            "mean_predicted": 0.4158,
+            "observed_rate": 0.0229,
+            "n": 218
+          },
+          {
+            "mean_predicted": 0.4281,
+            "observed_rate": 0.0162,
+            "n": 433
+          },
+          {
+            "mean_predicted": 0.4446,
+            "observed_rate": 0.0386,
+            "n": 259
+          },
+          {
+            "mean_predicted": 0.4514,
+            "observed_rate": 0.0364,
+            "n": 302
+          },
+          {
+            "mean_predicted": 0.4692,
+            "observed_rate": 0.0546,
+            "n": 293
+          },
+          {
+            "mean_predicted": 0.4769,
+            "observed_rate": 0.0203,
+            "n": 197
+          },
+          {
+            "mean_predicted": 0.4926,
+            "observed_rate": 0.0333,
+            "n": 390
+          },
+          {
+            "mean_predicted": 0.5192,
+            "observed_rate": 0.028,
+            "n": 107
+          },
+          {
+            "mean_predicted": 0.5519,
+            "observed_rate": 0.034,
+            "n": 470
+          }
+        ]
+      },
+      "never_seen_blocks": {
+        "ap": 0.0086,
+        "auc": 0.7513,
+        "n": 1990,
+        "pos": 7
+      }
+    },
+    "active_model": {
+      "error": "KeyError: 'prev_mean_3'"
+    },
+    "single_feature_baselines": {
+      "random (prevalence)": {
+        "ap": 0.0298,
+        "auc": 0.5
+      },
+      "local_enhancement_ppb": {
+        "ap": 0.039,
+        "auc": 0.5821,
+        "n": 2883,
+        "pos": 86
+      },
+      "spatial_deviation_ppb": {
+        "ap": 0.03,
+        "auc": 0.5208,
+        "n": 2883,
+        "pos": 86
+      },
+      "xch4_ppb": {
+        "ap": 0.0293,
+        "auc": 0.4992,
+        "n": 2883,
+        "pos": 86
+      },
+      "temporal_z": {
+        "ap": 0.0234,
+        "auc": 0.4008,
+        "n": 2883,
+        "pos": 86
+      }
+    }
+  },
+  "promotion_gate": {
+    "criteria": {
+      "description": "Declared before training. A candidate may be promoted only if, on VALIDATION and on spatial-block CV (never the test set), ROC-AUC >= 0.65 and average precision >= 2x the positive prevalence.",
+      "min_roc_auc": 0.65,
+      "min_ap_lift": 2.0
+    },
+    "dev_spatial_cv_auc_ok": false,
+    "dev_spatial_cv_ap_lift_ok": true,
+    "beats_active_family_on_dev_cv": true,
+    "test_ci_not_below_active": true,
+    "eligible_for_promotion": false
+  },
+  "duration_s": 204.3,
+  "outcome": "hist_gb selected; registered as CANDIDATE; does NOT meet the promotion gate",
+  "registry": {
+    "id": 22,
+    "name": "s5p_ch4_plume_hgb",
+    "version": "v3.0.0",
+    "status": "CANDIDATE",
+    "artifact": "s5p_ch4_plume_hgb_v3.0.0.joblib"
+  }
+}

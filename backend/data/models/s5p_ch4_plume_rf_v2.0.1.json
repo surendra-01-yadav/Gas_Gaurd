@@ -1,0 +1,615 @@
+{
+  "name": "s5p_ch4_plume_rf",
+  "version": "v2.0.1",
+  "pipeline": "satellite_methane_supervised",
+  "algorithm": "RandomForestClassifier",
+  "task": "Binary: METHANE PLUME DETECTED vs NO VERIFIED PLUME DETECTED (S5P cell, 30-day window). Not a pipeline-leak classifier.",
+  "created_at": "2026-11-13T04:18:53+05:30",
+  "dataset": {
+    "task": "PLUME_DETECTED vs NO_VERIFIED_PLUME per S5P 27.75 km cell-month (not a pipeline-leak label)",
+    "positive_sources": {
+      "carbon_mapper": "Carbon Mapper public plume catalogue (EMIT + Tanager), stored in external_observation",
+      "nasa_emit_plm": "NASA EMIT L2B CH4PLM v002 plume complexes (CMR)"
+    },
+    "negative_source": "NASA EMIT L2B CH4ENH v002 scene footprints (CMR, 10452 granules, retrieved 2026-11-12T22:34:38Z)",
+    "plume_events_total": 842,
+    "plume_events_matched_to_cells": 603,
+    "cell_months_total": 72010,
+    "cell_months_emit_covered": 16054,
+    "positives": 245,
+    "negatives": 15933,
+    "unlabelled_excluded": 55832,
+    "positives_emit_only": 63,
+    "positives_without_emit_coverage": 124,
+    "dataset_hash": "e83d74296e38c71c",
+    "dataset_version": "plume-ds-fa8c817322e1",
+    "dataset_sha256": "fa8c817322e14dd3c2d96c836e0e31c648d408b07d7138203142375cb9658116",
+    "features_source": "external_observation (Sentinel-5P archive, Pipeline A) + ERA5-Land DAILY_AGGR (Google Earth Engine)",
+    "rows": 16178,
+    "split_counts": {
+      "train": {
+        "rows": 10835,
+        "positives": 111
+      },
+      "validation": {
+        "rows": 2460,
+        "positives": 48
+      },
+      "test": {
+        "rows": 2883,
+        "positives": 86
+      }
+    },
+    "feature_missing_fraction": {
+      "xch4_ppb": 0.0,
+      "uncertainty_ppb": 0.0,
+      "aod": 0.0,
+      "aerosol_height_m": 0.0,
+      "quality_limited": 0.0,
+      "spatial_deviation_ppb": 0.0,
+      "local_enhancement_ppb": 0.0028,
+      "neighbour_std_ppb": 0.0117,
+      "neighbour_count": 0.0,
+      "temporal_z": 0.0732,
+      "temporal_delta_ppb": 0.0284,
+      "wind_speed_ms": 0.0037,
+      "wind_u_ms": 0.0037,
+      "wind_v_ms": 0.0037,
+      "temperature_2m_k": 0.0037,
+      "surface_pressure_pa": 0.0037,
+      "precipitation_m": 0.0037
+    },
+    "synthetic_rows": 0,
+    "file": "D:\\gas_gaurd_qoder\\backend\\data\\processed\\supervised\\plume-ds-fa8c817322e1.csv"
+  },
+  "split": {
+    "train": [
+      "2024-01",
+      "2025-03"
+    ],
+    "validation": [
+      "2025-04",
+      "2025-06"
+    ],
+    "test": [
+      "2025-07",
+      "2025-12"
+    ]
+  },
+  "features": [
+    "xch4_ppb",
+    "uncertainty_ppb",
+    "aod",
+    "quality_limited",
+    "spatial_deviation_ppb",
+    "local_enhancement_ppb",
+    "neighbour_std_ppb",
+    "neighbour_count",
+    "temporal_z",
+    "temporal_delta_ppb",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "temperature_2m_k",
+    "precipitation_m"
+  ],
+  "feature_definitions": {
+    "xch4_ppb": "Sentinel-5P OFFL L3 XCH4 bias-corrected, median of the window composite, 27.75 km sample (ppb)",
+    "uncertainty_ppb": "Median retrieval uncertainty (ppb)",
+    "aod": "Median aerosol optical depth from the S5P CH4 product",
+    "aerosol_height_m": "Median aerosol height (m)",
+    "quality_limited": "1 if uncertainty > 20 ppb or AOD > 0.3 (historical: product quality flag), else 0",
+    "spatial_deviation_ppb": "xch4 minus India-wide median of the same window",
+    "local_enhancement_ppb": "xch4 minus mean of valid cells within 0.4 deg in the same window",
+    "neighbour_std_ppb": "Standard deviation of those neighbouring cells",
+    "neighbour_count": "Number of valid neighbouring cells (0-8)",
+    "temporal_z": "(xch4 - mean of previous 3 windows) / std of previous 3 windows",
+    "temporal_delta_ppb": "xch4 minus mean of previous 3 windows",
+    "wind_speed_ms": "ERA5-Land 10 m wind speed of the window-mean (u, v) vector (m/s)",
+    "wind_u_ms": "ERA5-Land 10 m eastward wind, window mean of daily means (m/s)",
+    "wind_v_ms": "ERA5-Land 10 m northward wind, window mean of daily means (m/s)",
+    "temperature_2m_k": "ERA5-Land 2 m temperature, window mean (K)",
+    "surface_pressure_pa": "ERA5-Land surface pressure, window mean (Pa)",
+    "precipitation_m": "ERA5-Land daily total precipitation, window mean (m/day)"
+  },
+  "imputation": "train-split medians",
+  "train_medians": {
+    "xch4_ppb": 1937.431,
+    "uncertainty_ppb": 1.876,
+    "aod": 0.059,
+    "quality_limited": 0.0,
+    "spatial_deviation_ppb": 1.06899999999996,
+    "local_enhancement_ppb": 0.10981249999986176,
+    "neighbour_std_ppb": 4.3581769912916375,
+    "neighbour_count": 8.0,
+    "temporal_z": -0.5985316754301698,
+    "temporal_delta_ppb": -5.560499999999934,
+    "wind_speed_ms": 1.029010535686905,
+    "wind_u_ms": 0.11026094886991711,
+    "wind_v_ms": -0.193502580948628,
+    "temperature_2m_k": 298.93900144194197,
+    "precipitation_m": 0.00034430188321795784
+  },
+  "class_imbalance": "class_weight=balanced_subsample (neg/pos = 96.6)",
+  "calibration": "Platt (sigmoid) on the validation split; probabilities describe the labelled population only",
+  "threshold": 0.03902257495726242,
+  "threshold_rule": "max F1 on validation",
+  "selection_rule": "Primary: mean spatial-block CV average precision (generalisation to unseen regions); secondary: validation average precision; ties within 0.005 go to fewer validation false positives at the chosen threshold. The test set is evaluated only after selection.",
+  "promotion_criteria": {
+    "description": "Declared before training. A candidate may be promoted only if, on VALIDATION and on spatial-block CV (never the test set), ROC-AUC >= 0.65 and average precision >= 2x the positive prevalence.",
+    "min_roc_auc": 0.65,
+    "min_ap_lift": 2.0
+  },
+  "selected_as_primary": false,
+  "results": {
+    "params": {
+      "n_estimators": 400,
+      "max_depth": 10,
+      "min_samples_leaf": 5
+    },
+    "validation_search": [
+      {
+        "ap": 0.0447,
+        "n_estimators": 400,
+        "max_depth": 4,
+        "min_samples_leaf": 5
+      },
+      {
+        "ap": 0.0456,
+        "n_estimators": 400,
+        "max_depth": 4,
+        "min_samples_leaf": 20
+      },
+      {
+        "ap": 0.0447,
+        "n_estimators": 400,
+        "max_depth": 6,
+        "min_samples_leaf": 5
+      },
+      {
+        "ap": 0.0453,
+        "n_estimators": 400,
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      {
+        "ap": 0.0486,
+        "n_estimators": 400,
+        "max_depth": 10,
+        "min_samples_leaf": 5
+      },
+      {
+        "ap": 0.0352,
+        "n_estimators": 400,
+        "max_depth": 10,
+        "min_samples_leaf": 20
+      },
+      {
+        "ap": 0.0348,
+        "n_estimators": 400,
+        "max_depth": null,
+        "min_samples_leaf": 5
+      },
+      {
+        "ap": 0.0314,
+        "n_estimators": 400,
+        "max_depth": null,
+        "min_samples_leaf": 20
+      }
+    ],
+    "validation": {
+      "n": 2460,
+      "positives": 48,
+      "prevalence": 0.01951,
+      "threshold": 0.03902,
+      "accuracy": 0.9533,
+      "precision": 0.1059,
+      "recall": 0.1875,
+      "f1": 0.1353,
+      "roc_auc": 0.5788,
+      "average_precision": 0.0486,
+      "brier": 0.01899,
+      "confusion_matrix": {
+        "tn": 2336,
+        "fp": 76,
+        "fn": 39,
+        "tp": 9
+      },
+      "false_positive_rate": 0.0315
+    },
+    "spatial_cv": {
+      "folds": 5,
+      "grouping": "2 deg lat/lon blocks (no block in both train and test fold)",
+      "periods": "train + validation periods (2024-01 to 2025-06); test period never used",
+      "average_precision_mean": 0.0196,
+      "average_precision_std": 0.0058,
+      "roc_auc_mean": 0.5409,
+      "roc_auc_std": 0.1231,
+      "prevalence_mean": 0.01196,
+      "ap_lift_mean": 1.639
+    },
+    "training_time_s": 1.182,
+    "meets_promotion_criteria": false,
+    "test": {
+      "n": 2883,
+      "positives": 86,
+      "prevalence": 0.02983,
+      "threshold": 0.03902,
+      "accuracy": 0.624,
+      "precision": 0.0447,
+      "recall": 0.5698,
+      "f1": 0.0829,
+      "roc_auc": 0.6131,
+      "average_precision": 0.046,
+      "brier": 0.04032,
+      "confusion_matrix": {
+        "tn": 1750,
+        "fp": 1047,
+        "fn": 37,
+        "tp": 49
+      },
+      "false_positive_rate": 0.3743,
+      "pr_curve": [
+        {
+          "threshold": 0.01267,
+          "precision": 0.0298,
+          "recall": 1.0
+        },
+        {
+          "threshold": 0.01332,
+          "precision": 0.0309,
+          "recall": 0.9767
+        },
+        {
+          "threshold": 0.01388,
+          "precision": 0.0319,
+          "recall": 0.9651
+        },
+        {
+          "threshold": 0.01465,
+          "precision": 0.0315,
+          "recall": 0.907
+        },
+        {
+          "threshold": 0.0156,
+          "precision": 0.0322,
+          "recall": 0.8837
+        },
+        {
+          "threshold": 0.01646,
+          "precision": 0.0325,
+          "recall": 0.8488
+        },
+        {
+          "threshold": 0.01746,
+          "precision": 0.0325,
+          "recall": 0.8023
+        },
+        {
+          "threshold": 0.01872,
+          "precision": 0.0339,
+          "recall": 0.7907
+        },
+        {
+          "threshold": 0.02021,
+          "precision": 0.0355,
+          "recall": 0.7791
+        },
+        {
+          "threshold": 0.02175,
+          "precision": 0.0356,
+          "recall": 0.7326
+        },
+        {
+          "threshold": 0.02377,
+          "precision": 0.0375,
+          "recall": 0.7209
+        },
+        {
+          "threshold": 0.02625,
+          "precision": 0.0391,
+          "recall": 0.6977
+        },
+        {
+          "threshold": 0.02904,
+          "precision": 0.0409,
+          "recall": 0.6744
+        },
+        {
+          "threshold": 0.0321,
+          "precision": 0.0416,
+          "recall": 0.6279
+        },
+        {
+          "threshold": 0.03592,
+          "precision": 0.0423,
+          "recall": 0.5814
+        },
+        {
+          "threshold": 0.04024,
+          "precision": 0.0442,
+          "recall": 0.5465
+        },
+        {
+          "threshold": 0.04529,
+          "precision": 0.0455,
+          "recall": 0.5
+        },
+        {
+          "threshold": 0.05322,
+          "precision": 0.0423,
+          "recall": 0.407
+        },
+        {
+          "threshold": 0.06204,
+          "precision": 0.048,
+          "recall": 0.3953
+        },
+        {
+          "threshold": 0.07359,
+          "precision": 0.0541,
+          "recall": 0.3721
+        },
+        {
+          "threshold": 0.09577,
+          "precision": 0.0529,
+          "recall": 0.2907
+        },
+        {
+          "threshold": 0.13003,
+          "precision": 0.0535,
+          "recall": 0.2209
+        },
+        {
+          "threshold": 0.19482,
+          "precision": 0.0591,
+          "recall": 0.1628
+        },
+        {
+          "threshold": 0.3342,
+          "precision": 0.0588,
+          "recall": 0.0814
+        },
+        {
+          "threshold": 0.95474,
+          "precision": 0.0,
+          "recall": 0.0
+        }
+      ]
+    },
+    "test_uncalibrated_average_precision": 0.046,
+    "inference_ms_per_cell": 0.0277,
+    "error_analysis": {
+      "false_positives": 1047,
+      "false_negatives": 37,
+      "true_positives": 49,
+      "median_features": {
+        "false_positive": {
+          "xch4_ppb": 1962.165,
+          "spatial_deviation_ppb": 4.726,
+          "local_enhancement_ppb": 0.803,
+          "temporal_delta_ppb": -5.214,
+          "uncertainty_ppb": 2.088,
+          "wind_speed_ms": 1.082
+        },
+        "false_negative": {
+          "xch4_ppb": 1977.707,
+          "spatial_deviation_ppb": 4.813,
+          "local_enhancement_ppb": 2.229,
+          "temporal_delta_ppb": 20.209,
+          "uncertainty_ppb": 2.75,
+          "wind_speed_ms": 0.445
+        },
+        "true_positive": {
+          "xch4_ppb": 1958.42,
+          "spatial_deviation_ppb": 3.42,
+          "local_enhancement_ppb": 0.975,
+          "temporal_delta_ppb": -13.031,
+          "uncertainty_ppb": 2.158,
+          "wind_speed_ms": 1.147
+        }
+      },
+      "false_negative_label_sources": {
+        "carbon_mapper:tan": 37
+      },
+      "true_positive_label_sources": {
+        "carbon_mapper:tan": 49,
+        "carbon_mapper:emi": 2
+      },
+      "top_false_positives": [
+        {
+          "grid_cell": "23.75:87.75",
+          "period": "2025-12",
+          "lat": 23.8065,
+          "lon": 87.8721,
+          "prob": 0.9547,
+          "xch4_ppb": 1966.753,
+          "local_enhancement_ppb": 1.4776
+        },
+        {
+          "grid_cell": "24.00:87.75",
+          "period": "2025-12",
+          "lat": 24.0558,
+          "lon": 87.8721,
+          "prob": 0.9503,
+          "xch4_ppb": 1965.885,
+          "local_enhancement_ppb": 1.3181
+        },
+        {
+          "grid_cell": "23.50:88.00",
+          "period": "2025-12",
+          "lat": 23.5572,
+          "lon": 88.1214,
+          "prob": 0.9343,
+          "xch4_ppb": 1967.69,
+          "local_enhancement_ppb": 3.7596
+        },
+        {
+          "grid_cell": "24.25:87.75",
+          "period": "2025-12",
+          "lat": 24.305,
+          "lon": 87.8721,
+          "prob": 0.9104,
+          "xch4_ppb": 1965.891,
+          "local_enhancement_ppb": 4.6426
+        },
+        {
+          "grid_cell": "24.50:87.75",
+          "period": "2025-12",
+          "lat": 24.5543,
+          "lon": 87.8721,
+          "prob": 0.8581,
+          "xch4_ppb": 1960.233,
+          "local_enhancement_ppb": 0.8635
+        },
+        {
+          "grid_cell": "23.75:88.00",
+          "period": "2025-12",
+          "lat": 23.8065,
+          "lon": 88.1214,
+          "prob": 0.8558,
+          "xch4_ppb": 1972.32,
+          "local_enhancement_ppb": 8.2746
+        },
+        {
+          "grid_cell": "20.00:85.75",
+          "period": "2025-12",
+          "lat": 20.0672,
+          "lon": 85.6285,
+          "prob": 0.8164,
+          "xch4_ppb": 1971.969,
+          "local_enhancement_ppb": 4.1562
+        },
+        {
+          "grid_cell": "24.00:88.00",
+          "period": "2025-12",
+          "lat": 24.0558,
+          "lon": 88.1214,
+          "prob": 0.8013,
+          "xch4_ppb": 1965.061,
+          "local_enhancement_ppb": -0.227
+        }
+      ],
+      "notes": "False negatives are expected for small point sources (tens to hundreds of kg/h) that a 27.75 km, 30-day TROPOMI composite cannot resolve. False positives are cells EMIT covered without a reported plume; they may include real emissions the imager missed (cloud, sensitivity), so they are not proven clean."
+    },
+    "feature_importance": [
+      {
+        "feature": "neighbour_std_ppb",
+        "permutation_ap_drop": 0.00818,
+        "permutation_ap_drop_std": 0.00129,
+        "native_importance": 0.08153
+      },
+      {
+        "feature": "temporal_delta_ppb",
+        "permutation_ap_drop": 0.00518,
+        "permutation_ap_drop_std": 0.00123,
+        "native_importance": 0.06246
+      },
+      {
+        "feature": "temporal_z",
+        "permutation_ap_drop": 0.00279,
+        "permutation_ap_drop_std": 0.00081,
+        "native_importance": 0.04881
+      },
+      {
+        "feature": "local_enhancement_ppb",
+        "permutation_ap_drop": 0.00233,
+        "permutation_ap_drop_std": 0.00194,
+        "native_importance": 0.04837
+      },
+      {
+        "feature": "precipitation_m",
+        "permutation_ap_drop": 0.00194,
+        "permutation_ap_drop_std": 0.00206,
+        "native_importance": 0.08312
+      },
+      {
+        "feature": "uncertainty_ppb",
+        "permutation_ap_drop": 0.00159,
+        "permutation_ap_drop_std": 0.00086,
+        "native_importance": 0.06214
+      },
+      {
+        "feature": "neighbour_count",
+        "permutation_ap_drop": 0.00152,
+        "permutation_ap_drop_std": 0.0007,
+        "native_importance": 0.01518
+      },
+      {
+        "feature": "xch4_ppb",
+        "permutation_ap_drop": 0.00109,
+        "permutation_ap_drop_std": 0.00129,
+        "native_importance": 0.10275
+      },
+      {
+        "feature": "wind_speed_ms",
+        "permutation_ap_drop": 0.00092,
+        "permutation_ap_drop_std": 0.00109,
+        "native_importance": 0.06068
+      },
+      {
+        "feature": "wind_u_ms",
+        "permutation_ap_drop": 0.00076,
+        "permutation_ap_drop_std": 0.00145,
+        "native_importance": 0.06996
+      },
+      {
+        "feature": "temperature_2m_k",
+        "permutation_ap_drop": 0.00036,
+        "permutation_ap_drop_std": 0.00177,
+        "native_importance": 0.10109
+      },
+      {
+        "feature": "quality_limited",
+        "permutation_ap_drop": 0.0,
+        "permutation_ap_drop_std": 0.0,
+        "native_importance": 0.0
+      },
+      {
+        "feature": "spatial_deviation_ppb",
+        "permutation_ap_drop": -0.00108,
+        "permutation_ap_drop_std": 0.00342,
+        "native_importance": 0.06849
+      },
+      {
+        "feature": "wind_v_ms",
+        "permutation_ap_drop": -0.00174,
+        "permutation_ap_drop_std": 0.00299,
+        "native_importance": 0.11142
+      },
+      {
+        "feature": "aod",
+        "permutation_ap_drop": -0.00761,
+        "permutation_ap_drop_std": 0.00507,
+        "native_importance": 0.08401
+      }
+    ],
+    "emit_only_sensitivity": {
+      "evaluable": false,
+      "positives": 2,
+      "reason": "fewer than 10 EMIT-only positives in the test period"
+    }
+  },
+  "baselines": {
+    "prevalence_test": 0.02983,
+    "single_feature_local_enhancement_ppb": {
+      "roc_auc": 0.5821,
+      "average_precision": 0.039
+    },
+    "single_feature_spatial_deviation_ppb": {
+      "roc_auc": 0.5208,
+      "average_precision": 0.03
+    },
+    "single_feature_xch4_ppb": {
+      "roc_auc": 0.4992,
+      "average_precision": 0.0293
+    },
+    "isolation_forest_v1.0.0": {
+      "roc_auc": 0.4354,
+      "average_precision": 0.0249,
+      "note": "Anomaly score used as a ranking against plume labels; the Isolation Forest never saw labels."
+    }
+  },
+  "seed": 42,
+  "limitations": "Labels mark verified high-resolution plume detections (Carbon Mapper / NASA EMIT) inside a 27.75 km cell, and EMIT scenes without a reported plume; they are not leak labels. Positives from targeted Tanager acquisitions have no matching negative coverage, which can bias the model toward places that were tasked. A 'no plume' label is not proof of no emission. Probabilities are calibrated on the 2025 Q2 validation split and say how often similar cells had a verified plume in that labelled population; they are not the probability of a gas leak."
+}

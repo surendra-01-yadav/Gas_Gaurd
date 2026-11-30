@@ -1,0 +1,102 @@
+{
+  "name": "s5p_hcho_baseline",
+  "version": "v1.0.0",
+  "pollutant": "HCHO",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T14:07:06Z",
+  "dataset_version": "hcho-hist-e1eff70447d0",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month)"
+  ],
+  "rule": "flagged = seasonal_z >= 3 AND local_enhancement > 0 AND a seasonal baseline exists; severity by z (3 / 4.5 / 6)",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "evaluation": {
+    "design": "baselines from 2024 only; scored on 2025 (temporal holdout). Without labels, only flag rates and distributions can be reported.",
+    "holdout_cells_scored": 54345,
+    "holdout_flagged": 107,
+    "holdout_flag_rate": 0.002,
+    "holdout_with_baseline": 53572,
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4338,
+        "flagged": 0,
+        "median": 147.5422
+      },
+      {
+        "period": "2025-02",
+        "cells": 4332,
+        "flagged": 6,
+        "median": 162.7454
+      },
+      {
+        "period": "2025-03",
+        "cells": 4318,
+        "flagged": 11,
+        "median": 199.4896
+      },
+      {
+        "period": "2025-04",
+        "cells": 4391,
+        "flagged": 8,
+        "median": 217.8509
+      },
+      {
+        "period": "2025-05",
+        "cells": 4564,
+        "flagged": 12,
+        "median": 215.2137
+      },
+      {
+        "period": "2025-06",
+        "cells": 4631,
+        "flagged": 9,
+        "median": 181.099
+      },
+      {
+        "period": "2025-07",
+        "cells": 4608,
+        "flagged": 27,
+        "median": 139.0777
+      },
+      {
+        "period": "2025-08",
+        "cells": 4611,
+        "flagged": 14,
+        "median": 126.6678
+      },
+      {
+        "period": "2025-09",
+        "cells": 4631,
+        "flagged": 12,
+        "median": 135.9004
+      },
+      {
+        "period": "2025-10",
+        "cells": 4624,
+        "flagged": 3,
+        "median": 149.9462
+      },
+      {
+        "period": "2025-11",
+        "cells": 4646,
+        "flagged": 2,
+        "median": 165.6777
+      },
+      {
+        "period": "2025-12",
+        "cells": 4651,
+        "flagged": 3,
+        "median": 144.6806
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "Dominated by biogenic and fire VOC emissions; noisy single retrievals. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source."
+}

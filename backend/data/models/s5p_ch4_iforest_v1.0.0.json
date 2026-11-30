@@ -1,0 +1,208 @@
+{
+  "name": "s5p_ch4_iforest",
+  "version": "v1.0.0",
+  "pipeline": "satellite_methane",
+  "algorithm": "IsolationForest",
+  "training_dataset": "COPERNICUS/S5P/OFFL/L3_CH4",
+  "training_period": [
+    "2024-01-01",
+    "2024-12-31"
+  ],
+  "test_period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "created_at": "2026-11-10T14:04:51+05:30",
+  "n_train": 28049,
+  "n_test": 35846,
+  "train_cells": 4029,
+  "test_cells": 4080,
+  "features": [
+    "xch4_ppb",
+    "uncertainty_ppb",
+    "aod",
+    "aerosol_height_m",
+    "spatial_deviation_ppb",
+    "temporal_z",
+    "quality_limited",
+    "aerosol_missing",
+    "month_sin",
+    "month_cos"
+  ],
+  "parameters": {
+    "n_estimators": 250,
+    "max_samples": 8192,
+    "contamination": "auto",
+    "random_state": 42,
+    "scaler": "RobustScaler",
+    "features": [
+      "xch4_ppb",
+      "uncertainty_ppb",
+      "aod",
+      "aerosol_height_m",
+      "spatial_deviation_ppb",
+      "temporal_z",
+      "quality_limited",
+      "aerosol_missing",
+      "month_sin",
+      "month_cos"
+    ]
+  },
+  "metrics": {
+    "evaluation_kind": "Unsupervised score distribution; no labelled leak data were available, so no accuracy, precision or recall is reported.",
+    "train_rows": 28049,
+    "test_rows": 35846,
+    "train_cells": 4029,
+    "test_cells": 4080,
+    "train_score_quantiles": {
+      "q0": -0.22763,
+      "q0.5": -0.09111,
+      "q1": -0.05723,
+      "q5": 0.02081,
+      "q25": 0.0909,
+      "q50": 0.11616,
+      "q75": 0.1278,
+      "q95": 0.13603,
+      "q99": 0.1401,
+      "q99.5": 0.14082,
+      "q100": 0.14309
+    },
+    "test_score_quantiles": {
+      "q0": -0.28103,
+      "q0.5": -0.11618,
+      "q1": -0.08844,
+      "q5": 0.00362,
+      "q25": 0.08047,
+      "q50": 0.10119,
+      "q75": 0.11618,
+      "q95": 0.13114,
+      "q99": 0.13635,
+      "q99.5": 0.13782,
+      "q100": 0.14103
+    },
+    "train_thresholds": {
+      "q0.5": -0.09111247982120943,
+      "q1": -0.05723189379385124,
+      "q5": 0.020811579877085984
+    },
+    "test_anomaly_rate_pct_at_train_threshold": {
+      "q0.5": 0.9485,
+      "q1": 1.8384,
+      "q5": 6.6814
+    },
+    "ks_distance_train_vs_test": 0.2497,
+    "monthly_test": [
+      {
+        "period": "2025-01",
+        "observations": 3982,
+        "mean_score": 0.09165,
+        "anomalies_q1": 19
+      },
+      {
+        "period": "2025-02",
+        "observations": 4020,
+        "mean_score": 0.09005,
+        "anomalies_q1": 12
+      },
+      {
+        "period": "2025-03",
+        "observations": 4051,
+        "mean_score": 0.11066,
+        "anomalies_q1": 39
+      },
+      {
+        "period": "2025-04",
+        "observations": 3910,
+        "mean_score": 0.10417,
+        "anomalies_q1": 7
+      },
+      {
+        "period": "2025-05",
+        "observations": 3552,
+        "mean_score": 0.09458,
+        "anomalies_q1": 22
+      },
+      {
+        "period": "2025-06",
+        "observations": 2227,
+        "mean_score": 0.05494,
+        "anomalies_q1": 100
+      },
+      {
+        "period": "2025-07",
+        "observations": 188,
+        "mean_score": 0.00605,
+        "anomalies_q1": 22
+      },
+      {
+        "period": "2025-08",
+        "observations": 507,
+        "mean_score": -0.01633,
+        "anomalies_q1": 109
+      },
+      {
+        "period": "2025-09",
+        "observations": 1721,
+        "mean_score": 0.02675,
+        "anomalies_q1": 199
+      },
+      {
+        "period": "2025-10",
+        "observations": 3701,
+        "mean_score": 0.0777,
+        "anomalies_q1": 89
+      },
+      {
+        "period": "2025-11",
+        "observations": 3957,
+        "mean_score": 0.10899,
+        "anomalies_q1": 24
+      },
+      {
+        "period": "2025-12",
+        "observations": 4030,
+        "mean_score": 0.10792,
+        "anomalies_q1": 17
+      }
+    ],
+    "permutation_score_sensitivity": {
+      "xch4_ppb": 0.01742,
+      "uncertainty_ppb": 0.01398,
+      "aod": 0.02889,
+      "aerosol_height_m": 0.01228,
+      "spatial_deviation_ppb": 0.01089,
+      "temporal_z": 0.00493,
+      "quality_limited": 0.0,
+      "aerosol_missing": 0.0,
+      "month_sin": 0.0202,
+      "month_cos": 0.02606
+    },
+    "score_sign_convention": "Lower Isolation Forest decision_function values are more anomalous."
+  },
+  "score_distribution": {
+    "q0": -0.22763,
+    "q0.5": -0.09111,
+    "q1": -0.05723,
+    "q5": 0.02081,
+    "q25": 0.0909,
+    "q50": 0.11616,
+    "q75": 0.1278,
+    "q95": 0.13603,
+    "q99": 0.1401,
+    "q99.5": 0.14082,
+    "q100": 0.14309
+  },
+  "preprocessing": {
+    "rows_total": 72012,
+    "rows_physical_range": 72010,
+    "rows_with_temporal_baseline": 28049,
+    "excluded_physical_range": 2,
+    "excluded_no_temporal_baseline": 43961
+  },
+  "medians": {
+    "uncertainty_ppb": 1.829,
+    "aod": 0.069,
+    "aerosol_height_m": 3000.26
+  },
+  "limitations": "Unsupervised statistical anomaly detection on monthly 0.25\u00b0 TROPOMI XCH4 composites. No labelled leak dataset exists in this build, so scores are not leak probabilities and no accuracy is claimed. Atmospheric methane anomalies can come from wetlands, agriculture, waste and industrial sources; they cannot identify a specific buried pipeline."
+}

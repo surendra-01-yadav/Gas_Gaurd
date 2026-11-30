@@ -1,0 +1,102 @@
+{
+  "name": "s5p_aer_ai_baseline",
+  "version": "v1.0.0",
+  "pollutant": "AER_AI",
+  "algorithm": "RobustSeasonalBaseline",
+  "kind": "statistical anomaly detector (not supervised ML)",
+  "created_at": "2026-11-13T14:17:34Z",
+  "dataset_version": "aer_ai-hist-2d3b12f779d5",
+  "preprocessing_version": "pp-pollutant-v1",
+  "feature_version": "feat-pollutant-v2",
+  "features": [
+    "value",
+    "spatial_deviation (vs India monthly median)",
+    "local_enhancement (vs neighbouring cells)",
+    "seasonal_deviation / seasonal_z (vs same cell, same calendar month)"
+  ],
+  "rule": "flagged = seasonal_z >= 3 AND local_enhancement > 0 AND a seasonal baseline exists; severity by z (3 / 4.5 / 6)",
+  "supervised_training": "NOT JUSTIFIED: no independent labelled dataset of verified events exists for this pollutant over India.",
+  "evaluation": {
+    "design": "baselines from 2024 only; scored on 2025 (temporal holdout). Without labels, only flag rates and distributions can be reported.",
+    "holdout_cells_scored": 55812,
+    "holdout_flagged": 201,
+    "holdout_flag_rate": 0.0036,
+    "holdout_with_baseline": 55812,
+    "monthly": [
+      {
+        "period": "2025-01",
+        "cells": 4651,
+        "flagged": 0,
+        "median": -0.4
+      },
+      {
+        "period": "2025-02",
+        "cells": 4651,
+        "flagged": 1,
+        "median": -0.3174
+      },
+      {
+        "period": "2025-03",
+        "cells": 4651,
+        "flagged": 28,
+        "median": -0.0328
+      },
+      {
+        "period": "2025-04",
+        "cells": 4651,
+        "flagged": 102,
+        "median": 0.0781
+      },
+      {
+        "period": "2025-05",
+        "cells": 4651,
+        "flagged": 0,
+        "median": -0.3995
+      },
+      {
+        "period": "2025-06",
+        "cells": 4651,
+        "flagged": 1,
+        "median": -0.4749
+      },
+      {
+        "period": "2025-07",
+        "cells": 4651,
+        "flagged": 5,
+        "median": -0.7023
+      },
+      {
+        "period": "2025-08",
+        "cells": 4651,
+        "flagged": 3,
+        "median": -0.8441
+      },
+      {
+        "period": "2025-09",
+        "cells": 4651,
+        "flagged": 2,
+        "median": -0.829
+      },
+      {
+        "period": "2025-10",
+        "cells": 4651,
+        "flagged": 3,
+        "median": -0.6986
+      },
+      {
+        "period": "2025-11",
+        "cells": 4651,
+        "flagged": 2,
+        "median": -0.2677
+      },
+      {
+        "period": "2025-12",
+        "cells": 4651,
+        "flagged": 54,
+        "median": -0.1215
+      }
+    ]
+  },
+  "baseline_cells": 4651,
+  "limitations": "Indicator, not a mass concentration; sensitive to aerosol height; clouds give near-zero or negative values. A seasonal anomaly is a deviation from this cell's own history, not evidence of a specific emission source."
+}

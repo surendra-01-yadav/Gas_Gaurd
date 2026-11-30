@@ -1,0 +1,335 @@
+{
+  "name": "s5p_ch4_plume_hgb",
+  "version": "v3.0.0",
+  "algorithm": "hist_gb",
+  "features": [
+    "xch4_ppb",
+    "uncertainty_ppb",
+    "aod",
+    "quality_limited",
+    "spatial_deviation_ppb",
+    "local_enhancement_ppb",
+    "neighbour_std_ppb",
+    "neighbour_count",
+    "temporal_z",
+    "temporal_delta_ppb",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "temperature_2m_k",
+    "precipitation_m"
+  ],
+  "threshold": 0.6403445621026159,
+  "label_definition": "1 = verified Carbon Mapper / NASA EMIT plume in the cell-month; 0 = EMIT scene observed, no plume (policy v2_original). Not a pipeline-leak label.",
+  "validation_methodology": "5-fold spatially blocked CV (2 deg) x 3 seeds on 2024-01..2025-06; leave-one-region-out; forward-in-time; single independent temporal test 2025-07..2025-12 with cell-cluster bootstrap CIs",
+  "spatial_cv_dev": {
+    "folds": 15,
+    "ap_mean": 0.0302,
+    "ap_std": 0.0138,
+    "auc_mean": 0.5433,
+    "auc_std": 0.128,
+    "prevalence": 0.01196,
+    "ap_lift": 2.529
+  },
+  "test": {
+    "model": "hist_gb",
+    "ap": 0.0402,
+    "auc": 0.5714,
+    "n": 2883,
+    "pos": 86,
+    "prevalence": 0.02983,
+    "pr_auc_ci95": [
+      0.0265,
+      0.0687
+    ],
+    "roc_auc_ci95": [
+      0.5188,
+      0.6251
+    ],
+    "resamples": 1000,
+    "unit": "grid cell",
+    "at_dev_threshold": {
+      "threshold": 0.64034,
+      "precision": 0.1667,
+      "recall": 0.0233,
+      "f1": 0.0408,
+      "false_positive_rate": 0.0036,
+      "false_negative_rate": 0.9767,
+      "confusion": {
+        "tp": 2,
+        "fp": 10,
+        "fn": 84,
+        "tn": 2787
+      }
+    },
+    "calibration": {
+      "brier": 0.22237,
+      "ece": 0.43773,
+      "bins": [
+        {
+          "mean_predicted": 0.3833,
+          "observed_rate": 0.0047,
+          "n": 214
+        },
+        {
+          "mean_predicted": 0.4158,
+          "observed_rate": 0.0229,
+          "n": 218
+        },
+        {
+          "mean_predicted": 0.4281,
+          "observed_rate": 0.0162,
+          "n": 433
+        },
+        {
+          "mean_predicted": 0.4446,
+          "observed_rate": 0.0386,
+          "n": 259
+        },
+        {
+          "mean_predicted": 0.4514,
+          "observed_rate": 0.0364,
+          "n": 302
+        },
+        {
+          "mean_predicted": 0.4692,
+          "observed_rate": 0.0546,
+          "n": 293
+        },
+        {
+          "mean_predicted": 0.4769,
+          "observed_rate": 0.0203,
+          "n": 197
+        },
+        {
+          "mean_predicted": 0.4926,
+          "observed_rate": 0.0333,
+          "n": 390
+        },
+        {
+          "mean_predicted": 0.5192,
+          "observed_rate": 0.028,
+          "n": 107
+        },
+        {
+          "mean_predicted": 0.5519,
+          "observed_rate": 0.034,
+          "n": 470
+        }
+      ]
+    },
+    "never_seen_blocks": {
+      "ap": 0.0086,
+      "auc": 0.7513,
+      "n": 1990,
+      "pos": 7
+    }
+  },
+  "promotion_gate": {
+    "criteria": {
+      "description": "Declared before training. A candidate may be promoted only if, on VALIDATION and on spatial-block CV (never the test set), ROC-AUC >= 0.65 and average precision >= 2x the positive prevalence.",
+      "min_roc_auc": 0.65,
+      "min_ap_lift": 2.0
+    },
+    "dev_spatial_cv_auc_ok": false,
+    "dev_spatial_cv_ap_lift_ok": true,
+    "beats_active_family_on_dev_cv": true,
+    "test_ci_not_below_active": false,
+    "eligible_for_promotion": false
+  },
+  "dataset_version": "plume-ds-fa8c817322e1",
+  "code_sha256": "7026aad1ccd48146",
+  "seeds": [
+    42,
+    7,
+    99
+  ],
+  "libraries": {
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "artifact_sha256": "8c8b02247e888e7b9f4fdce91d70ec200ac040c734977d3fd35f8f9bf047812f",
+  "head_to_head_vs_active": {
+    "active": {
+      "model": "s5p_ch4_plume_xgb v2.0.1",
+      "ap": 0.0473,
+      "auc": 0.6269,
+      "n": 2883,
+      "pos": 86,
+      "pr_auc_ci95": [
+        0.0305,
+        0.077
+      ],
+      "roc_auc_ci95": [
+        0.5718,
+        0.6775
+      ],
+      "resamples": 1000,
+      "unit": "grid cell",
+      "never_seen_blocks": {
+        "ap": 0.0193,
+        "auc": 0.7888,
+        "n": 1990,
+        "pos": 7
+      }
+    },
+    "candidate": {
+      "model": "s5p_ch4_plume_hgb v3.0.0",
+      "ap": 0.0402,
+      "auc": 0.5714,
+      "n": 2883,
+      "pos": 86,
+      "pr_auc_ci95": [
+        0.0265,
+        0.0687
+      ],
+      "roc_auc_ci95": [
+        0.5188,
+        0.6251
+      ],
+      "resamples": 1000,
+      "unit": "grid cell",
+      "never_seen_blocks": {
+        "ap": 0.0086,
+        "auc": 0.7513,
+        "n": 1990,
+        "pos": 7
+      }
+    },
+    "outcome": "candidate not demonstrably better than the active model on the independent test period",
+    "created_at": "2026-11-17T08:32:05Z"
+  },
+  "promotion_gate_correction": {
+    "note": "The original record evaluated test_ci_not_below_active as true because the active-model comparison had failed (KeyError). A failed comparison is not a pass; the corrected value is false. eligible_for_promotion was already false (spatial-CV ROC-AUC < 0.65) and remains false.",
+    "test_ci_not_below_active": false,
+    "eligible_for_promotion": false
+  },
+  "protocol": "v3",
+  "label_policy": "v2_original",
+  "dataset": {
+    "task": "PLUME_DETECTED vs NO_VERIFIED_PLUME per S5P 27.75 km cell-month (not a pipeline-leak label)",
+    "positive_sources": {
+      "carbon_mapper": "Carbon Mapper public plume catalogue (EMIT + Tanager), stored in external_observation",
+      "nasa_emit_plm": "NASA EMIT L2B CH4PLM v002 plume complexes (CMR)"
+    },
+    "negative_source": "NASA EMIT L2B CH4ENH v002 scene footprints (CMR, 10452 granules, retrieved 2026-11-12T22:34:38Z)",
+    "plume_events_total": 842,
+    "plume_events_matched_to_cells": 603,
+    "cell_months_total": 72010,
+    "cell_months_emit_covered": 16054,
+    "positives": 245,
+    "negatives": 15933,
+    "unlabelled_excluded": 55832,
+    "positives_emit_only": 63,
+    "positives_without_emit_coverage": 124,
+    "dataset_hash": "e83d74296e38c71c",
+    "dataset_version": "plume-ds-fa8c817322e1",
+    "dataset_sha256": "fa8c817322e14dd3c2d96c836e0e31c648d408b07d7138203142375cb9658116",
+    "features_source": "external_observation (Sentinel-5P archive, Pipeline A) + ERA5-Land DAILY_AGGR (Google Earth Engine)",
+    "rows": 16178,
+    "split_counts": {
+      "train": {
+        "rows": 10835,
+        "positives": 111
+      },
+      "validation": {
+        "rows": 2460,
+        "positives": 48
+      },
+      "test": {
+        "rows": 2883,
+        "positives": 86
+      }
+    },
+    "feature_missing_fraction": {
+      "xch4_ppb": 0.0,
+      "uncertainty_ppb": 0.0,
+      "aod": 0.0,
+      "aerosol_height_m": 0.0,
+      "quality_limited": 0.0,
+      "spatial_deviation_ppb": 0.0,
+      "local_enhancement_ppb": 0.0028,
+      "neighbour_std_ppb": 0.0117,
+      "neighbour_count": 0.0,
+      "temporal_z": 0.0732,
+      "temporal_delta_ppb": 0.0284,
+      "wind_speed_ms": 0.0037,
+      "wind_u_ms": 0.0037,
+      "wind_v_ms": 0.0037,
+      "temperature_2m_k": 0.0037,
+      "surface_pressure_pa": 0.0037,
+      "precipitation_m": 0.0037
+    },
+    "synthetic_rows": 0,
+    "file": "D:\\gas_gaurd_qoder\\backend\\data\\processed\\supervised\\plume-ds-fa8c817322e1.csv"
+  },
+  "feature_definitions": {
+    "xch4_ppb": "Sentinel-5P OFFL L3 XCH4 bias-corrected, median of the window composite, 27.75 km sample (ppb)",
+    "uncertainty_ppb": "Median retrieval uncertainty (ppb)",
+    "aod": "Median aerosol optical depth from the S5P CH4 product",
+    "quality_limited": "1 if uncertainty > 20 ppb or AOD > 0.3 (historical: product quality flag), else 0",
+    "spatial_deviation_ppb": "xch4 minus India-wide median of the same window",
+    "local_enhancement_ppb": "xch4 minus mean of valid cells within 0.4 deg in the same window",
+    "neighbour_std_ppb": "Standard deviation of those neighbouring cells",
+    "neighbour_count": "Number of valid neighbouring cells (0-8)",
+    "temporal_z": "(xch4 - mean of previous 3 windows) / std of previous 3 windows",
+    "temporal_delta_ppb": "xch4 minus mean of previous 3 windows",
+    "wind_speed_ms": "ERA5-Land 10 m wind speed of the window-mean (u, v) vector (m/s)",
+    "wind_u_ms": "ERA5-Land 10 m eastward wind, window mean of daily means (m/s)",
+    "wind_v_ms": "ERA5-Land 10 m northward wind, window mean of daily means (m/s)",
+    "temperature_2m_k": "ERA5-Land 2 m temperature, window mean (K)",
+    "precipitation_m": "ERA5-Land daily total precipitation, window mean (m/day)"
+  },
+  "split": {
+    "train": [
+      "2024-01",
+      "2025-03"
+    ],
+    "validation": [
+      "2025-04",
+      "2025-06"
+    ],
+    "test": [
+      "2025-07",
+      "2025-12"
+    ]
+  },
+  "created_at": "2026-11-17T08:55:58Z",
+  "limitations": "Experimental CANDIDATE (not promoted). Labels describe large plumes seen by airborne/space imagers at targeted sites, not pipeline leaks; positives are geographically clustered; scores are rankings, not calibrated probabilities.",
+  "results": {
+    "test": {
+      "accuracy": 0.9674,
+      "precision": 0.1667,
+      "recall": 0.0233,
+      "f1": 0.0408,
+      "roc_auc": 0.5714,
+      "average_precision": 0.0402,
+      "brier": 0.22237,
+      "confusion_matrix": {
+        "tp": 2,
+        "fp": 10,
+        "fn": 84,
+        "tn": 2787
+      },
+      "prevalence": 0.02983,
+      "threshold": 0.6403445621026159,
+      "n": 2883,
+      "positives": 86
+    },
+    "spatial_cv": {
+      "folds": 15,
+      "ap_mean": 0.0302,
+      "ap_std": 0.0138,
+      "auc_mean": 0.5433,
+      "auc_std": 0.128,
+      "prevalence": 0.01196,
+      "ap_lift": 2.529
+    },
+    "training_time_s": 6.363,
+    "inference_ms_per_cell": 0.03786,
+    "meets_promotion_criteria": false,
+    "feature_importance": []
+  }
+}

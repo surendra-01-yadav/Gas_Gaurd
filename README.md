@@ -1,5 +1,10 @@
 # GasGuard AI — India Gas Infrastructure Intelligence
 
+### ▶ Live app: **[gasguard-ai-7hpc.onrender.com](https://gasguard-ai-7hpc.onrender.com)**
+
+> Hosted on Render's free plan. After 15 minutes without visitors the app sleeps, so the first visit can take
+> about a minute to load while it wakes up and reloads its database.
+
 A one-day advanced MVP for exploring India's city gas distribution (CGD) and national gas pipeline (NGPL) evidence base, plus a multi-infrastructure investigation workspace backed by real Sentinel-5P methane observations and an unsupervised anomaly model. PNGRB figures are parsed from published data-bank documents and retain their source document and page; satellite records retain their provider, dataset, raw response and retrieval time. Nothing is estimated, imputed or reconciled away.
 
 > This is a descriptive infrastructure intelligence and environmental-evidence tool. It is **not** an accident prediction, leak detection, integrity or safety system, and it does not model or draw underground pipeline routes. Model output is a **statistical atmospheric methane anomaly**, never a confirmed leak.

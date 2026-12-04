@@ -13,16 +13,17 @@ mkdir -p data/models
 if [ -n "$HF_TOKEN" ] && [ -n "$GASGUARD_DATA_REPO" ] && [ ! -f data/gasguard.db ]; then
   echo "Downloading database and models from the private dataset $GASGUARD_DATA_REPO ..."
   python - <<'PY'
-import os, shutil
+import os
 from huggingface_hub import snapshot_download
-path = snapshot_download(repo_id=os.environ["GASGUARD_DATA_REPO"], repo_type="dataset",
-                         token=os.environ["HF_TOKEN"], allow_patterns=["gasguard.db", "models/*.joblib"])
-shutil.copy(os.path.join(path, "gasguard.db"), "data/gasguard.db")
-for f in os.listdir(os.path.join(path, "models")):
-    shutil.copy(os.path.join(path, "models", f), os.path.join("data/models", f))
+# download straight into data/ (no second copy in the cache; the free hosts have little disk)
+snapshot_download(repo_id=os.environ["GASGUARD_DATA_REPO"], repo_type="dataset", token=os.environ["HF_TOKEN"],
+                  allow_patterns=["gasguard.db", "models/*.joblib"], local_dir="data")
 print("data ready")
 PY
 fi
+# SQLite needs write access to the database file and its directory (journal files); cached files can arrive read-only
+chmod -R u+w data 2>/dev/null || true
+echo "running as $(id -un); $(ls -ld data/gasguard.db 2>/dev/null || echo 'no database')"
 
 if [ -n "$EE_CREDENTIALS_JSON" ]; then
   mkdir -p "$HOME/.config/earthengine"

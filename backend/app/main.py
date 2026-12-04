@@ -2193,3 +2193,24 @@ def post_monitoring_run():
 def get_jobs(limit: int = Query(100, ge=1, le=1000)):
     from .governance import jobs
     return {"jobs": jobs(limit)}
+
+
+# ---------------------------------------------------------------------------
+# Single-container deployment (Hugging Face Space): serve the built React app.
+# Only active when FRONTEND_DIST points at a Vite build; local development is unchanged.
+# Registered last, so every /api route above takes precedence.
+# ---------------------------------------------------------------------------
+import os as _os  # noqa: E402
+
+_FRONTEND_DIST = _os.getenv("FRONTEND_DIST")
+if _FRONTEND_DIST and Path(_FRONTEND_DIST, "index.html").is_file():
+    _DIST = Path(_FRONTEND_DIST).resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def _spa(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        target = (_DIST / full_path).resolve()
+        if full_path and target.is_file() and _DIST in target.parents:
+            return FileResponse(target)
+        return FileResponse(_DIST / "index.html")  # client-side routes (/live, /investigations, ...)

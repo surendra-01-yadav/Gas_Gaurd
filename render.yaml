@@ -16,5 +16,7 @@ services:
         value: innate-solution-478716-f1
       - key: HF_TOKEN            # Hugging Face READ token; entered in the dashboard, never committed
         sync: false
-      - key: EE_CREDENTIALS_JSON # optional: Earth Engine credentials file contents, for live investigations
+      - key: EE_SERVICE_ACCOUNT_JSON # Earth Engine service-account key (JSON), for live investigations
+        sync: false
+      - key: EE_CREDENTIALS_JSON     # alternative: personal Earth Engine credentials file contents
         sync: false

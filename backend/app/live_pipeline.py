@@ -316,12 +316,23 @@ def load_active_artifact() -> tuple[dict, dict] | None:
     from .ml_satellite import _active_model
 
     registry = _active_model()
-    if not registry or not os.path.exists(registry["artifact_path"]):
+    if not registry:
         return None
-    key = f"{registry['artifact_path']}:{os.path.getmtime(registry['artifact_path'])}"
+    # The registry stores the absolute path of the machine that trained the model (e.g. a Windows PC). On another
+    # machine (the hosted app) the same file lives in MODEL_DIR, so fall back to that by file name.
+    from pathlib import Path
+
+    from . import config
+
+    path = registry["artifact_path"]
+    if not os.path.exists(path):
+        path = str(Path(config.MODEL_DIR) / Path(path.replace("\\", "/")).name)
+    if not os.path.exists(path):
+        return None
+    key = f"{path}:{os.path.getmtime(path)}"
     if key not in _ARTIFACT_CACHE:
         _ARTIFACT_CACHE.clear()
-        _ARTIFACT_CACHE[key] = joblib.load(registry["artifact_path"])
+        _ARTIFACT_CACHE[key] = joblib.load(path)
     return registry, _ARTIFACT_CACHE[key]
 
 

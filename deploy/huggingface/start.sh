@@ -25,6 +25,16 @@ fi
 chmod -R u+w data 2>/dev/null || true
 echo "running as $(id -un); $(ls -ld data/gasguard.db 2>/dev/null || echo 'no database')"
 
+# Earth Engine, preferred: a service-account key (JSON) restricted to Earth Engine in the GEE_PROJECT project
+if [ -n "$EE_SERVICE_ACCOUNT_JSON" ]; then
+  mkdir -p "$HOME/.config/earthengine"
+  printf '%s' "$EE_SERVICE_ACCOUNT_JSON" > "$HOME/.config/earthengine/service-account.json"
+  chmod 600 "$HOME/.config/earthengine/service-account.json"
+  export GEE_CREDENTIALS_PATH="$HOME/.config/earthengine/service-account.json"
+  echo "Earth Engine: service account configured"
+fi
+
+# Earth Engine, alternative: the contents of a personal `earthengine authenticate` credentials file
 if [ -n "$EE_CREDENTIALS_JSON" ]; then
   mkdir -p "$HOME/.config/earthengine"
   printf '%s' "$EE_CREDENTIALS_JSON" > "$HOME/.config/earthengine/credentials"

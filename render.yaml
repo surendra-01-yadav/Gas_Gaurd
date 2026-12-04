@@ -1,0 +1,20 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: gasguard-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GASGUARD_DATA_REPO
+        value: surendra226624/gasguard-data
+      - key: GEE_PROJECT
+        value: innate-solution-478716-f1
+      - key: HF_TOKEN            # Hugging Face READ token; entered in the dashboard, never committed
+        sync: false
+      - key: EE_CREDENTIALS_JSON # optional: Earth Engine credentials file contents, for live investigations
+        sync: false

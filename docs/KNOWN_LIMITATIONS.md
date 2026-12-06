@@ -52,3 +52,12 @@
 - **Live investigations interrupted by an API restart** are recorded as `interrupted` (never as results) and can be retried from the start. They are not resumed automatically mid-stage: a partial Earth Engine acquisition cannot be continued safely.
 - **Report snapshots** are user-captured images of the application view. 3D snapshots are captioned as illustrative. Headless capture (SwiftShader) is slow, so capture after the view has settled.
 - **PNGRB infrastructure** (37 NGPL pipelines, 309 CGD Geographical Areas) is tabular, with source document and page. There are still no pipeline route geometries; none are drawn or invented.
+
+## Update 2026-12-05 (Phase 1 intelligence)
+
+- **Explanations reproduce 1,316 of 1,368 stored supervised scores** (within 0.002). The 52 that do not were created on or
+  before 2026-11-21; their panel explains the recomputed score and says so.
+- **Evidence fusion coverage:** Carbon Mapper publishes detections only, so its coverage is unknown. EMIT coverage is
+  stored for 2024–2025 only; later findings report independent coverage as unknown, never as "not covered".
+- **Events cover only windows that investigations retrieved.** No event is PERSISTENT yet: the live archive spans
+  Oct–Dec 2026 (about two independent 30-day windows per cell).

@@ -128,6 +128,11 @@ mark_orphaned_jobs()  # jobs left 'running' by a previous process are recorded a
 from .live_jobs import recover_interrupted_jobs  # noqa: E402
 
 recover_interrupted_jobs()  # live investigations left 'running' by a stopped process -> 'interrupted' (retry possible)
+from .intelligence import init_event_schema  # noqa: E402  (phase-1 intelligence: explanations, evidence fusion, events)
+from .intelligence_api import router as intelligence_router  # noqa: E402
+
+init_event_schema()
+app.include_router(intelligence_router)
 
 MONTHS = {
     "01": "January", "02": "February", "03": "March", "04": "April", "05": "May",

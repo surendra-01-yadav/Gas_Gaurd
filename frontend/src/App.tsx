@@ -24,6 +24,8 @@ const MlLabPage = lazy(() => import('./pages/MlLabPage'))
 const LivePage = lazy(() => import('./pages/LivePage'))
 const PollutantsPage = lazy(() => import('./pages/PollutantsPage'))
 const MlOpsPage = lazy(() => import('./pages/MlOpsPage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
 
 export default function App() {
   const { data: meta, loading, error, reload } = useApi<Meta>('/meta')
@@ -83,6 +85,8 @@ export default function App() {
         <Route path="compare" element={<ComparePage />} />
         <Route path="timeline" element={<TimelinePage />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="sources" element={<SourcesPage />} />
         <Route path="national" element={<OverviewPage />} />

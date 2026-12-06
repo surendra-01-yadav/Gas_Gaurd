@@ -19,8 +19,7 @@ import {
   Microscope,
   Radar,
   ShieldCheck,
-  X,
-} from 'lucide-react'
+  X, Layers, Info } from 'lucide-react'
 import { type Meta } from '../api'
 import ErrorBoundary from './ErrorBoundary'
 import { NotificationProvider, Popover, useMotion } from './glass'
@@ -45,7 +44,9 @@ const PRIMARY = [
         (r) => p === r || p.startsWith(r + '/'),
       ),
   },
+  { to: '/events', label: 'Events', icon: Layers, match: (p: string) => p.startsWith('/events') },
   { to: '/reports', label: 'Reports', icon: FileText, match: (p: string) => p.startsWith('/reports') },
+  { to: '/about', label: 'About', icon: Info, match: (p: string) => p.startsWith('/about') },
 ]
 
 /** Secondary tabs inside the Investigations module (consolidates Workspace / Dashboard / Compare / Timeline). */

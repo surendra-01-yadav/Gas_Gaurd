@@ -77,6 +77,8 @@ powershell -ExecutionPolicy Bypass -File start-gasguard.ps1
 | Dashboard | http://localhost:5173/dashboard |
 | Compare (from the workspace) | http://localhost:5173/compare |
 | Area timeline | http://localhost:5173/timeline |
+| Methane events | http://localhost:5173/events |
+| About (how GasGuard works, models, validation, limitations) | http://localhost:5173/about |
 
 **Test mode.** Set `GASGUARD_TEST_MODE=1` on the backend to enable provider-outage simulation for QA.
 

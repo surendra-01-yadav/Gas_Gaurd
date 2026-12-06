@@ -1,6 +1,7 @@
 import { fmtScore } from '../format'
 import ReferenceEvidence from '../components/ReferenceEvidence'
 import EvidenceLedger from '../components/EvidenceLedger'
+import FindingIntelligence from '../components/FindingIntelligence'
 import StreetView from '../components/StreetView'
 import AnomalyCard from '../components/AnomalyCard'
 import AnomalyTimeline, { type TimelineFrame, type TimelineResponse } from '../components/AnomalyTimeline'
@@ -1343,6 +1344,7 @@ function FindingPanel({ f, result, onThermal }: { f: LiveFinding; result: LiveRe
         <p className="text-[12px] leading-relaxed text-ink/80">{pick(e.limitations, e.scientific_limitation)}</p>
         <p className="mt-1 text-[11.5px] text-muted">{f.visual.note}</p>
       </Section>
+      {isMethane(f) && <FindingIntelligence invId={result.id} findingRef={f.ref} />}
       <EvidenceLedger f={f} result={result} />
       <details className="rounded-lg border border-line bg-mist/70 p-3 text-[11px]" data-testid="finding-technical">
         <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Technical details</summary>

@@ -618,12 +618,16 @@ def load_active_supervised() -> tuple[dict, dict] | None:
     conn = connect()
     reg = one(conn, "SELECT * FROM model_registry WHERE pipeline=? AND active=1 ORDER BY id DESC LIMIT 1", (PIPELINE,))
     conn.close()
-    if not reg or not os.path.exists(reg["artifact_path"]):
+    # The registry stores the training machine's absolute path; on another machine (the hosted app) the file is in
+    # MODEL_DIR under the same name (same fallback as live_pipeline.load_active_artifact).
+    from .intelligence import resolve_artifact
+    path = resolve_artifact(reg["artifact_path"]) if reg else None
+    if not path:
         return None
-    key = f"{reg['artifact_path']}:{os.path.getmtime(reg['artifact_path'])}"
+    key = f"{path}:{os.path.getmtime(path)}"
     if key not in _CACHE:
         _CACHE.clear()
-        _CACHE[key] = joblib.load(reg["artifact_path"])
+        _CACHE[key] = joblib.load(path)
     return reg, _CACHE[key]
 
 

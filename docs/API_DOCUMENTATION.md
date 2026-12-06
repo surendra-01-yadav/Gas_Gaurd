@@ -264,3 +264,15 @@ Generated from the running FastAPI route table (`qa-logs/gen_api_doc.py`). Base 
 - Unknown `view` keys are dropped.
 
 **Report behaviour:** 3D snapshots appear in the report under the caption "Illustrative 3D representation — vertical structure and dispersion are not directly measured by Sentinel-5P."
+
+## Phase 1 intelligence (2026-12-05)
+
+Details and rules: [PHASE1_INTELLIGENCE.md](PHASE1_INTELLIGENCE.md).
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/intelligence/findings/{investigation_id}/{ref}/explanation` | Exact TreeSHAP explanation of a stored live finding with the model version that produced it; score reproduction check; validation metrics; limitations |
+| GET | `/api/intelligence/findings/{investigation_id}/{ref}/evidence` | Multi-satellite evidence fusion (`fusion-v1`): independent detections, EMIT coverage, same-instrument catalogues, meteorology context, evidence timeline |
+| GET | `/api/intelligence/events?classification=&state=&status=&limit=` | Methane events (`events-v1`) with a classification summary; rebuilds the derived tables when source findings changed |
+| GET | `/api/intelligence/events/{event_id}` | One event: independent and observed windows, linked findings, earlier events in the same cell |
+| POST | `/api/intelligence/events/rebuild` | Force a rebuild of the derived event tables (idempotent) |

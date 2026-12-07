@@ -320,7 +320,7 @@ export default function Shell({ meta }: { meta: Meta }) {
   return (
     <MetaContext.Provider value={meta}>
       <NotificationProvider>
-        <div className={`min-h-screen ${fullBleed ? 'gg-dark' : 'bg-paper'}`}>
+        <div className={`min-h-screen bg-paper ${fullBleed ? 'gg-onblack' : ''}`}>
           {fullBleed ? (
             <header className="pointer-events-none fixed inset-x-0 top-0 z-[60]">{bar}</header>
           ) : (
@@ -342,7 +342,7 @@ export default function Shell({ meta }: { meta: Meta }) {
             </ErrorBoundary>
             {!fullBleed && (
               <footer className="mt-10 border-t border-line pt-3 text-[11px] text-muted">
-                Potential anomalies only — not confirmed leaks, emission sources or a safety prediction system. Model scores are rankings, not probabilities.
+                Potential anomalies only, not confirmed leaks. Scores are rankings, not probabilities.
               </footer>
             )}
           </main>

@@ -231,10 +231,10 @@ function canPick(viewer: Cesium.Viewer): boolean {
 }
 
 function configureScene(viewer: Cesium.Viewer) {
-  // Dark scientific workspace: deep navy space, no star field (keeps the globe and overlays the focus).
+  // Black space background, no star field (keeps the globe and overlays the focus).
   viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#0b1626')
   viewer.scene.globe.showGroundAtmosphere = true
-  viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#050b16')
+  viewer.scene.backgroundColor = Cesium.Color.BLACK
   if (viewer.scene.skyBox) viewer.scene.skyBox.show = false
   if (viewer.scene.sun) viewer.scene.sun.show = false
   if (viewer.scene.moon) viewer.scene.moon.show = false
@@ -510,7 +510,7 @@ export default function CesiumGlobe({
   onClearSelection,
 }: Props) {
   const [viewer, setViewer] = useState<Cesium.Viewer | null>(null)
-  const [autoRotate, setAutoRotate] = useState(true)
+  const [autoRotate, setAutoRotate] = useState(false)
   const idleRef = useRef({ paused: false, timer: 0 })
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [mapMode, setMapMode] = useState<MapMode>('satellite')
@@ -543,6 +543,7 @@ export default function CesiumGlobe({
   const [coordInput, setCoordInput] = useState({ lat: '23.0225', lon: '72.5714' })
   const [coordError, setCoordError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [creditsOn, setCreditsOn] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const { width: hostWidth, height: hostHeight, ready: hostReady } = useElementSize(containerRef)
   const drawModeRef = useRef<DrawMode | null>(drawMode)
@@ -988,54 +989,25 @@ export default function CesiumGlobe({
     }
   }, [viewer, autoRotate])
 
+  // Performance: render only when something changes, unless the scene is animating (globe spin, plume,
+  // drawing or measuring). Prop-driven changes are covered by the per-render requestRender below.
   useEffect(() => {
     if (!viewer || viewer.isDestroyed()) return
-    // Decorative satellite on a fixed inclined orbit, shown only when zoomed out.
-    const radiusMeters = (6371.0088 + 1400) * 1000
-    const inclination = Cesium.Math.toRadians(52)
-    const speed = 0.00042
-    const positionAt = (angle: number) => {
-      const x = Math.cos(angle) * radiusMeters
-      const z = Math.sin(angle) * radiusMeters
-      return new Cesium.Cartesian3(x, -z * Math.sin(inclination), z * Math.cos(inclination))
-    }
-    const pathPositions: Cesium.Cartesian3[] = []
-    for (let index = 0; index <= 160; index += 1) {
-      pathPositions.push(positionAt((index / 160) * Math.PI * 2))
-    }
-    const tint = Cesium.Color.fromCssColorString('#67e8f9')
-    const farOnly = new Cesium.CallbackProperty(() => {
-      if (viewer.isDestroyed()) return false
-      // The decorative orbit is defined in 3D world space; hide it in 2D.
-      if (viewer.scene.mode !== Cesium.SceneMode.SCENE3D) return false
-      return viewer.camera.positionCartographic.height > 2_600_000
-    }, false)
-    const path = viewer.entities.add({
-      polyline: {
-        positions: pathPositions,
-        width: 1.1,
-        material: tint.withAlpha(0.26),
-        arcType: Cesium.ArcType.NONE,
-      },
-    })
-    path.polyline!.show = farOnly
-    const satellite = viewer.entities.add({
-      position: new Cesium.CallbackPositionProperty(() => positionAt(performance.now() * speed), false),
-      point: {
-        pixelSize: 5,
-        color: tint,
-        outlineColor: Cesium.Color.fromCssColorString('#ffffff'),
-        outlineWidth: 1.5,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        distanceDisplayCondition: new Cesium.DistanceDisplayCondition(2_600_000, 60_000_000),
-      },
-    })
-    return () => {
-      if (viewer.isDestroyed()) return
-      viewer.entities.remove(path)
-      viewer.entities.remove(satellite)
-    }
-  }, [viewer])
+    const animating = autoRotate || Boolean(plume) || Boolean(drawMode) || tool !== 'select'
+    viewer.scene.requestRenderMode = !animating
+    viewer.scene.maximumRenderTimeChange = Number.POSITIVE_INFINITY
+    viewer.scene.requestRender()
+    if (animating) return
+    // Safety net: a cheap refresh twice a second catches changes Cesium does not report itself
+    // (canvas resizes, imagery layers switching on, late tile loads), so the globe never stays blank.
+    const timer = window.setInterval(() => {
+      if (!viewer.isDestroyed()) viewer.scene.requestRender()
+    }, 500)
+    return () => window.clearInterval(timer)
+  }, [viewer, autoRotate, plume, drawMode, tool])
+  useEffect(() => {
+    if (viewer && !viewer.isDestroyed()) viewer.scene.requestRender()
+  })
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(document.fullscreenElement === containerRef.current)
@@ -1718,7 +1690,16 @@ export default function CesiumGlobe({
   }, [expanded])
 
   return (
-    <div ref={containerRef} className={`${expanded ? 'fixed inset-0 z-[80]' : 'relative h-full w-full'} min-w-0 overflow-hidden bg-white`} data-expanded={expanded || undefined}>
+    <div ref={containerRef} className={`${expanded ? 'fixed inset-0 z-[80]' : 'relative h-full w-full'} gg-globe ${creditsOn ? 'gg-credits-on' : ''} min-w-0 overflow-hidden bg-black`} data-expanded={expanded || undefined}>
+      <button
+        type="button"
+        onClick={() => setCreditsOn((v) => !v)}
+        aria-pressed={creditsOn}
+        className="absolute bottom-[calc(var(--map-bottom,0px)+8px)] right-[calc(var(--map-right,0px)+8px)] z-20 rounded px-1.5 py-0.5 text-[10px] text-white/55 hover:text-white"
+        title="Show map and imagery data attribution"
+      >
+        {creditsOn ? 'Hide credits' : 'Credits'}
+      </button>
       <div className={`absolute inset-0 ${hostReady ? '' : 'pointer-events-none'}`} aria-hidden={!hostReady}>
         <ErrorBoundary label="Globe">
           <Viewer

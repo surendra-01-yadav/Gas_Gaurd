@@ -8,6 +8,7 @@ import AnomalyTimeline, { type TimelineFrame, type TimelineResponse } from '../c
 import TransectChart from '../components/TransectChart'
 import { DEFAULT_DISPLAY, type AnomalyDisplay, type AnomalyField, type AnomalySceneInfo, type SectionProfile, type SectionSpec } from '../live/anomalyScene'
 import { Modal } from '../components/glass'
+import { BusyOverlay } from '../components/ui'
 import { Camera, ChevronDown, Crosshair, Hexagon, Loader2, MapPin, RotateCcw, Square, History as HistoryIcon, PanelLeftClose, PanelLeftOpen, Radar, RefreshCw, X as XIcon } from 'lucide-react'
 import { ClassBadge, ContextPanel, VerificationPanel } from '../components/Verification'
 import { IRONBOW } from '../components/LiveEarth'
@@ -28,6 +29,7 @@ import {
   type LiveLocationRequest,
   type LiveResult,
   type LiveStatus,
+  type Place as OsmPlace,
 } from '../live/types'
 
 interface JobStage { name: string; state: 'pending' | 'running' | 'done' | 'failed' | 'no_data' | 'skipped' | 'interrupted'; detail: string; started_at: string | null; finished_at: string | null }
@@ -40,7 +42,8 @@ const rememberedJob = () => { try { return sessionStorage.getItem(JOB_KEY) } cat
 const RETRYABLE = new Set(['interrupted', 'failed', 'timed_out'])
 
 const STATUS_STYLE: Record<LiveStatus, { label: string; cls: string }> = {
-  ENHANCEMENT_DETECTED: { label: 'ANOMALY DETECTED · atmospheric methane enhancement', cls: 'border-amber-300 bg-amber-50 text-amber-700' },
+  ENHANCEMENT_DETECTED: { label: 'ENHANCEMENT DETECTED · measured above the usual level', cls: 'border-amber-300 bg-amber-50 text-amber-700' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'MODEL ANOMALY · no measured enhancement', cls: 'border-slate-300 bg-mist/70 text-ink' },
   NO_ENHANCEMENT_DETECTED: { label: 'NO ANOMALY DETECTED · not a clearance', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
   INSUFFICIENT_EVIDENCE: { label: 'INSUFFICIENT EVIDENCE', cls: 'border-slate-300 bg-mist/70 text-ink' },
   LIVE_DATA_UNAVAILABLE: { label: 'LIVE DATA UNAVAILABLE · insufficient live evidence', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
@@ -48,7 +51,7 @@ const STATUS_STYLE: Record<LiveStatus, { label: string; cls: string }> = {
 
 const FRESH_STYLE: Record<Freshness, string> = {
   LIVE: 'border-forest-300 bg-forest-50 text-forest-700',
-  RECENT: 'border-teal-300/60 bg-teal-400/15 text-teal-100',
+  RECENT: 'border-teal-300/60 bg-teal-50 text-teal-700',
   DELAYED: 'border-amber-300 bg-amber-50 text-amber-700',
   STALE: 'border-slate-300 bg-slate-50 text-slate-700',
   HISTORICAL: 'border-violet-300 bg-violet-50 text-violet-700',
@@ -221,6 +224,18 @@ export default function LivePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo])
+
+  // Explore's Investigate button opens this page with ?run=1: start the run once the area is set.
+  const autoRunRef = useRef(params.get('run') === '1')
+  useEffect(() => {
+    if (!autoRunRef.current || !selection || running) return
+    autoRunRef.current = false
+    const next = new URLSearchParams(params)
+    next.delete('run')
+    setParams(next, { replace: true })
+    void run()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection])
 
   // Deep link: /live?id=LIVE-...
   useEffect(() => {
@@ -472,7 +487,7 @@ export default function LivePage() {
 
   return (
     <div
-      className="gg-dark relative h-[100dvh] min-h-[560px] overflow-hidden"
+      className="relative h-[100dvh] bg-paper min-h-[560px] overflow-hidden"
       style={{ '--map-top': '68px', '--map-left': wide ? (panelOpen ? '424px' : '186px') : '12px' } as CSSProperties}
     >
       {/* Globe — full screen; the workstation panel floats over it */}
@@ -544,16 +559,16 @@ export default function LivePage() {
             {/* Investigation details (bottom-left, collapsible) */}
             <div className="glass-strong absolute bottom-3 left-3 z-20 w-[248px] overflow-hidden rounded-xl max-lg:hidden" data-testid="investigation-details">
               <button className="flex w-full items-center justify-between gap-2 px-3 py-[7px] text-left" onClick={() => setDetailsOpen((o) => !o)} aria-expanded={detailsOpen}>
-                <span className="truncate text-[11.5px] font-semibold text-white">Investigation <span className="font-mono font-normal text-slate-400">· {selected.ref}</span></span>
-                <ChevronDown size={13} className={`shrink-0 text-slate-400 transition-transform ${detailsOpen ? '' : 'rotate-180'}`} />
+                <span className="truncate text-[11.5px] font-semibold text-ink">Investigation <span className="font-mono font-normal text-muted">· {selected.ref}</span></span>
+                <ChevronDown size={13} className={`shrink-0 text-muted transition-transform ${detailsOpen ? '' : 'rotate-180'}`} />
               </button>
-              <dl className={`grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-white/10 px-3 py-1.5 text-[11px] ${detailsOpen ? 'grid' : 'sr-only'}`}>
-                  <dt className="text-slate-400">Anomaly ID</dt><dd className="truncate text-right font-mono text-slate-100">{selected.ref}</dd>
-                  <dt className="text-slate-400">Investigation</dt><dd className="truncate text-right font-mono text-[10.5px] text-slate-100" title={result.id}>{result.id}</dd>
-                  <dt className="text-slate-400">Date range</dt><dd className="text-right tabular-nums text-slate-100">{String(selected.observation.window_start).slice(0, 10)} → {String(selected.observation.window_end).slice(0, 10)}</dd>
-                  <dt className="text-slate-400">Data source</dt><dd className="truncate text-right text-slate-100" title={selected.observation.dataset}>Sentinel-5P · {String(selected.observation.dataset).split('/').slice(-1)[0]}</dd>
-                  <dt className="text-slate-400">ML model</dt><dd className="truncate text-right text-slate-100">{selected.model.name} {selected.model.version}</dd>
-                  <dt className="text-slate-400">Verification</dt><dd className="truncate text-right font-medium text-amber-200">{selected.verification?.label ?? 'not verified'}</dd>
+              <dl className={`grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-line px-3 py-1.5 text-[11px] ${detailsOpen ? 'grid' : 'sr-only'}`}>
+                  <dt className="text-muted">Anomaly ID</dt><dd className="truncate text-right font-mono text-ink">{selected.ref}</dd>
+                  <dt className="text-muted">Investigation</dt><dd className="truncate text-right font-mono text-[10.5px] text-ink" title={result.id}>{result.id}</dd>
+                  <dt className="text-muted">Date range</dt><dd className="text-right tabular-nums text-ink">{String(selected.observation.window_start).slice(0, 10)} → {String(selected.observation.window_end).slice(0, 10)}</dd>
+                  <dt className="text-muted">Data source</dt><dd className="truncate text-right text-ink" title={selected.observation.dataset}>Sentinel-5P · {String(selected.observation.dataset).split('/').slice(-1)[0]}</dd>
+                  <dt className="text-muted">ML model</dt><dd className="truncate text-right text-ink">{selected.model.name} {selected.model.version}</dd>
+                  <dt className="text-muted">Verification</dt><dd className="truncate text-right font-medium text-amber-700">{selected.verification?.label ?? 'not verified'}</dd>
               </dl>
             </div>
             {/* Playback timeline of stored, measured frames */}
@@ -578,12 +593,12 @@ export default function LivePage() {
           ] as const).map(([k, label, hint]) => (
             <button key={k} title={hint} data-view={k} aria-pressed={viewMode === k} onClick={() => { setViewMode(k); setAnomalyOpen(k === 'cutaway'); if (k === 'cutaway' && wide) setPanelOpen(false) }}
               disabled={k === 'cutaway' && !selected}
-              className={`rounded-lg px-2.5 py-1 font-medium transition-colors disabled:opacity-40 ${viewMode === k ? 'bg-sky-500/25 text-sky-100' : 'text-muted hover:text-ink'}`}>{label}</button>
+              className={`rounded-lg px-2.5 py-1 font-medium transition-colors disabled:opacity-40 ${viewMode === k ? 'bg-sky-100 text-sky-800' : 'text-muted hover:text-ink'}`}>{label}</button>
           ))}
         </div>
         {viewMode === 'thermal' && (
           <div className={anomalyMode
-            ? 'absolute left-[calc((100%-336px)/2)] top-[72px] z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-300/30 bg-slate-950/70 px-3 py-1 text-[11px] font-medium text-amber-200 backdrop-blur-xl'
+            ? 'absolute left-[calc((100%-336px)/2)] top-[72px] z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-200 bg-white/90 px-3 py-1 text-[11px] font-medium text-amber-700 shadow-glass backdrop-blur-xl'
             : 'absolute left-[calc(var(--map-left)+(100%-var(--map-left))/2)] top-[116px] z-10 w-[min(420px,calc(100%-24px))] -translate-x-1/2 rounded-xl border border-amber-200 bg-white/90 px-3 py-1.5 text-center text-[11.5px] text-amber-700 shadow-glass backdrop-blur-xl'} data-testid="thermal-inspired-banner">
             {anomalyMode
               ? <>Thermal-style anomaly map — not measured thermal imagery</>
@@ -635,7 +650,7 @@ export default function LivePage() {
                 <input type="range" min="0.25" max="1.5" step="0.05" value={plumeStyle.density} aria-label="Plume density"
                   onChange={(e) => setPlumeStyle((st) => ({ ...st, density: Number(e.target.value) }))} className="mt-1 h-1 w-full accent-forest-600" />
               </label>
-              <p className="mt-1.5 text-[10.5px] leading-snug text-amber-700"><b>Illustrative 3D representation — vertical structure and dispersion are not directly measured by Sentinel-5P.</b> The geometry shows atmospheric anomaly intensity; it does not represent directly measured plume height, shape or emission rate. Display settings only.</p>
+              <p className="mt-1.5 text-[10.5px] leading-snug text-amber-700"><b>Illustrative 3D shape.</b> Plume height, shape and rate are not measured.</p>
             </div>
           )}
           {result && (
@@ -736,8 +751,8 @@ export default function LivePage() {
       >
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2 py-0.5 text-[11px] font-medium text-forest-700"><Radar size={12} aria-hidden /> Live investigation · Pipeline B</div>
-            <h1 className="text-[16px] font-semibold leading-snug tracking-tight text-ink">{pollutantInfo && pollutant !== 'CH4' ? pollutantInfo.name : 'Methane'} from the newest observations</h1>
+            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2 py-0.5 text-[11px] font-medium text-forest-700"><Radar size={12} aria-hidden /> Live investigation</div>
+            <h1 className="text-[16px] font-semibold leading-snug tracking-tight text-ink">{pollutantInfo && pollutant !== 'CH4' ? pollutantInfo.name : 'Methane'} · latest data</h1>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
             <Link to="/investigations/history" className="icon-btn h-8 w-8" aria-label="Investigation history" title="Investigation history"><HistoryIcon size={16} /></Link>
@@ -774,13 +789,13 @@ export default function LivePage() {
             </p>
           )}
           {pollutantData && pollutantData.pollutants.some((p) => !p.live_investigation_available) && (
-            <p className="mt-1 text-[11.5px] text-muted/80">Greyed-out pollutants have no registered historical baseline yet, so live data cannot be assessed (see <Link to="/pollutants/data" className="underline">Data &amp; Preprocessing</Link>).</p>
+            <p className="mt-1 text-[11.5px] text-muted/80">Greyed-out gases have no baseline yet.</p>
           )}
         </Section>
 
         {/* Location */}
         <div className="mt-2" />
-        <Section title="1 · Select location">
+        <Section title="Location">
           <div className="mb-2 grid grid-cols-4 gap-1">
             {([
               ['search', 'Search'],
@@ -876,7 +891,7 @@ export default function LivePage() {
               <button className={`rounded border px-2 py-1.5 ${pickMode === 'rect' ? 'border-cyan-300 bg-cyan-50' : 'border-line hover:bg-mist'}`} onClick={() => setPickMode(pickMode === 'rect' ? 'none' : 'rect')}>
                 Draw a rectangle
               </button>
-              <p className="col-span-2 text-muted">Point radius uses the Coordinates tab value ({radius} km).</p>
+              <p className="col-span-2 text-muted">Radius: {radius} km</p>
             </div>
           )}
           {selection && (
@@ -891,7 +906,7 @@ export default function LivePage() {
               onClick={() => run()}
               data-testid="live-run"
             >
-              {running ? <><Loader2 size={15} className="animate-spin" aria-hidden /> Investigating…</> : <><Radar size={15} aria-hidden /> Investigate with latest data</>}
+              <Radar size={15} aria-hidden /> Investigate
             </button>
             {running && (
               <button className="btn h-10 border-rose-200 px-3 text-rose-700 hover:border-rose-300 hover:bg-rose-50" onClick={cancel} data-testid="live-cancel"><XIcon size={14} aria-hidden />Cancel</button>
@@ -924,7 +939,7 @@ export default function LivePage() {
         {/* Workflow — every stage state comes from the backend job */}
         {job && (
           <div className="mt-2">
-            <Section title={`2 · Workflow${job.deduplicated ? ' · joined running request' : ''}`}>
+            <Section title={`Progress${job.deduplicated ? ' · joined running request' : ''}`}>
               <ol className="space-y-1 text-[12px]" data-testid="live-steps">
                 {job.stages.map((st) => (
                   <li key={st.name} className="flex gap-2" data-stage-state={st.state}>
@@ -947,10 +962,17 @@ export default function LivePage() {
 
         {/* Live-only: past investigations are not listed here (they remain stored; see the Workspace archive) */}
         <p className="mt-3 text-[11px] text-muted/80" data-testid="archive-pointer">
-          This workstation shows only the investigation you run now. Earlier investigations are kept and can be reviewed in the{' '}
-          <Link to="/investigations/history" className="underline">investigation history</Link>; they are never shown here as current detections.
+          Past runs are in{' '}
+          <Link to="/investigations/history" className="underline">history</Link>.
         </p>
       </aside>
+      {running && (
+        <BusyOverlay
+          title="Investigating…"
+          detail={offline ? 'Waiting for the API to come back…' : (job?.stages.find((st) => st.state === 'running')?.name ?? 'Starting…')}
+          onCancel={job ? () => void cancel() : undefined}
+        />
+      )}
       <Modal open={streetOpen && Boolean(selected)} onClose={() => setStreetOpen(false)} title={selected ? `Ground-level context · ${selected.ref} · ${selected.lat.toFixed(4)}, ${selected.lon.toFixed(4)}` : ''} width={720}>
         {selected && (
           <StreetView lat={selected.lat} lon={selected.lon} onGroundView={(kind) => {
@@ -1090,6 +1112,13 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         </div>
       )}
 
+      <ResultHeadline result={result} />
+      <AnomalyLocations result={result} selected={selected} onSelect={onSelect} />
+      <PlainSummaryCard result={result} />
+
+      <details className="group rounded-xl border border-line/70 bg-white/60 p-3" data-testid="live-full-details">
+        <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Full evidence &amp; technical details</summary>
+        <div className="mt-2 space-y-2">
       <Question n={1} title="What was detected?">
         <div className={`mb-2 rounded-lg border p-2.5 ${st.cls}`}>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -1098,7 +1127,6 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
           </div>
           <p className="mt-1 text-[13px] font-medium">{result.headline}</p>
         </div>
-        <PlainSummary result={result} />
         {result.status === 'LIVE_DATA_UNAVAILABLE' && (
           <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50/60 p-2.5 text-[12px] text-ink">
             <p>{result.explanation.what_it_means}</p>
@@ -1115,24 +1143,6 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         )}
         {result.spatial_resolution && <Row k="Resolution" v={<span className="text-[11.5px]">{isMethane(result) ? '5.5 × 7 km native · 27.75 km cells' : result.spatial_resolution}</span>} hint={result.spatial_resolution} />}
         <Row k="Observation window" v={result.observation_window_start ? `${result.observation_window_start.slice(0, 10)} → ${result.observation_window_end?.slice(0, 10)}` : '—'} hint="30-day median composite, the same aggregation as the training data" />
-        {result.findings.length > 0 && (
-          <div className="mt-2">
-            <div className="mb-1 text-[11.5px] text-muted">Findings · {result.findings.length} — select one to fly to it</div>
-            <div className="flex flex-wrap gap-1" data-testid="live-findings">
-              {result.findings.map((f) => (
-                <button
-                  key={f.ref}
-                  data-ref={f.ref}
-                  onClick={() => onSelect(f.ref)}
-                  aria-pressed={selected?.ref === f.ref}
-                  className={`rounded-lg border px-2 py-1 text-[11.5px] transition-colors ${selected?.ref === f.ref ? 'border-forest-300 bg-forest-50 text-forest-700' : 'border-line text-ink/80 hover:bg-mist'}`}
-                >
-                  <span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: f.verification ? CLASS_COLORS[f.verification.classification] : SEV_HEX[f.severity] ?? SEV_HEX.low }} />{f.ref} · {f.verification ? f.verification.label.toLowerCase() : f.severity} · {f.model.kind === 'supervised' ? `score ${fmtScore(f.model.plume_probability)}` : f.model.kind === 'baseline' ? `z ${f.model.score.toFixed(1)}` : `p${f.model.percentile?.toFixed(1) ?? '—'}`}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </Question>
 
       <Question n={3} title="How strong is the evidence?">
@@ -1200,7 +1210,7 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
 
       {selected && (
         <div className="pt-1">
-          <div className="mb-1.5 px-1 text-[12.5px] font-semibold text-ink">Selected finding · {selected.ref}</div>
+          <div className="mb-1.5 px-1 text-[12.5px] font-semibold text-ink">Selected finding · {selected.ref}{selected.place?.name ? ` · ${selected.place.name}` : ''}</div>
           <FindingPanel f={selected} result={result} onThermal={onThermal} />
         </div>
       )}
@@ -1218,6 +1228,8 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
           <Row k="Retrieved from provider" v={<span data-testid="live-retrieved">{fmtUtc(result.retrieval_at)}{result.cache_hit ? ' (cache)' : ''}</span>} hint="When the provider returned these data; a cache hit keeps the original retrieval time" />
           <Row k="Provider" v={<span className="text-[11px]">{result.provider}</span>} />
           <Row k="Dataset" v={<span className="text-[11px]">{result.dataset}</span>} />
+        </div>
+      </details>
         </div>
       </details>
       <a href={`/api/live/investigations/${encodeURIComponent(result.id)}/report`} target="_blank" rel="noreferrer" data-testid="live-pdf"
@@ -1281,7 +1293,7 @@ function FindingPanel({ f, result, onThermal }: { f: LiveFinding; result: LiveRe
         <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
           <SeverityChip severity={f.severity} />
           <Badge cls={FRESH_STYLE[f.observation.classification] ?? FRESH_STYLE.UNAVAILABLE}>{f.observation.classification}</Badge>
-          <span className="text-[12px] font-medium text-amber-700">{methane ? 'Atmospheric methane anomaly — not a confirmed leak' : f.pollutant === 'AER_AI' ? 'Absorbing-aerosol anomaly (smoke or dust; not PM2.5/PM10)' : `${f.pollutant} column above its seasonal baseline — not an attributed emission`}</span>
+          <span className="text-[12px] font-medium text-amber-700">{!isEnhancement(f) ? `Model anomaly — ${f.signal ? f.signal.label.toLowerCase() : 'no measured enhancement'}` : methane ? 'Measured methane enhancement — not a confirmed leak' : f.pollutant === 'AER_AI' ? 'Absorbing-aerosol anomaly (smoke or dust; not PM2.5/PM10)' : `${f.pollutant} column above its seasonal baseline — not an attributed emission`}</span>
         </div>
         <Row k="Latitude, longitude" v={<span data-testid="finding-coords">{f.lat.toFixed(4)}, {f.lon.toFixed(4)}</span>} hint="Centre of the 27.75 km observed cell" />
         <Row k="Gas" v={result.gas ?? 'Methane (CH₄)'} />
@@ -1301,7 +1313,16 @@ function FindingPanel({ f, result, onThermal }: { f: LiveFinding; result: LiveRe
         )}
         {f.model.kind === 'supervised' && (
           <>
-            <Row k="Predicted class" v={<span data-testid="finding-class" className="text-[11px]">{f.model.predicted_class}</span>} hint={`${f.model.name} ${f.model.version} · supervised plume classifier`} />
+            <Row k="Measured signal" v={<span data-testid="finding-signal" className="text-[11px]">{f.signal?.label ?? '—'}</span>} hint={f.signal ? `Rule: ${f.signal.rule}` : ''} />
+            {f.screening && (
+              <Row k="Screening outcome" v={<span data-testid="finding-screening" className="text-[11px]">{f.screening.label}</span>}
+                hint={`${f.screening.meaning} ${f.screening.why.join('; ')}. ${f.screening.never}`} />
+            )}
+            <Row k="Model output class" v={<span data-testid="finding-class" className="text-[11px]">{f.model.predicted_class}</span>} hint={`${f.model.name} ${f.model.version} · supervised plume classifier. A model pattern, not a measurement of elevated methane.`} />
+            {(f.model.input_validation?.outside_validated_conditions?.length ?? 0) > 0 && (
+              <Row k="Validated conditions" v={<span className="text-[11px]">Outside for {f.model.input_validation!.outside_validated_conditions.map((x) => FEATURE_LABEL[x] ?? x).join(', ')}</span>}
+                hint="These inputs lie outside the 0.5–99.5 percentile range of the data the model was validated on, so its score is less reliable here." />
+            )}
             <Row k="Model plume score" v={<span data-testid="finding-probability">{fmtScore(f.model.plume_probability)}</span>} hint={`${f.model.probability_meaning ?? ''} Ranking score from 0 to 1, not a probability. Threshold ${fmtScore(f.model.threshold)}.`} />
             {(f.model.contributions?.length ?? 0) > 0 && (
               <Row k="Main factors" v={<span className="text-[11.5px]" data-testid="finding-factors">{f.model.contributions!.slice(0, 3).map((c) => `${FEATURE_LABEL[c.feature] ?? c.feature} ${c.contribution_log_odds > 0 ? '↑' : '↓'}`).join(' · ')}</span>} hint="Per-cell TreeSHAP contributions: ↑ pushes towards the plume class, ↓ away from it" />
@@ -1397,7 +1418,13 @@ function PlainSummary({ result }: { result: LiveResult }) {
   if (result.status === 'LIVE_DATA_UNAVAILABLE') text = `No new ${gas} observation could be retrieved for ${result.location.label}. Nothing was assessed, and no older data was substituted.`
   else if (result.status === 'INSUFFICIENT_EVIDENCE') text = `${gas} over ${result.location.label} could not be assessed: ${result.insufficient_reason ?? 'the observation was too weak'}.`
   else if (n === 0) text = `Sentinel-5P last observed ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. ${scored} area cells were checked and none is unusual for this time of year. This is not a clearance: emissions too small for a ${'27.75 km'} cell, or hidden by cloud, are not visible.`
-  else text = `Sentinel-5P last observed ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. ${flagged} of ${scored} cells were flagged as unusual for this time of year${flagged > n ? `; the ${n} strongest were assessed in detail` : ''}. After checking data quality, repeat observations, neighbouring cells, wind and independent sources, the assessment is: ${v?.summary ?? 'not yet assessed'}.`
+  else {
+    const e = result.findings.filter(isEnhancement).length
+    const measured = e === n ? `All ${n} assessed cell(s) are measurably above their usual level.`
+      : e === 0 ? `None of the ${n} assessed cell(s) is measurably above its usual level: these are model anomalies, not ${isMethane(result) ? 'methane ' : ''}enhancements.`
+      : `${e} of the ${n} assessed cells are measurably above their usual level; the other ${n - e} are model anomalies without an enhancement.`
+    text = `Sentinel-5P last observed ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. The model flagged ${flagged} of ${scored} cells${flagged > n ? `; the ${n} strongest were assessed in detail` : ''}. ${measured} After checking data quality, repeat observations, neighbouring cells, wind and independent sources, the assessment is: ${v?.summary ?? 'not yet assessed'}.`
+  }
   return (
     <div data-testid="plain-summary">
       <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -1408,5 +1435,176 @@ function PlainSummary({ result }: { result: LiveResult }) {
       {v?.meaning && n > 0 && <p className="mt-1 text-[11.5px] text-ink/80">{v.meaning}</p>}
       <p className="mt-1.5 text-[11.5px] leading-snug text-muted/80">{v?.disclaimer ?? 'Satellite-detected atmospheric anomalies indicate unusual observations and do not independently establish the presence, exact location or cause of a gas leak. Confirmation requires appropriate independent measurement or authoritative verification.'}</p>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Simple result view: what was found, and exactly where (real OSM place names)
+// ---------------------------------------------------------------------------
+
+const placeCache = new Map<string, Promise<OsmPlace | null>>()
+
+/** Place stored with the investigation, or (for investigations saved before naming existed) looked up from OSM. */
+function usePlace(stored: OsmPlace | undefined, lat: number, lon: number): { place: OsmPlace | null; loading: boolean } {
+  const [place, setPlace] = useState<OsmPlace | null>(stored ?? null)
+  const [loading, setLoading] = useState(!stored)
+  useEffect(() => {
+    if (stored) { setPlace(stored); setLoading(false); return }
+    const key = `${lat.toFixed(3)},${lon.toFixed(3)}`
+    let p = placeCache.get(key)
+    if (!p) {
+      p = api<OsmPlace>(`/live/place?lat=${lat}&lon=${lon}`).catch(() => null)
+      placeCache.set(key, p)
+    }
+    let alive = true
+    setLoading(true)
+    p.then((v) => { if (alive) { setPlace(v); setLoading(false) } })
+    return () => { alive = false }
+  }, [stored, lat, lon])
+  return { place, loading }
+}
+
+function PlaceName({ place, loading, lat, lon, testid }: { place: OsmPlace | null; loading: boolean; lat: number; lon: number; testid?: string }) {
+  const coords = `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`
+  if (loading) return <span className="text-muted" data-testid={testid}>Looking up place name…</span>
+  if (!place?.found || !place.name) {
+    return (
+      <span data-testid={testid} title={place?.reason ?? 'OpenStreetMap could not be reached'}>
+        {coords} <span className="text-[11px] font-normal text-muted">· no named place in OpenStreetMap</span>
+      </span>
+    )
+  }
+  return <span data-testid={testid} title={place.display_name ?? place.name}>{place.name}</span>
+}
+
+const HEADLINE: Record<LiveStatus, { title: (methane: boolean) => string; cls: string }> = {
+  ENHANCEMENT_DETECTED: { title: (m) => (m ? 'Methane enhancement detected' : 'Enhancement detected'), cls: 'border-amber-300 bg-amber-50 text-amber-700' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { title: (m) => `Model anomaly without ${m ? 'methane ' : ''}enhancement`, cls: 'border-slate-300 bg-mist/70 text-ink' },
+  NO_ENHANCEMENT_DETECTED: { title: () => 'No anomaly detected', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
+  INSUFFICIENT_EVIDENCE: { title: () => 'Insufficient evidence', cls: 'border-slate-300 bg-mist/70 text-ink' },
+  LIVE_DATA_UNAVAILABLE: { title: () => 'Insufficient evidence · satellite data unavailable', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
+}
+
+const isEnhancement = (f: LiveFinding) => (f.finding_type ? f.finding_type === 'ENHANCEMENT' : Boolean(f.signal?.enhanced))
+
+function ResultHeadline({ result }: { result: LiveResult }) {
+  const methane = isMethane(result)
+  const h = HEADLINE[result.status]
+  const c = result.location.centroid
+  const { place, loading } = usePlace(result.location.place, c.lat, c.lon)
+  const fn = result.freshness_now
+  const n = result.findings.length
+  const e = result.findings.filter(isEnhancement).length
+  const count = result.status === 'ENHANCEMENT_DETECTED' ? ` · ${e} of ${n} flagged location${n > 1 ? 's' : ''}`
+    : result.status === 'MODEL_ANOMALY_NO_ENHANCEMENT' ? ` · ${n} flagged location${n > 1 ? 's' : ''}` : ''
+  return (
+    <div className={`rounded-xl border p-3 ${h?.cls ?? 'border-line bg-mist text-ink'}`} data-testid="result-headline" data-status={result.status}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="text-[15px] font-semibold leading-tight" data-testid="result-title">{h ? h.title(methane) : result.status}{count}</div>
+        <Badge cls={FRESH_STYLE[(fn?.state as keyof typeof FRESH_STYLE) ?? result.freshness] ?? FRESH_STYLE.DELAYED}>{fn?.state ?? result.freshness}</Badge>
+      </div>
+      {(result.status === 'ENHANCEMENT_DETECTED' || result.status === 'MODEL_ANOMALY_NO_ENHANCEMENT') && (
+        <p className="mt-1 text-[12px] leading-snug opacity-90" data-testid="result-headline-text">{result.headline}</p>
+      )}
+      <dl className="mt-2 grid grid-cols-[auto,1fr] gap-x-3 gap-y-0.5 text-[12px] text-ink">
+        <dt className="text-muted">Searched area</dt>
+        <dd className="min-w-0 break-words font-medium">{result.location.kind === 'state' || result.location.kind === 'ga' ? result.location.label : <PlaceName place={place} loading={loading} lat={c.lat} lon={c.lon} testid="area-place" />}</dd>
+        <dt className="text-muted">Gas</dt>
+        <dd>{result.gas ?? 'Methane (CH₄)'}</dd>
+        {result.observation_time && <><dt className="text-muted">Satellite pass</dt><dd>{fmtUtc(result.observation_time)}</dd></>}
+        <dt className="text-muted">Data</dt>
+        <dd className="min-w-0 break-words">{result.provider}</dd>
+      </dl>
+    </div>
+  )
+}
+
+function findingValues(f: LiveFinding): { value: string; baseline: string; deviation: string } {
+  if (isMethane(f)) {
+    const unc = f.signal?.uncertainty ?? f.measured.uncertainty_ppb
+    return { value: ppb(f.measured.xch4_30d_median_ppb), baseline: ppb(f.baselines.seasonal_ppb), deviation: `${signed(f.baselines.seasonal_deviation_ppb)}${unc != null ? ` (±${unc.toFixed(1)})` : ''}` }
+  }
+  return { value: qty(f.measured.value, f.measured.unit), baseline: qty(f.baselines.seasonal_ppb, f.measured.unit), deviation: sqty(f.baselines.seasonal_deviation_ppb, f.measured.unit) }
+}
+
+function signalNote(f: LiveFinding): string | null {
+  const s = f.signal
+  if (!s || s.enhanced) return null
+  const gas = isMethane(f) ? 'Methane' : 'The measured column'
+  if (s.code === 'NOT_ELEVATED') return `${gas} here is not above its usual level. The model flagged the cell for other factors (neighbouring cells, recent change, weather), not for higher methane.`
+  if (s.code === 'WITHIN_UNCERTAINTY') return `${gas} is only ${s.deviation?.toFixed(1)} ppb above its usual level, inside twice the ±${s.uncertainty?.toFixed(1)} ppb measurement uncertainty, so it is not a measurable enhancement.`
+  return 'No seasonal baseline exists for this cell, so an enhancement cannot be established.'
+}
+
+function AnomalyRow({ f, active, onSelect }: { f: LiveFinding; active: boolean; onSelect: (ref: string) => void }) {
+  const { place, loading } = usePlace(f.place, f.lat, f.lon)
+  const v = findingValues(f)
+  const enhanced = isEnhancement(f)
+  const color = enhanced ? (f.verification ? CLASS_COLORS[f.verification.classification] : SEV_HEX[f.severity] ?? SEV_HEX.low) : '#94a3b8'
+  const note = signalNote(f)
+  return (
+    <li>
+      <button
+        data-ref={f.ref}
+        data-finding-type={enhanced ? 'ENHANCEMENT' : 'MODEL_ANOMALY'}
+        data-signal={f.signal?.code}
+        onClick={() => onSelect(f.ref)}
+        aria-pressed={active}
+        className={`w-full rounded-lg border p-2.5 text-left transition-colors ${active ? 'border-forest-300 bg-forest-50' : 'border-line bg-white hover:bg-mist'}`}
+      >
+        <div className="flex items-start gap-2">
+          <MapPin size={15} className="mt-0.5 shrink-0" style={{ color }} />
+          <div className="min-w-0 flex-1">
+            <div className="break-words text-[13px] font-semibold leading-snug text-ink"><PlaceName place={place} loading={loading} lat={f.lat} lon={f.lon} testid="finding-place" /></div>
+            <div className="mt-0.5 text-[11px] tabular-nums text-muted">{f.lat.toFixed(4)}°, {f.lon.toFixed(4)}° · {f.ref}{f.verification ? ` · ${f.verification.label}` : ''}</div>
+            <div className="mt-1.5 grid grid-cols-3 gap-2 text-[11.5px]">
+              <div><div className="text-muted">Measured</div><div className="font-medium tabular-nums text-ink">{v.value}</div></div>
+              <div><div className="text-muted">Usual level</div><div className="tabular-nums text-ink">{v.baseline}</div></div>
+              <div><div className="text-muted">Difference</div><div className="font-medium tabular-nums text-ink">{v.deviation}</div></div>
+            </div>
+            {note && <div className="mt-1.5 text-[11px] leading-snug text-muted" data-testid="finding-signal-note">{note}</div>}
+          </div>
+        </div>
+      </button>
+    </li>
+  )
+}
+
+function AnomalyLocations({ result, selected, onSelect }: { result: LiveResult; selected: LiveFinding | null; onSelect: (ref: string) => void }) {
+  if (result.findings.length === 0) return null
+  const methane = isMethane(result)
+  const groups = [
+    { key: 'ENHANCEMENT', title: methane ? 'Methane enhancement' : 'Enhancement above the seasonal baseline', sub: 'Measured above the usual level for this place and month, beyond the measurement uncertainty', items: result.findings.filter(isEnhancement) },
+    { key: 'MODEL_ANOMALY', title: `Model anomaly without ${methane ? 'methane ' : ''}enhancement`, sub: 'Flagged by the model, but the measured value is not above its usual level beyond the uncertainty. Kept for transparency.', items: result.findings.filter((f) => !isEnhancement(f)) },
+  ].filter((g) => g.items.length > 0)
+  return (
+    <section className="rounded-xl border border-line/70 bg-white/75 p-3" data-testid="live-findings">
+      <h3 className="mb-2 text-[13px] font-semibold text-ink">Flagged locations</h3>
+      <div className="space-y-3">
+        {groups.map((g) => (
+          <div key={g.key} data-group={g.key}>
+            <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+              <span className={`inline-block h-2 w-2 rounded-full ${g.key === 'ENHANCEMENT' ? 'bg-amber-500' : 'bg-slate-400'}`} />{g.title} · {g.items.length}
+            </div>
+            <p className="mb-1.5 text-[11px] leading-snug text-muted">{g.sub}</p>
+            <ul className="space-y-1.5">
+              {g.items.map((f) => <AnomalyRow key={f.ref} f={f} active={selected?.ref === f.ref} onSelect={onSelect} />)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] leading-snug text-muted">
+        Place names are from OpenStreetMap at each location's centre point. A satellite cell is about 28 km across, so a
+        finding covers the surrounding area, not one exact site. Select a location to fly to it.
+      </p>
+    </section>
+  )
+}
+
+function PlainSummaryCard({ result }: { result: LiveResult }) {
+  return (
+    <section className="rounded-xl border border-line/70 bg-white/75 p-3">
+      <PlainSummary result={result} />
+    </section>
   )
 }

@@ -1,0 +1,65 @@
+{
+  "built_at": "2026-12-07T18:55:33Z",
+  "period": [
+    "2026-01",
+    "2026-10"
+  ],
+  "independence": "No row of this period was used by any earlier GasGuard model, threshold or calibration; it was scored only after all v4 candidates were frozen.",
+  "s5p_months": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10"
+  ],
+  "s5p_cell_months": 31006,
+  "labelled_rows": 6513,
+  "positives": 134,
+  "verified_negatives": 6379,
+  "unknown_excluded": 24493,
+  "unknown_breakdown": {
+    "unknown:no_emit_observation": 21736,
+    "unknown:partial_or_contaminated_emit_coverage": 2757
+  },
+  "positive_cells": 56,
+  "positive_sources": {
+    "carbon_mapper:tan": 121,
+    "nasa_emit_plm:emi": 8,
+    "carbon_mapper:tan,nasa_emit_plm:emi": 5
+  },
+  "positives_in_emit_survey": 54,
+  "emit_coverage": "EMITL2BCH4ENH 3165 granules retrieved 2026-12-07T18:53:39Z",
+  "plume_events_2026_india": 403,
+  "missing_fraction": {
+    "xch4_ppb": 0.0,
+    "uncertainty_ppb": 0.0,
+    "aod": 0.0,
+    "aerosol_height_m": 0.0,
+    "quality_limited": 0.0,
+    "spatial_deviation_ppb": 0.0,
+    "local_enhancement_ppb": 0.0015,
+    "neighbour_std_ppb": 0.0066,
+    "neighbour_count": 0.0,
+    "temporal_z": 0.0003,
+    "temporal_delta_ppb": 0.0,
+    "wind_speed_ms": 0.0041,
+    "wind_u_ms": 0.0041,
+    "wind_v_ms": 0.0041,
+    "temperature_2m_k": 0.0041,
+    "surface_pressure_pa": 0.0041,
+    "precipitation_m": 0.0041,
+    "n_valid_retrievals": 0.0,
+    "solar_zenith_deg": 0.0,
+    "relative_humidity_pct": 0.0041,
+    "pressure_anomaly_pa": 0.0041,
+    "hist12_deviation_ppb": 0.0074,
+    "wind_dir_sin": 0.0041,
+    "wind_dir_cos": 0.0041
+  },
+  "synthetic_rows": 0
+}

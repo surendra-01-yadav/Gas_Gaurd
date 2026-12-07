@@ -8,7 +8,8 @@ import { Modal, SearchField, Segmented, Skeleton, StatusPill, type StatusTone } 
 import { fmtUtc, type LiveListItem } from '../live/types'
 
 const STATUS: Record<string, { label: string; tone: StatusTone }> = {
-  ENHANCEMENT_DETECTED: { label: 'Anomaly detected', tone: 'warn' },
+  ENHANCEMENT_DETECTED: { label: 'Enhancement detected', tone: 'warn' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'Model anomaly · no enhancement', tone: 'info' },
   NO_ENHANCEMENT_DETECTED: { label: 'No anomaly', tone: 'ok' },
   INSUFFICIENT_EVIDENCE: { label: 'Insufficient evidence', tone: 'idle' },
   LIVE_DATA_UNAVAILABLE: { label: 'Live data unavailable', tone: 'error' },

@@ -173,7 +173,7 @@ export default function InvestigatePage() {
 
       <div className="card p-4">
         <div className="eyebrow mb-2">Location</div>
-        <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-[#f4f6f2] p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-mist/60 p-1">
           {(['state', 'ga', 'point'] as AreaMode[]).map((item) => (
             <button
               key={item}
@@ -252,7 +252,7 @@ export default function InvestigatePage() {
           </div>
         )}
 
-        <div className="mt-3 rounded-md border border-line bg-[#f3f6fa] px-2.5 py-2">
+        <div className="mt-3 rounded-md border border-line bg-mist/60 px-2.5 py-2">
           <div className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-muted">Selected area</div>
           <div className="truncate text-[11.5px] font-medium text-ink" title={areaLabel}>
             {areaLabel}

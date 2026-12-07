@@ -365,7 +365,7 @@ export default function OverviewPage() {
       <PageHeader
         eyebrow={`National picture · ${data.latest_label}`}
         title="India's city gas and pipeline network"
-        subtitle="Source-backed PNG, CNG, CGD and NGPL totals reproduced from PNGRB publications, with each figure linked to its report and page."
+        subtitle="PNGRB totals, each linked to its source report."
         actions={
           <>
             <span className="chip border-forest-200 bg-forest-50 text-forest-700">{data.latest_label}</span>
@@ -510,7 +510,7 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl border border-line bg-[#f3f6fa] px-5 py-4 text-[11px] leading-relaxed text-muted">
+      <div className="mt-5 rounded-xl border border-line bg-mist/60 px-5 py-4 text-[11px] leading-relaxed text-muted">
         <span className="font-medium text-ink">Reading note.</span> All figures are as published by PNGRB. Where the
         publisher's row sum and printed total differ, both are retained and the difference is shown in the Data
         Observatory. This platform does not estimate missing values, infer pipeline routes or make safety predictions.

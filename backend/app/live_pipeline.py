@@ -38,7 +38,9 @@ DEFAULT_POINT_RADIUS_KM = 30.0
 CELL_HALF_DEG = 0.1247  # half of the 27.75 km sampling pitch (0.2493 deg)
 MAX_FINDINGS = 6
 CORROBORATION_DAYS = 30
-STATUS = ("ENHANCEMENT_DETECTED", "NO_ENHANCEMENT_DETECTED", "INSUFFICIENT_EVIDENCE", "LIVE_DATA_UNAVAILABLE")
+# ENHANCEMENT_DETECTED: at least one flagged cell has a measured enhancement (verification.signal_for);
+# MODEL_ANOMALY_NO_ENHANCEMENT: the model flagged cells, but none is above its usual level beyond the retrieval uncertainty.
+STATUS = ("ENHANCEMENT_DETECTED", "MODEL_ANOMALY_NO_ENHANCEMENT", "NO_ENHANCEMENT_DETECTED", "INSUFFICIENT_EVIDENCE", "LIVE_DATA_UNAVAILABLE")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS live_investigation (
@@ -134,6 +136,7 @@ def init_live_schema() -> None:
             conn.execute(f"ALTER TABLE live_observation ADD COLUMN {col} {kind}")  # additive, keeps existing rows
     conn.commit()
     conn.close()
+    reclassify_stored_statuses()  # audited, runs once per stored investigation (live_status_revision)
 
 
 def _supervised_inputs(frame: Any, data: dict, force: bool, inv_id: str, result: dict) -> tuple[Any, dict]:
@@ -700,7 +703,9 @@ def run_live_investigation(payload: dict, progress=None, cancelled=None) -> dict
             "flagged": bool(r["flagged"]), "seasonal_baseline_ppb": base["value"] if base else None,
             "n_overpass": c.get("n_overpass"), "latest_overpass_utc": c.get("t_last"), "footprint": _footprint(c["lat"], c["lon"]),
             "plume_probability": _round(r["plume_probability"], 5) if sup_info else None,
-            "predicted_class": (("METHANE PLUME DETECTED" if r["plume_predicted"] else "NO VERIFIED PLUME DETECTED") if sup_info else None),
+            "predicted_class": (r["predicted_class_guarded"] if sup_info else None),
+            "input_validation": ({k: r["input_guard"][k] for k in ("input_status", "insufficient_reasons", "physically_invalid",
+                                                                   "outside_validated_conditions", "validated_conditions")} if sup_info else None),
             # exact model inputs, stored with 12 significant digits (fixed decimals destroyed tiny values such as
             # precipitation in metres, ~1e-6, so stored inputs could not reproduce the stored score)
             "_inputs": {**{f: _sig(r[f"model_input__{f}"]) for f in model_info["features"]},
@@ -864,8 +869,9 @@ def run_live_investigation(payload: dict, progress=None, cancelled=None) -> dict
             "model": ({
                 "kind": "supervised", "name": result["model"]["name"], "version": result["model"]["version"],
                 "algorithm": result["model"]["algorithm"], "status": result["model"]["status"],
-                "predicted_class": "METHANE PLUME DETECTED" if r["plume_predicted"] else "NO VERIFIED PLUME DETECTED",
+                "predicted_class": r["predicted_class_guarded"],
                 "plume_probability": _round(r["plume_probability"], 4), "threshold": result["model"]["threshold"],
+                "input_validation": r["input_guard"], "operating_modes": r["mode_classes"],
                 "probability_meaning": "Model plume score: Platt-scaled on labelled 2025 data where most plumes were at already-known sites. Phase-2 tests showed this calibration does not transfer reliably across regions, so read it as a ranking score, not as the probability that a plume or a leak is present.",
                 "contributions": list(r["contributions"]), "missing_features": list(r["features_missing"]),
                 "inputs": {f: _round(r[f], 5) for f in sup_inputs},
@@ -909,15 +915,16 @@ def run_live_investigation(payload: dict, progress=None, cancelled=None) -> dict
 
     # 7. Generate investigation
     s = time.time()
-    status = "ENHANCEMENT_DETECTED" if findings else "NO_ENHANCEMENT_DETECTED"
-    lead = findings[0] if findings else None
+    from .verification import classify_result
+    result["status"] = None
+    status = classify_result(result)["status"]
+    # the summary describes the strongest measured enhancement when there is one, otherwise the top model flag
+    lead = next((f for f in findings if f["finding_type"] == "ENHANCEMENT"), findings[0] if findings else None)
     best_row = scored.iloc[0]
     best_base = baselines.get(best_row["grid_cell"])
     result.update({
         "status": status,
-        "headline": ((f"Supervised classifier: METHANE PLUME DETECTED pattern in {len(findings)} grid cell(s)." if sup_info else
-                      f"Potential methane enhancement detected in {len(findings)} grid cell(s).") if findings else
-                     "No methane enhancement above the model threshold in the newest observations. This is not a clearance."),
+        "headline": methane_headline(result),
         "summary": {
             "methane_ppb": lead["measured"]["xch4_30d_median_ppb"] if lead else _round(best_row["xch4_ppb"]),
             "baseline_ppb": (lead["baselines"]["seasonal_ppb"] if lead else (best_base or {}).get("value")),
@@ -933,6 +940,8 @@ def run_live_investigation(payload: dict, progress=None, cancelled=None) -> dict
             "predicted_class": ((lead["model"].get("predicted_class") if lead else "NO VERIFIED PLUME DETECTED") if sup_info else None),
             "model_kind": "supervised" if sup_info else "unsupervised",
             "summary_cell": lead["grid_cell"] if lead else best_row["grid_cell"],
+            "enhanced_findings": result["classification"]["enhanced_findings"],
+            "model_only_findings": result["classification"]["model_only_findings"],
         },
     })
     result["explanation"] = explain_investigation(result, location)
@@ -976,6 +985,30 @@ def _finish_insufficient(result: dict, location: dict, reason: str, t0: float, r
     return _store(result, location, [], t0)
 
 
+def _place_for(lat: float, lon: float, basis: str) -> dict:
+    """Real OSM place name for a coordinate, or an explicit 'unavailable' record. Never invented."""
+    try:
+        got = lp.reverse_geocode(lat, lon)
+    except ProviderUnavailable as exc:
+        return {"found": False, "lat": lat, "lon": lon, "reason": str(exc), "basis": basis}
+    return {**got["data"], "retrieved_at": got["retrieved_at"], "basis": basis}
+
+
+def name_places(result: dict, location: dict) -> None:
+    """Attach the OpenStreetMap place name to the searched area and to every finding."""
+    c = location.get("centroid") or {}
+    if c.get("lat") is not None:
+        result.setdefault("location", {})["place"] = _place_for(c["lat"], c["lon"], "Centre of the searched area")
+    for f in result.get("findings") or []:
+        src = f.get("source") or {}
+        if src.get("kind") == "independent_detection":
+            f["place"] = _place_for(src["lat"], src["lon"], "Independent plume detection coordinate (Carbon Mapper)")
+        else:
+            f["place"] = _place_for(f["lat"], f["lon"], "Centre of the ~28 km satellite grid cell; the anomaly covers the whole cell")
+        if not f["place"].get("found"):
+            result.setdefault("missing", []).append(f"{f.get('ref')}: place name unavailable ({f['place'].get('reason')}); coordinates shown instead.")
+
+
 def _store(result: dict, location: dict, evidence_rows: list[dict], t0: float) -> dict:
     result["duration_ms"] = int((time.time() - t0) * 1000)
     # Scheduled re-runs pass the previous acquisition: if the newest overpass is the same one, nothing new was observed,
@@ -985,6 +1018,9 @@ def _store(result: dict, location: dict, evidence_rows: list[dict], t0: float) -
         return {"id": None, "status": "NO_NEW_ACQUISITION", "observation_time": result["observation_time"], "stored": False,
                 "pollutant": result.get("pollutant") or "CH4",
                 "message": f"Newest overpass ({result['observation_time']}) is the one already investigated; nothing new to assess."}
+    from .verification import classify_result
+    classify_result(result)  # measured signal per finding + status (idempotent; insufficient/unavailable results are unchanged)
+    name_places(result, location)
     try:  # evidence-based verification of every finding (never blocks storing the observation)
         from .verification import assess_result
         assess_result(result, live_queries=True)
@@ -1069,6 +1105,22 @@ def _compass(deg: float | None) -> str:
     return names[int((deg % 360) / 22.5 + 0.5) % 16]
 
 
+def methane_headline(result: dict) -> str:
+    """Headline that never calls a below-baseline cell elevated methane."""
+    findings = result.get("findings") or []
+    status = result.get("status")
+    n = len(findings)
+    e = sum(1 for f in findings if f.get("finding_type") == "ENHANCEMENT")
+    if status == "ENHANCEMENT_DETECTED":
+        return (f"Methane enhancement detected in {e} of {n} model-flagged cell(s)."
+                + (f" The other {n - e} were flagged by the model but their methane is not above its usual level beyond the "
+                   "measurement uncertainty." if n > e else ""))
+    if status == "MODEL_ANOMALY_NO_ENHANCEMENT":
+        return (f"The model flagged {n} cell(s), but none shows methane above its usual level beyond the measurement uncertainty. "
+                "These are model anomalies, not methane enhancements.")
+    return "No anomaly in the newest observations: no cell was flagged by the model. This is not a clearance."
+
+
 def explain_finding(f: dict, location: dict) -> dict:
     """Plain-language explanation; technical detail is kept in ``technical``."""
     m, b, mod, o = f["measured"], f["baselines"], f["model"], f["observation"]
@@ -1078,8 +1130,15 @@ def explain_finding(f: dict, location: dict) -> dict:
         f"(median of {o.get('n_overpass') or 0} satellite pass(es), {o['window_start'][:10]} to {o['window_end'][:10]}; "
         f"newest pass {str(o.get('latest_overpass_utc'))[:16].replace('T', ' ')} UTC)."
     )
+    from .verification import signal_for
+    sig = signal_for(f, "CH4")
     base_txt = (f"That is {abs(dev):.1f} ppb {'above' if dev > 0 else 'below'} the normal level for this place and month "
                 f"({_fmt(b['seasonal_ppb'])}, from 2024–2025). " if dev is not None else "There is no historical baseline for this cell. ")
+    if sig["code"] == "NOT_ELEVATED":
+        base_txt += "The methane itself is not elevated here; the model flagged the cell for other factors. "
+    elif sig["code"] == "WITHIN_UNCERTAINTY":
+        base_txt += (f"That difference is within the measurement uncertainty (±{m.get('uncertainty_ppb')} ppb), so it is not a "
+                     "measurable methane enhancement; the model flagged the cell for other factors as well. ")
     if mod.get("kind") == "supervised":
         names = {"local_enhancement_ppb": "methane above neighbouring cells", "neighbour_std_ppb": "variability between neighbouring cells",
                  "spatial_deviation_ppb": "methane above the India-wide level", "temporal_delta_ppb": "change from the previous months",
@@ -1199,9 +1258,19 @@ def explain_investigation(result: dict, location: dict) -> dict:
             "why": "No cell combined a low anomaly score with a positive deviation from the India-wide median.",
             "scientific_limitation": "A satellite column average can miss small or intermittent leaks; this is not a clearance.",
         }
-    lead = result["findings"][0]
+    if status == "MODEL_ANOMALY_NO_ENHANCEMENT":
+        lead = result["findings"][0]
+        return {
+            "headline": "Model anomaly without methane enhancement",
+            "what_it_means": (f"The model flagged {len(result['findings'])} cell(s) in {location['label']}, but in none of them is the measured "
+                              "methane above its usual level for the place and month beyond the measurement uncertainty."),
+            "why": lead["explanation"]["why_flagged"],
+            "scientific_limitation": ("A model flag without a measured enhancement is not evidence of elevated methane or of a leak. "
+                                      "The findings are kept for transparency and for comparison with later observations."),
+        }
+    lead = next((f for f in result["findings"] if f.get("finding_type") == "ENHANCEMENT"), result["findings"][0])
     return {
-        "headline": "Potential methane enhancement detected",
+        "headline": "Methane enhancement detected",
         "what_it_means": lead["explanation"]["what_was_observed"],
         "why": f"{s['cells_flagged']} of {s['cells_scored']} cells were flagged. " + lead["explanation"]["why_flagged"],
         "scientific_limitation": lead["explanation"]["limitations"],
@@ -1229,6 +1298,7 @@ def get_live(inv_id: str) -> dict | None:
         conn.close()
         return None
     result = json.loads(row["result_json"])
+    _reclassify_on_read(result)
     result["provider_requests"] = rows(conn, """SELECT provider_code, requested_at, finished_at, status, duration_ms,
                                                        original_retrieval_at, message FROM live_provider_request
                                                 WHERE investigation_id=? ORDER BY id""", (inv_id,))
@@ -1248,6 +1318,60 @@ def get_live(inv_id: str) -> dict | None:
     except Exception:  # noqa: BLE001
         pass
     return result
+
+
+def _reclassify_on_read(result: dict) -> None:
+    """Investigations stored before signal-v1: derive the measured-signal classification from the stored values only."""
+    from .verification import SIGNAL_RULES, classify_result
+    if (result.get("classification") or {}).get("rules_version") == SIGNAL_RULES:
+        return
+    before = result.get("status")
+    classify_result(result)
+    result["classification"]["assessed_on_read"] = True
+    if (result.get("pollutant") or "CH4").upper() == "CH4" and result["status"] in (
+            "ENHANCEMENT_DETECTED", "MODEL_ANOMALY_NO_ENHANCEMENT", "NO_ENHANCEMENT_DETECTED") and (result["status"] != before or result.get("findings")):
+        # stored headlines/explanations predate signal-v1 and could describe a model flag as an enhancement
+        result["headline"] = methane_headline(result)
+        loc = {**(result.get("location") or {}), "label": (result.get("location") or {}).get("label") or "the selected area"}
+        for f in result.get("findings") or []:
+            if f.get("finding_type") == "MODEL_ANOMALY":
+                try:  # rebuilt from the stored values only; adds the "not above its usual level" statement
+                    f["explanation"] = explain_finding(f, loc)
+                except (KeyError, TypeError, ValueError):
+                    pass
+        try:
+            result["explanation"] = explain_investigation(result, loc)
+        except (KeyError, TypeError):
+            pass
+
+
+def reclassify_stored_statuses() -> dict:
+    """One-time, audited update of the stored status column to signal-v1 (stored measurements are not changed).
+
+    Each reviewed investigation gets a row in live_status_revision with its previous status, so the change is reversible.
+    """
+    from .verification import SIGNAL_RULES, classify_result
+    conn = connect()
+    conn.execute("""CREATE TABLE IF NOT EXISTS live_status_revision (investigation_id TEXT PRIMARY KEY, previous_status TEXT NOT NULL,
+                    new_status TEXT NOT NULL, rules_version TEXT NOT NULL, revised_at TEXT NOT NULL)""")
+    todo = rows(conn, """SELECT i.id FROM live_investigation i LEFT JOIN live_status_revision r ON r.investigation_id = i.id
+                         WHERE i.status = 'ENHANCEMENT_DETECTED' AND r.investigation_id IS NULL""")
+    changed = 0
+    for t in todo:
+        row = one(conn, "SELECT status, result_json FROM live_investigation WHERE id=?", (t["id"],))
+        try:
+            res = json.loads(row["result_json"])
+        except (TypeError, ValueError):
+            continue
+        res["status"] = row["status"]
+        new = classify_result(res)["status"]
+        conn.execute("INSERT INTO live_status_revision VALUES (?,?,?,?,?)", (t["id"], row["status"], new, SIGNAL_RULES, iso(utc_now())))
+        if new != row["status"]:
+            conn.execute("UPDATE live_investigation SET status=? WHERE id=?", (new, t["id"]))
+            changed += 1
+    conn.commit()
+    conn.close()
+    return {"reviewed": len(todo), "changed": changed}
 
 
 def historical_fingerprint() -> dict:

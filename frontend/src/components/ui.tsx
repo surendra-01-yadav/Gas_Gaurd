@@ -14,11 +14,11 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <div className="eyebrow mb-1.5">{eyebrow}</div>
-        <h1 className="text-[22px] font-semibold leading-[1.12] tracking-[-0.02em] text-ink md:text-[25px]">{title}</h1>
-        <p className="mt-1.5 max-w-xl text-[11.5px] leading-relaxed text-muted">{subtitle}</p>
+    <div className="mb-6 flex flex-col gap-3 border-b border-line pb-4 md:flex-row md:items-center md:justify-between">
+      <div className="min-w-0 max-w-2xl">
+        <div className="eyebrow mb-1">{eyebrow}</div>
+        <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
+        <p className="mt-1 line-clamp-2 max-w-xl text-[12.5px] leading-relaxed text-muted">{subtitle}</p>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -43,10 +43,10 @@ export function CardHead({
   right?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line px-5 py-4">
-      <div>
-        <h2 className="text-[13.5px] font-semibold text-ink">{title}</h2>
-        {hint && <p className="mt-1 text-[11.5px] leading-snug text-muted">{hint}</p>}
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+      <div className="min-w-0">
+        <h2 className="text-[14px] font-semibold text-ink">{title}</h2>
+        {hint && <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{hint}</p>}
       </div>
       {right && <div className="flex max-w-full flex-wrap items-center gap-2">{right}</div>}
     </div>
@@ -97,12 +97,41 @@ export function Loading({ label = 'Loading source-backed data…' }: { label?: s
   )
 }
 
+/** Centred "working" card shown over the page while a long job runs (e.g. an investigation). */
+export function BusyOverlay({
+  title,
+  detail,
+  onCancel,
+}: {
+  title: string
+  detail?: ReactNode
+  onCancel?: () => void
+}) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/25" role="status" aria-live="polite" data-testid="busy-overlay">
+      <div className="pointer-events-auto flex w-[min(340px,calc(100vw-32px))] flex-col items-center gap-3 rounded-2xl border border-line bg-white px-6 py-6 text-center shadow-float">
+        <div className="relative h-11 w-11">
+          <div className="absolute inset-0 rounded-full border-[3px] border-forest-100" />
+          <div className="absolute inset-0 animate-spin rounded-full border-[3px] border-transparent border-t-forest-600" />
+        </div>
+        <div className="text-[14px] font-semibold text-ink">{title}</div>
+        {detail && <div className="min-h-[18px] text-[12px] leading-snug text-muted">{detail}</div>}
+        {onCancel && (
+          <button type="button" className="btn h-8 px-3 text-[12px]" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="card m-1 flex min-h-[220px] flex-col items-center justify-center gap-3 p-8 text-center">
       <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-critical">Data request failed</div>
       <p className="max-w-lg text-[13px] text-muted">
-        {message}. The dashboard does not substitute placeholder figures. Check that the API is running on port 8001.
+        {message}. Check that the API is running.
       </p>
       {onRetry && (
         <button className="btn" onClick={onRetry}>
@@ -156,7 +185,7 @@ export function InfoNote({ children, tone = 'neutral' }: { children: ReactNode; 
       ? 'border-amber-200 bg-amber-50 text-amber-700'
       : tone === 'forest'
         ? 'border-forest-200 bg-forest-50 text-forest-800'
-        : 'border-line bg-[#f3f6fa] text-muted'
+        : 'border-line bg-mist/60 text-muted'
   return <div className={`rounded-lg border px-3.5 py-2.5 text-[12px] leading-relaxed ${cls}`}>{children}</div>
 }
 

@@ -1359,9 +1359,13 @@ def post_supervised_predict(payload: dict):
     return {
         "model": {"id": reg["id"], "name": reg["name"], "version": reg["version"], "algorithm": info["algorithm"],
                   "threshold": info["threshold"], "status": info["status"]},
-        "predictions": [{"id": it.get("id"), "predicted_class": "METHANE PLUME DETECTED" if bool(r.plume_predicted) else "NO VERIFIED PLUME DETECTED",
+        "predictions": [{"id": it.get("id"), "predicted_class": r.predicted_class_guarded,
                          "plume_probability": round(float(r.plume_probability), 5), "missing_features": list(r.features_missing),
+                         "input_validation": r.input_guard, "operating_modes": r.mode_classes,
                          "contributions": list(r.contributions)} for it, r in zip(items, pred.itertuples())],
+        "input_validation_rules": "guard-v1: physically impossible values are treated as missing; a cell without XCH4, without any "
+                                  "spatial methane contrast, or with more than 40% of inputs missing is INSUFFICIENT EVIDENCE (neither "
+                                  "positive nor negative); inputs outside the development-data range are reported as outside validated conditions.",
         "meaning": "Model plume score: Platt-scaled on labelled 2025 data where most plumes were at already-known sites. Phase-2 tests showed this calibration does not transfer reliably across regions, so read it as a ranking score, not as the probability that a plume or a leak is present.",
     }
 
@@ -1620,6 +1624,16 @@ def get_live_geocode(q: str = Query(..., min_length=2, max_length=120)):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {"places": found["data"]["places"], "retrieved_at": found["retrieved_at"], "cache_hit": found["cache_hit"],
             "provider": "OpenStreetMap Nominatim"}
+
+
+@app.get("/api/live/place")
+def get_live_place(lat: float = Query(..., ge=-90, le=90), lon: float = Query(..., ge=-180, le=180)):
+    """OpenStreetMap place name at a coordinate (reverse geocoding). 503 when the provider is unreachable."""
+    try:
+        found = live_providers.reverse_geocode(lat, lon)
+    except live_providers.ProviderUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {**found["data"], "retrieved_at": found["retrieved_at"], "cache_hit": found["cache_hit"]}
 
 
 @app.get("/api/live/integrity")

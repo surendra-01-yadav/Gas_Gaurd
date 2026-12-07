@@ -142,7 +142,7 @@ export default function AnalyticsPage() {
       <PageHeader
         eyebrow={`Infrastructure analytics · ${data.period_label}`}
         title="Growth, delivery and utilisation"
-        subtitle="Descriptive analytics on 30 months of CGD reporting and the August 2026 NGPL register. No modelled or imputed values."
+        subtitle="30 months of CGD reporting and the NGPL register."
         actions={
           <>
             <Link to="/ml" className="btn">

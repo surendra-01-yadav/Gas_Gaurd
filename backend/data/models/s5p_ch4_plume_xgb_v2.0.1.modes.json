@@ -1,0 +1,49 @@
+{
+ "model": "s5p_ch4_plume_xgb v2.0.1",
+ "derived_from": "v2.0.1 validation split (2025-04..06)",
+ "derived_at": "2026-12-08",
+ "study_record": "methane_v4_20261207T185633Z.json",
+ "thresholds": {
+  "balanced_max_f1": 0.05455080877518136,
+  "high_confidence": 0.062058380543654715,
+  "high_sensitivity": 0.015006431545107198
+ },
+ "rules": {
+  "high_confidence": "max validation precision with validation recall >= 0.10; positives with >= 2 inputs outside validated conditions are NOT ASSESSED",
+  "high_sensitivity": "highest threshold with validation recall >= 0.70",
+  "balanced_max_f1": "registered operating threshold (unchanged)"
+ },
+ "measured_on_external_2026": {
+  "balanced_max_f1": {
+   "precision": 0.0362,
+   "recall": 0.4328,
+   "f1": 0.0669,
+   "specificity": 0.7581,
+   "false_positive_rate": 0.2419,
+   "npv": 0.9845,
+   "mcc": 0.063,
+   "flagged": 1601
+  },
+  "high_confidence": {
+   "precision": 0.0377,
+   "recall": 0.3955,
+   "f1": 0.0688,
+   "specificity": 0.7877,
+   "false_positive_rate": 0.2123,
+   "npv": 0.9841,
+   "mcc": 0.0632,
+   "flagged": 1407
+  },
+  "high_sensitivity": {
+   "precision": 0.0225,
+   "recall": 0.8881,
+   "f1": 0.0439,
+   "specificity": 0.1892,
+   "false_positive_rate": 0.8108,
+   "npv": 0.9877,
+   "mcc": 0.0281,
+   "flagged": 5291
+  }
+ },
+ "honest_reading": "High-confidence mode raises precision only from 3.6% to 3.8% on the untouched 2026 set; no threshold of this model gives reliable positives. Use both modes as screening aids for prioritising verification, never as detections."
+}

@@ -86,21 +86,21 @@ export default function AnomalyTimeline({
       </div>
       <div className="min-w-0 flex-1">
         {loading ? (
-          <div className="text-[11.5px] text-slate-400">Loading stored observations…</div>
+          <div className="text-[11.5px] text-muted">Loading stored observations…</div>
         ) : error ? (
-          <div className="text-[11.5px] text-rose-300">Timeline unavailable: {error}</div>
+          <div className="text-[11.5px] text-rose-700">Timeline unavailable: {error}</div>
         ) : !n ? (
-          <div className="text-[11.5px] text-slate-400">No stored Sentinel-5P frames near this anomaly.</div>
+          <div className="text-[11.5px] text-muted">No stored Sentinel-5P frames near this anomaly.</div>
         ) : (
           <>
             <div className="mb-1 flex items-baseline justify-between gap-2 text-[11px]">
-              <span className="truncate text-slate-300" data-testid="timeline-date">
-                <span className="font-semibold text-white">{fmtDate(cur)}</span>
-                <span className={`ml-1.5 rounded px-1 py-[1px] text-[10px] font-medium ${cur.kind === 'live' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-sky-500/20 text-sky-200'}`}>
+              <span className="truncate text-ink/70" data-testid="timeline-date">
+                <span className="font-semibold text-ink">{fmtDate(cur)}</span>
+                <span className={`ml-1.5 rounded px-1 py-[1px] text-[10px] font-medium ${cur.kind === 'live' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-800'}`}>
                   {cur.kind === 'live' ? '30-day window' : 'monthly composite'}
                 </span>
               </span>
-              <span className="shrink-0 tabular-nums text-slate-400" data-testid="timeline-site" title="Footprint cell's seasonal deviation in this frame (ppb vs its same-month 2024–25 mean)">
+              <span className="shrink-0 tabular-nums text-muted" data-testid="timeline-site" title="Footprint cell's seasonal deviation in this frame (ppb vs its same-month 2024–25 mean)">
                 {cur.at_location?.seasonal_deviation_ppb != null
                   ? <>site deviation {cur.at_location.seasonal_deviation_ppb > 0 ? '+' : ''}{cur.at_location.seasonal_deviation_ppb.toFixed(1)} ppb</>
                   : <>no observation at the site</>} · {idx + 1}/{n}
@@ -128,7 +128,7 @@ export default function AnomalyTimeline({
         )}
       </div>
       <select
-        className="h-7 max-w-[130px] rounded-lg border border-white/10 bg-slate-900/60 px-1.5 text-[11px] text-slate-100"
+        className="h-7 max-w-[130px] rounded-lg border border-line bg-white px-1.5 text-[11px] text-ink"
         aria-label="Observation date"
         data-testid="timeline-select"
         value={cur?.key ?? ''}
@@ -140,7 +140,7 @@ export default function AnomalyTimeline({
         ))}
       </select>
       <select
-        className="h-7 rounded-lg border border-white/10 bg-slate-900/60 px-1 text-[11px] text-slate-100"
+        className="h-7 rounded-lg border border-line bg-white px-1 text-[11px] text-ink"
         aria-label="Playback speed"
         value={speed}
         onChange={(e) => onSpeed(Number(e.target.value))}

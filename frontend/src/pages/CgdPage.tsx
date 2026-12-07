@@ -158,7 +158,7 @@ export default function CgdPage() {
       <PageHeader
         eyebrow={`CGD intelligence · ${data?.period_label ?? meta.latest_label}`}
         title="City gas distribution performance"
-        subtitle="Every GA in the PNGRB monthly CGD progress report. Compare achieved against printed pro-rata targets; open a GA for its 30-month record."
+        subtitle="Every GA in the PNGRB CGD report, against its targets."
         actions={
           <>
             <button className="btn" onClick={exportCsv} disabled={exporting || rows.length === 0}>
@@ -618,7 +618,7 @@ function GaBody({ detail }: { detail: GaDetail }) {
         </div>
       </div>
 
-      <div className="border-t border-line bg-[#f3f6fa] px-5 py-3 text-[10.5px] leading-relaxed text-muted">
+      <div className="border-t border-line bg-mist/60 px-5 py-3 text-[10.5px] leading-relaxed text-muted">
         History is reproduced from {detail.sources.length} monthly reports. Missing targets are shown as unavailable;
         they are not estimated. Percentages compare cumulative achievement with the printed pro-rata target.
       </div>

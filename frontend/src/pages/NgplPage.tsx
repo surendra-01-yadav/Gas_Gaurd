@@ -179,7 +179,7 @@ export default function NgplPage() {
       <PageHeader
         eyebrow="NGPL register · August 2026"
         title="National Gas Pipeline ledger"
-        subtitle={`All ${rows.length || 37} pipelines from the PNGRB NGPL MIS register, with lengths, capacities and sources reproduced as published.`}
+        subtitle={`All ${rows.length || 37} pipelines from the PNGRB NGPL register.`}
         actions={
           <>
             <button className="btn" onClick={exportCsv} disabled={sorted.length === 0}>
@@ -574,7 +574,7 @@ function PipelineBody({ detail }: { detail: PipelineDetail }) {
 
       <div className="px-4 py-4">
         <div className="eyebrow mb-2">Provenance</div>
-        <div className="rounded-lg border border-line bg-[#f3f6fa] p-3.5">
+        <div className="rounded-lg border border-line bg-mist/60 p-3.5">
           <div className="text-[12px] font-medium leading-snug text-ink">{detail.source.title}</div>
           <div className="mt-1 text-[11px] text-muted">
             {detail.source.as_on ? `As on ${detail.source.as_on}` : detail.source.period} · page {p.page} ·
@@ -588,7 +588,7 @@ function PipelineBody({ detail }: { detail: PipelineDetail }) {
         </div>
       </div>
 
-      <div className="border-t border-line bg-[#f3f6fa] px-4 py-3 text-[10.5px] leading-relaxed text-muted">
+      <div className="border-t border-line bg-mist/60 px-4 py-3 text-[10.5px] leading-relaxed text-muted">
         Values are reproduced from the PNGRB register without estimation. A dash in the source is stored as unavailable,
         not zero. No route geometry is available in this report and none is inferred.
       </div>

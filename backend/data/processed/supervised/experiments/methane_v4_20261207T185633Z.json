@@ -1,0 +1,3836 @@
+{
+  "study": "methane_v4",
+  "created_at": "2026-12-07T18:56:33Z",
+  "protocol": "(fixed in code before any v4 result was produced; stored verbatim in every record)\n  data          development = 2024-01..2025-06 rows of plume-ds-fa8c817322e1 (+ v4 labels and features, file untouched)\n                holdout_2025h2 = the original 2025-07..2025-12 test split (read by v2.0.1, v2.1 and v3, so NOT independent\n                any more; reported for continuity only)\n                external_2026 = 2026-01..2026-10, built after the v2/v3 studies, never read by any earlier model;\n                scored exactly once, after every v4 choice is frozen\n  yardstick     every development comparison is scored on the SAME labels: label_v4 in {0,1} (verified positive vs\n                verified negative under adequate observation), whatever label policy the model was trained on\n  validation    spatially blocked CV: StratifiedGroupKFold, 5 folds on 2-deg blocks; selection seeds (42, 7),\n                confirmation seeds (11, 23, 57) re-scored on fresh fold assignments to limit selection optimism;\n                leave-one-region-out (5 macro-regions); forward in time (fit 2024, score 2025-H1)\n  stages        1 label policy  2 feature ablation  3 algorithms (fixed configs)  4 imbalance strategies\n                5 hyper-parameter search  6 calibration + thresholds (out-of-fold only)  7 freeze  8 final read\n  selection     mean spatial-CV average precision on the yardstick; a smaller / simpler option wins ties within 0.002;\n                the selected model must beat the best single-feature ranking under the same CV\n  thresholds    from out-of-fold calibrated development predictions only: balanced (max F1), high-confidence\n                (max precision with recall >= 0.10), high-sensitivity (recall >= 0.70)\n  promotion     GATES below, all required; even a full pass only registers a CANDIDATE - activation stays a\n                separate, explicit governance.promote() call",
+  "label_policies": {
+    "v2_original": "Positive = catalogued plume in cell-month; negative = EMIT scene covering the cell centre, no plume in the cell.",
+    "v4_adequate": "Positive as v2; negative only with >= 50% EMIT coverage of the cell box and no plume in the 8 neighbours that month or in the same cell +-1 month; everything else UNKNOWN (excluded, never flipped).",
+    "v4_survey_matched": "v4_adequate, and positives outside the systematic EMIT survey (targeted Tanager acquisitions in cells EMIT did not observe that month) are UNKNOWN, so both classes come from one observing population."
+  },
+  "feature_groups": {
+    "concentration": [
+      "xch4_ppb"
+    ],
+    "anomalies": [
+      "spatial_deviation_ppb",
+      "temporal_z",
+      "temporal_delta_ppb",
+      "hist12_deviation_ppb"
+    ],
+    "neighbourhood": [
+      "local_enhancement_ppb",
+      "neighbour_std_ppb",
+      "neighbour_count"
+    ],
+    "meteorology": [
+      "wind_speed_ms",
+      "wind_u_ms",
+      "wind_v_ms",
+      "wind_dir_sin",
+      "wind_dir_cos",
+      "temperature_2m_k",
+      "precipitation_m",
+      "relative_humidity_pct",
+      "pressure_anomaly_pa"
+    ],
+    "observation_quality": [
+      "uncertainty_ppb",
+      "aod",
+      "n_valid_retrievals",
+      "solar_zenith_deg"
+    ]
+  },
+  "code_sha256": "9cf464664e3f2c2e",
+  "libraries": {
+    "python": "3.13.15",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "seeds": {
+    "selection": [
+      42,
+      7
+    ],
+    "confirmation": [
+      11,
+      23,
+      57
+    ]
+  },
+  "development_v4_provenance": {
+    "built_at": "2026-12-07T18:49:44Z",
+    "base_dataset": "plume-ds-fa8c817322e1.csv",
+    "base_sha256": "ab68fbc669da0c516e80c9d1cc6f9486f5fea62ebfc9e8f26eeb367d17be6d33",
+    "rows": 16178,
+    "label_v2_counts": {
+      "0": 15933,
+      "1": 245
+    },
+    "label_v4_counts": {
+      "0": 15231,
+      "-1": 702,
+      "1": 245
+    },
+    "v2_negatives_now_unknown": 702,
+    "v2_positives_not_v4_positive": 0,
+    "positives_outside_emit_survey": 101,
+    "emit_coverage_source": "EMITL2BCH4ENH 13469 granules retrieved 2026-12-07T18:36:17Z",
+    "new_features": {
+      "n_valid_retrievals": "Number of valid TROPOMI CH4 retrievals in the month at the cell (cloud / albedo screening proxy: the L3 product only keeps cloud-free, quality-filtered retrievals).",
+      "solar_zenith_deg": "Median solar zenith angle of the retrievals (observation geometry; high angles degrade SWIR retrievals).",
+      "relative_humidity_pct": "ERA5-Land 2 m relative humidity from temperature and dew point (Magnus), month mean.",
+      "pressure_anomaly_pa": "ERA5-Land surface pressure minus the same point's mean over the previous 12 months (synoptic anomaly with the elevation / location signal removed).",
+      "hist12_deviation_ppb": "XCH4 minus the cell's mean over the previous 12 monthly composites (>= 6 required); historical-baseline deviation, causal.",
+      "wind_dir_sin": "sin of the window-mean wind direction (from u, v).",
+      "wind_dir_cos": "cos of the window-mean wind direction (from u, v)."
+    },
+    "missing_fraction_new": {
+      "n_valid_retrievals": 0.0,
+      "solar_zenith_deg": 0.0,
+      "relative_humidity_pct": 0.0037,
+      "pressure_anomaly_pa": 0.0037,
+      "hist12_deviation_ppb": 0.0285,
+      "wind_dir_sin": 0.0037,
+      "wind_dir_cos": 0.0037
+    },
+    "synthetic_rows": 0,
+    "hist12_min_prior_months": 1
+  },
+  "external_2026_provenance": {
+    "built_at": "2026-12-07T18:55:33Z",
+    "period": [
+      "2026-01",
+      "2026-10"
+    ],
+    "independence": "No row of this period was used by any earlier GasGuard model, threshold or calibration; it was scored only after all v4 candidates were frozen.",
+    "s5p_months": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "s5p_cell_months": 31006,
+    "labelled_rows": 6513,
+    "positives": 134,
+    "verified_negatives": 6379,
+    "unknown_excluded": 24493,
+    "unknown_breakdown": {
+      "unknown:no_emit_observation": 21736,
+      "unknown:partial_or_contaminated_emit_coverage": 2757
+    },
+    "positive_cells": 56,
+    "positive_sources": {
+      "carbon_mapper:tan": 121,
+      "nasa_emit_plm:emi": 8,
+      "carbon_mapper:tan,nasa_emit_plm:emi": 5
+    },
+    "positives_in_emit_survey": 54,
+    "emit_coverage": "EMITL2BCH4ENH 3165 granules retrieved 2026-12-07T18:53:39Z",
+    "plume_events_2026_india": 403,
+    "missing_fraction": {
+      "xch4_ppb": 0.0,
+      "uncertainty_ppb": 0.0,
+      "aod": 0.0,
+      "aerosol_height_m": 0.0,
+      "quality_limited": 0.0,
+      "spatial_deviation_ppb": 0.0,
+      "local_enhancement_ppb": 0.0015,
+      "neighbour_std_ppb": 0.0066,
+      "neighbour_count": 0.0,
+      "temporal_z": 0.0003,
+      "temporal_delta_ppb": 0.0,
+      "wind_speed_ms": 0.0041,
+      "wind_u_ms": 0.0041,
+      "wind_v_ms": 0.0041,
+      "temperature_2m_k": 0.0041,
+      "surface_pressure_pa": 0.0041,
+      "precipitation_m": 0.0041,
+      "n_valid_retrievals": 0.0,
+      "solar_zenith_deg": 0.0,
+      "relative_humidity_pct": 0.0041,
+      "pressure_anomaly_pa": 0.0041,
+      "hist12_deviation_ppb": 0.0074,
+      "wind_dir_sin": 0.0041,
+      "wind_dir_cos": 0.0041
+    },
+    "synthetic_rows": 0
+  },
+  "sizes": {
+    "development_rows": 13295,
+    "yardstick_labelled": 12732,
+    "yardstick_positives": 159,
+    "yardstick_positive_cells": 50
+  },
+  "missingness_audit": {
+    "xch4_ppb": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "uncertainty_ppb": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "aod": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "spatial_deviation_ppb": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "local_enhancement_ppb": {
+      "missing_fraction": 0.0026,
+      "indicator_auc": 0.4987,
+      "blocked": false
+    },
+    "neighbour_std_ppb": {
+      "missing_fraction": 0.0103,
+      "indicator_auc": 0.4948,
+      "blocked": false
+    },
+    "neighbour_count": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "temporal_z": {
+      "missing_fraction": 0.0869,
+      "indicator_auc": 0.4942,
+      "blocked": false
+    },
+    "temporal_delta_ppb": {
+      "missing_fraction": 0.0342,
+      "indicator_auc": 0.4954,
+      "blocked": false
+    },
+    "wind_speed_ms": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "wind_u_ms": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "wind_v_ms": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "temperature_2m_k": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "precipitation_m": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "n_valid_retrievals": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "solar_zenith_deg": {
+      "missing_fraction": 0.0,
+      "indicator_auc": 0.5,
+      "blocked": false
+    },
+    "relative_humidity_pct": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "pressure_anomaly_pa": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "hist12_deviation_ppb": {
+      "missing_fraction": 0.0342,
+      "indicator_auc": 0.4954,
+      "blocked": false
+    },
+    "wind_dir_sin": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    },
+    "wind_dir_cos": {
+      "missing_fraction": 0.0031,
+      "indicator_auc": 0.4984,
+      "blocked": false
+    }
+  },
+  "single_feature_dev": {
+    "local_enhancement_ppb": {
+      "ap": 0.0164,
+      "auc": 0.592,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    },
+    "spatial_deviation_ppb": {
+      "ap": 0.0172,
+      "auc": 0.5997,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    },
+    "xch4_ppb": {
+      "ap": 0.0154,
+      "auc": 0.5946,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    },
+    "temporal_z": {
+      "ap": 0.0117,
+      "auc": 0.4768,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    },
+    "hist12_deviation_ppb": {
+      "ap": 0.011,
+      "auc": 0.4652,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    }
+  },
+  "stage1_label_policy": {
+    "v2_original": {
+      "xgboost": {
+        "ap_mean": 0.022,
+        "ap_sd": 0.0087,
+        "auc_mean": 0.5493,
+        "auc_sd": 0.1297,
+        "prevalence": 0.01249,
+        "ap_lift": 1.758,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0178,
+          "auc": 0.5419,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 159,
+        "train_negatives": 13136
+      },
+      "lightgbm": {
+        "ap_mean": 0.0199,
+        "ap_sd": 0.0069,
+        "auc_mean": 0.5573,
+        "auc_sd": 0.1125,
+        "prevalence": 0.01249,
+        "ap_lift": 1.593,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0164,
+          "auc": 0.5526,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 159,
+        "train_negatives": 13136
+      }
+    },
+    "v4_adequate": {
+      "xgboost": {
+        "ap_mean": 0.0253,
+        "ap_sd": 0.0115,
+        "auc_mean": 0.5558,
+        "auc_sd": 0.1316,
+        "prevalence": 0.01249,
+        "ap_lift": 2.026,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0194,
+          "auc": 0.5486,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 159,
+        "train_negatives": 12573
+      },
+      "lightgbm": {
+        "ap_mean": 0.0205,
+        "ap_sd": 0.0078,
+        "auc_mean": 0.5405,
+        "auc_sd": 0.1218,
+        "prevalence": 0.01249,
+        "ap_lift": 1.64,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0158,
+          "auc": 0.5318,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 159,
+        "train_negatives": 12573
+      }
+    },
+    "v4_survey_matched": {
+      "xgboost": {
+        "ap_mean": 0.0236,
+        "ap_sd": 0.0091,
+        "auc_mean": 0.5485,
+        "auc_sd": 0.1181,
+        "prevalence": 0.01249,
+        "ap_lift": 1.892,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0187,
+          "auc": 0.5441,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 107,
+        "train_negatives": 12573
+      },
+      "lightgbm": {
+        "ap_mean": 0.0211,
+        "ap_sd": 0.0088,
+        "auc_mean": 0.5352,
+        "auc_sd": 0.1117,
+        "prevalence": 0.01249,
+        "ap_lift": 1.691,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0168,
+          "auc": 0.5274,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        },
+        "train_positives": 107,
+        "train_negatives": 12573
+      }
+    }
+  },
+  "stage1_choice": {
+    "policy": "v4_adequate",
+    "mean_ap": {
+      "v2_original": {
+        "ap_mean": 0.02095
+      },
+      "v4_adequate": {
+        "ap_mean": 0.0229
+      },
+      "v4_survey_matched": {
+        "ap_mean": 0.022350000000000002
+      }
+    },
+    "rule": "mean of the two algorithms' spatial-CV AP; ties -> cleaner labels"
+  },
+  "stage2_feature_ablation": {
+    "v2_active_15": {
+      "ap_mean": 0.0256,
+      "ap_sd": 0.0121,
+      "auc_mean": 0.5537,
+      "auc_sd": 0.1294,
+      "prevalence": 0.01249,
+      "ap_lift": 2.053,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0181,
+        "auc": 0.547,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_14": {
+      "ap_mean": 0.0253,
+      "ap_sd": 0.0115,
+      "auc_mean": 0.5558,
+      "auc_sd": 0.1316,
+      "prevalence": 0.01249,
+      "ap_lift": 2.026,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0194,
+        "auc": 0.5486,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 14
+    },
+    "all_v4_21": {
+      "ap_mean": 0.0262,
+      "ap_sd": 0.0087,
+      "auc_mean": 0.6186,
+      "auc_sd": 0.0717,
+      "prevalence": 0.01249,
+      "ap_lift": 2.098,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0208,
+        "auc": 0.6154,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 21
+    },
+    "methane_only": {
+      "ap_mean": 0.02,
+      "ap_sd": 0.005,
+      "auc_mean": 0.5951,
+      "auc_sd": 0.0682,
+      "prevalence": 0.01249,
+      "ap_lift": 1.598,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.016,
+        "auc": 0.5898,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 8
+    },
+    "all_minus_concentration": {
+      "ap_mean": 0.0254,
+      "ap_sd": 0.0101,
+      "auc_mean": 0.5931,
+      "auc_sd": 0.078,
+      "prevalence": 0.01249,
+      "ap_lift": 2.034,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0194,
+        "auc": 0.5911,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 20
+    },
+    "all_minus_anomalies": {
+      "ap_mean": 0.0255,
+      "ap_sd": 0.0139,
+      "auc_mean": 0.5959,
+      "auc_sd": 0.0682,
+      "prevalence": 0.01249,
+      "ap_lift": 2.041,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0183,
+        "auc": 0.5932,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 17
+    },
+    "all_minus_neighbourhood": {
+      "ap_mean": 0.0261,
+      "ap_sd": 0.0153,
+      "auc_mean": 0.5834,
+      "auc_sd": 0.0705,
+      "prevalence": 0.01249,
+      "ap_lift": 2.086,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0189,
+        "auc": 0.5841,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 18
+    },
+    "all_minus_meteorology": {
+      "ap_mean": 0.0195,
+      "ap_sd": 0.0061,
+      "auc_mean": 0.5906,
+      "auc_sd": 0.091,
+      "prevalence": 0.01249,
+      "ap_lift": 1.564,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0163,
+        "auc": 0.5853,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 12
+    },
+    "all_minus_observation_quality": {
+      "ap_mean": 0.0269,
+      "ap_sd": 0.0137,
+      "auc_mean": 0.6017,
+      "auc_sd": 0.0706,
+      "prevalence": 0.01249,
+      "ap_lift": 2.15,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0204,
+        "auc": 0.5953,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 17
+    },
+    "v2_clean_plus_n_valid_retrievals": {
+      "ap_mean": 0.0223,
+      "ap_sd": 0.0076,
+      "auc_mean": 0.563,
+      "auc_sd": 0.1268,
+      "prevalence": 0.01249,
+      "ap_lift": 1.784,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0181,
+        "auc": 0.5578,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_solar_zenith_deg": {
+      "ap_mean": 0.0254,
+      "ap_sd": 0.0125,
+      "auc_mean": 0.5643,
+      "auc_sd": 0.1272,
+      "prevalence": 0.01249,
+      "ap_lift": 2.031,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.021,
+        "auc": 0.5572,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_relative_humidity_pct": {
+      "ap_mean": 0.0274,
+      "ap_sd": 0.011,
+      "auc_mean": 0.5894,
+      "auc_sd": 0.0998,
+      "prevalence": 0.01249,
+      "ap_lift": 2.194,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0199,
+        "auc": 0.5834,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_pressure_anomaly_pa": {
+      "ap_mean": 0.0269,
+      "ap_sd": 0.0143,
+      "auc_mean": 0.5566,
+      "auc_sd": 0.1355,
+      "prevalence": 0.01249,
+      "ap_lift": 2.15,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0185,
+        "auc": 0.5525,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_hist12_deviation_ppb": {
+      "ap_mean": 0.0269,
+      "ap_sd": 0.0121,
+      "auc_mean": 0.5823,
+      "auc_sd": 0.1356,
+      "prevalence": 0.01249,
+      "ap_lift": 2.154,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0201,
+        "auc": 0.5742,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_wind_dir_sin": {
+      "ap_mean": 0.0266,
+      "ap_sd": 0.014,
+      "auc_mean": 0.5545,
+      "auc_sd": 0.1271,
+      "prevalence": 0.01249,
+      "ap_lift": 2.129,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.019,
+        "auc": 0.5503,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_wind_dir_cos": {
+      "ap_mean": 0.0297,
+      "ap_sd": 0.0167,
+      "auc_mean": 0.5729,
+      "auc_sd": 0.1213,
+      "prevalence": 0.01249,
+      "ap_lift": 2.375,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0198,
+        "auc": 0.5648,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 15
+    },
+    "v2_clean_plus_helpful": {
+      "ap_mean": 0.0268,
+      "ap_sd": 0.0086,
+      "auc_mean": 0.6043,
+      "auc_sd": 0.0898,
+      "prevalence": 0.01249,
+      "ap_lift": 2.142,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0208,
+        "auc": 0.5974,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      },
+      "n_features": 16
+    }
+  },
+  "stage2_choice": {
+    "feature_set": "v2_clean_14",
+    "features": [
+      "xch4_ppb",
+      "uncertainty_ppb",
+      "aod",
+      "spatial_deviation_ppb",
+      "local_enhancement_ppb",
+      "neighbour_std_ppb",
+      "neighbour_count",
+      "temporal_z",
+      "temporal_delta_ppb",
+      "wind_speed_ms",
+      "wind_u_ms",
+      "wind_v_ms",
+      "temperature_2m_k",
+      "precipitation_m"
+    ],
+    "helpful_new_features": [
+      "relative_humidity_pct",
+      "wind_dir_cos"
+    ],
+    "rule": "highest spatial-CV AP among v2_clean_14 / +helpful / all / methane_only; fewer features win ties"
+  },
+  "stage3_algorithms": {
+    "logistic": {
+      "ap_mean": 0.0251,
+      "ap_sd": 0.011,
+      "auc_mean": 0.6018,
+      "auc_sd": 0.1116,
+      "prevalence": 0.01249,
+      "ap_lift": 2.012,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0181,
+        "auc": 0.5898,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "hist_gb": {
+      "ap_mean": 0.0291,
+      "ap_sd": 0.014,
+      "auc_mean": 0.5539,
+      "auc_sd": 0.1376,
+      "prevalence": 0.01249,
+      "ap_lift": 2.329,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.025,
+        "auc": 0.5525,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost": {
+      "ap_mean": 0.0253,
+      "ap_sd": 0.0115,
+      "auc_mean": 0.5558,
+      "auc_sd": 0.1316,
+      "prevalence": 0.01249,
+      "ap_lift": 2.026,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0194,
+        "auc": 0.5486,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "lightgbm": {
+      "ap_mean": 0.0205,
+      "ap_sd": 0.0078,
+      "auc_mean": 0.5405,
+      "auc_sd": 0.1218,
+      "prevalence": 0.01249,
+      "ap_lift": 1.64,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0158,
+        "auc": 0.5318,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "catboost": {
+      "ap_mean": 0.0177,
+      "ap_sd": 0.0052,
+      "auc_mean": 0.5421,
+      "auc_sd": 0.1173,
+      "prevalence": 0.01249,
+      "ap_lift": 1.414,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0156,
+        "auc": 0.5421,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "random_forest": {
+      "ap_mean": 0.0214,
+      "ap_sd": 0.0082,
+      "auc_mean": 0.5368,
+      "auc_sd": 0.13,
+      "prevalence": 0.01249,
+      "ap_lift": 1.715,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0174,
+        "auc": 0.5278,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "extra_trees": {
+      "ap_mean": 0.018,
+      "ap_sd": 0.0084,
+      "auc_mean": 0.5033,
+      "auc_sd": 0.1279,
+      "prevalence": 0.01249,
+      "ap_lift": 1.442,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.014,
+        "auc": 0.4869,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    }
+  },
+  "stage4_imbalance": {
+    "hist_gb|weighted": {
+      "ap_mean": 0.0291,
+      "ap_sd": 0.014,
+      "auc_mean": 0.5539,
+      "auc_sd": 0.1376,
+      "prevalence": 0.01249,
+      "ap_lift": 2.329,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.025,
+        "auc": 0.5525,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "hist_gb|unweighted": {
+      "ap_mean": 0.0356,
+      "ap_sd": 0.02,
+      "auc_mean": 0.5639,
+      "auc_sd": 0.133,
+      "prevalence": 0.01249,
+      "ap_lift": 2.852,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0273,
+        "auc": 0.5552,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "hist_gb|undersample_10to1": {
+      "ap_mean": 0.0225,
+      "ap_sd": 0.0116,
+      "auc_mean": 0.5278,
+      "auc_sd": 0.1177,
+      "prevalence": 0.01249,
+      "ap_lift": 1.797,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0169,
+        "auc": 0.5225,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "hist_gb|hard_negative_mining": {
+      "ap_mean": 0.0211,
+      "ap_sd": 0.0106,
+      "auc_mean": 0.5354,
+      "auc_sd": 0.1241,
+      "prevalence": 0.01249,
+      "ap_lift": 1.69,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0194,
+        "auc": 0.5366,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost|weighted": {
+      "ap_mean": 0.0253,
+      "ap_sd": 0.0115,
+      "auc_mean": 0.5558,
+      "auc_sd": 0.1316,
+      "prevalence": 0.01249,
+      "ap_lift": 2.026,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0194,
+        "auc": 0.5486,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost|unweighted": {
+      "ap_mean": 0.0311,
+      "ap_sd": 0.0138,
+      "auc_mean": 0.5592,
+      "auc_sd": 0.1324,
+      "prevalence": 0.01249,
+      "ap_lift": 2.49,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0206,
+        "auc": 0.5497,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost|undersample_10to1": {
+      "ap_mean": 0.0248,
+      "ap_sd": 0.011,
+      "auc_mean": 0.5504,
+      "auc_sd": 0.1305,
+      "prevalence": 0.01249,
+      "ap_lift": 1.987,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0169,
+        "auc": 0.5434,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost|hard_negative_mining": {
+      "ap_mean": 0.025,
+      "ap_sd": 0.0113,
+      "auc_mean": 0.546,
+      "auc_sd": 0.1384,
+      "prevalence": 0.01249,
+      "ap_lift": 2.004,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.0199,
+        "auc": 0.5401,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "xgboost|focal_loss": {
+      "ap_mean": 0.0331,
+      "ap_sd": 0.0187,
+      "auc_mean": 0.5541,
+      "auc_sd": 0.1313,
+      "prevalence": 0.01249,
+      "ap_lift": 2.654,
+      "folds": 10,
+      "seeds": [
+        42,
+        7
+      ],
+      "pooled": {
+        "ap": 0.021,
+        "auc": 0.5446,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    }
+  },
+  "stage5_hpo": {
+    "hist_gb": {
+      "strategy": "unweighted",
+      "best": {
+        "params": {
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "max_iter": 150,
+          "l2_regularization": 0.0
+        },
+        "ap_mean": 0.0425,
+        "ap_sd": 0.0366,
+        "auc_mean": 0.5807,
+        "auc_sd": 0.1461,
+        "prevalence": 0.01249,
+        "ap_lift": 3.399,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0282,
+          "auc": 0.5695,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "n_trials": 17,
+      "trials": [
+        {
+          "ap": 0.0356,
+          "auc": 0.5639,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "max_iter": 250,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0299,
+          "auc": 0.5648,
+          "max_depth": 4,
+          "learning_rate": 0.02,
+          "max_iter": 150,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0359,
+          "auc": 0.5654,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "max_iter": 150,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0275,
+          "auc": 0.5664,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "l2_regularization": 10.0
+        },
+        {
+          "ap": 0.0293,
+          "auc": 0.5454,
+          "max_depth": 4,
+          "learning_rate": 0.1,
+          "max_iter": 300,
+          "l2_regularization": 0.0
+        },
+        {
+          "ap": 0.0246,
+          "auc": 0.5382,
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "max_iter": 150,
+          "l2_regularization": 0.0
+        },
+        {
+          "ap": 0.0278,
+          "auc": 0.5882,
+          "max_depth": 2,
+          "learning_rate": 0.1,
+          "max_iter": 300,
+          "l2_regularization": 10.0
+        },
+        {
+          "ap": 0.0329,
+          "auc": 0.5694,
+          "max_depth": 2,
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "l2_regularization": 10.0
+        },
+        {
+          "ap": 0.0425,
+          "auc": 0.5807,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "max_iter": 150,
+          "l2_regularization": 0.0
+        },
+        {
+          "ap": 0.0276,
+          "auc": 0.5442,
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "max_iter": 150,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0349,
+          "auc": 0.5669,
+          "max_depth": 2,
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "l2_regularization": 0.0
+        },
+        {
+          "ap": 0.0356,
+          "auc": 0.5639,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0369,
+          "auc": 0.5782,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "max_iter": 150,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0292,
+          "auc": 0.5716,
+          "max_depth": 4,
+          "learning_rate": 0.02,
+          "max_iter": 300,
+          "l2_regularization": 10.0
+        },
+        {
+          "ap": 0.0265,
+          "auc": 0.56,
+          "max_depth": 4,
+          "learning_rate": 0.1,
+          "max_iter": 300,
+          "l2_regularization": 1.0
+        },
+        {
+          "ap": 0.0331,
+          "auc": 0.5818,
+          "max_depth": 2,
+          "learning_rate": 0.05,
+          "max_iter": 150,
+          "l2_regularization": 10.0
+        },
+        {
+          "ap": 0.0276,
+          "auc": 0.5428,
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "max_iter": 300,
+          "l2_regularization": 1.0
+        }
+      ]
+    },
+    "xgboost": {
+      "strategy": "focal_loss",
+      "best": {
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "min_child_weight": 1,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        "ap_mean": 0.0569,
+        "ap_sd": 0.0564,
+        "auc_mean": 0.5833,
+        "auc_sd": 0.1606,
+        "prevalence": 0.01249,
+        "ap_lift": 4.558,
+        "folds": 10,
+        "seeds": [
+          42,
+          7
+        ],
+        "pooled": {
+          "ap": 0.0235,
+          "auc": 0.5706,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "n_trials": 17,
+      "trials": [
+        {
+          "ap": 0.0331,
+          "auc": 0.5541,
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "min_child_weight": 2,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "reg_lambda": 2.0
+        },
+        {
+          "ap": 0.0455,
+          "auc": 0.5709,
+          "n_estimators": 200,
+          "max_depth": 5,
+          "learning_rate": 0.02,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 5.0
+        },
+        {
+          "ap": 0.0569,
+          "auc": 0.5833,
+          "n_estimators": 100,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "min_child_weight": 1,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0306,
+          "auc": 0.5494,
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.021,
+          "auc": 0.5501,
+          "n_estimators": 400,
+          "max_depth": 5,
+          "learning_rate": 0.05,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 5.0
+        },
+        {
+          "ap": 0.0232,
+          "auc": 0.5496,
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.1,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0212,
+          "auc": 0.5668,
+          "n_estimators": 400,
+          "max_depth": 5,
+          "learning_rate": 0.05,
+          "min_child_weight": 20,
+          "subsample": 0.7,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0313,
+          "auc": 0.5712,
+          "n_estimators": 100,
+          "max_depth": 5,
+          "learning_rate": 0.1,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 20.0
+        },
+        {
+          "ap": 0.0526,
+          "auc": 0.5897,
+          "n_estimators": 200,
+          "max_depth": 3,
+          "learning_rate": 0.02,
+          "min_child_weight": 1,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 20.0
+        },
+        {
+          "ap": 0.0512,
+          "auc": 0.5892,
+          "n_estimators": 200,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 20.0
+        },
+        {
+          "ap": 0.0499,
+          "auc": 0.5865,
+          "n_estimators": 100,
+          "max_depth": 3,
+          "learning_rate": 0.05,
+          "min_child_weight": 5,
+          "subsample": 0.7,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 20.0
+        },
+        {
+          "ap": 0.0188,
+          "auc": 0.5514,
+          "n_estimators": 200,
+          "max_depth": 5,
+          "learning_rate": 0.1,
+          "min_child_weight": 20,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0377,
+          "auc": 0.5715,
+          "n_estimators": 100,
+          "max_depth": 2,
+          "learning_rate": 0.1,
+          "min_child_weight": 1,
+          "subsample": 0.7,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0242,
+          "auc": 0.5816,
+          "n_estimators": 400,
+          "max_depth": 3,
+          "learning_rate": 0.02,
+          "min_child_weight": 20,
+          "subsample": 0.7,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0553,
+          "auc": 0.6056,
+          "n_estimators": 100,
+          "max_depth": 3,
+          "learning_rate": 0.02,
+          "min_child_weight": 20,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 5.0
+        },
+        {
+          "ap": 0.0257,
+          "auc": 0.5554,
+          "n_estimators": 200,
+          "max_depth": 4,
+          "learning_rate": 0.05,
+          "min_child_weight": 5,
+          "subsample": 0.9,
+          "colsample_bytree": 0.9,
+          "reg_lambda": 1.0
+        },
+        {
+          "ap": 0.0349,
+          "auc": 0.5832,
+          "n_estimators": 400,
+          "max_depth": 2,
+          "learning_rate": 0.02,
+          "min_child_weight": 1,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "reg_lambda": 20.0
+        }
+      ]
+    }
+  },
+  "confirmation_cv": {
+    "candidates": {
+      "hist_gb": {
+        "ap_mean": 0.0436,
+        "ap_sd": 0.0384,
+        "auc_mean": 0.5825,
+        "auc_sd": 0.1339,
+        "prevalence": 0.01249,
+        "ap_lift": 3.49,
+        "folds": 15,
+        "seeds": [
+          11,
+          23,
+          57
+        ],
+        "pooled": {
+          "ap": 0.0242,
+          "auc": 0.5652,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "xgboost": {
+        "ap_mean": 0.0528,
+        "ap_sd": 0.0548,
+        "auc_mean": 0.5846,
+        "auc_sd": 0.1409,
+        "prevalence": 0.01249,
+        "ap_lift": 4.225,
+        "folds": 15,
+        "seeds": [
+          11,
+          23,
+          57
+        ],
+        "pooled": {
+          "ap": 0.0243,
+          "auc": 0.5657,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "logistic": {
+        "ap_mean": 0.0254,
+        "ap_sd": 0.0088,
+        "auc_mean": 0.6122,
+        "auc_sd": 0.1055,
+        "prevalence": 0.01249,
+        "ap_lift": 2.032,
+        "folds": 15,
+        "seeds": [
+          11,
+          23,
+          57
+        ],
+        "pooled": {
+          "ap": 0.0195,
+          "auc": 0.603,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "random_forest": {
+        "ap_mean": 0.0249,
+        "ap_sd": 0.0144,
+        "auc_mean": 0.5408,
+        "auc_sd": 0.1238,
+        "prevalence": 0.01249,
+        "ap_lift": 1.996,
+        "folds": 15,
+        "seeds": [
+          11,
+          23,
+          57
+        ],
+        "pooled": {
+          "ap": 0.0184,
+          "auc": 0.5302,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      },
+      "extra_trees": {
+        "ap_mean": 0.0189,
+        "ap_sd": 0.0097,
+        "auc_mean": 0.5008,
+        "auc_sd": 0.1153,
+        "prevalence": 0.01249,
+        "ap_lift": 1.515,
+        "folds": 15,
+        "seeds": [
+          11,
+          23,
+          57
+        ],
+        "pooled": {
+          "ap": 0.014,
+          "auc": 0.4867,
+          "n": 12732,
+          "pos": 159,
+          "prevalence": 0.01249
+        }
+      }
+    },
+    "active_configuration_v2_0_1": {
+      "ap_mean": 0.0223,
+      "ap_sd": 0.0088,
+      "auc_mean": 0.5472,
+      "auc_sd": 0.1182,
+      "prevalence": 0.01249,
+      "ap_lift": 1.784,
+      "folds": 15,
+      "seeds": [
+        11,
+        23,
+        57
+      ],
+      "pooled": {
+        "ap": 0.0177,
+        "auc": 0.5406,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    }
+  },
+  "stage6_calibration": {
+    "cross_fitted": {
+      "platt": {
+        "brier": 0.012358,
+        "ece": 0.00298
+      },
+      "isotonic": {
+        "brier": 0.012443,
+        "ece": 0.0016
+      }
+    },
+    "chosen": "platt",
+    "raw_oof_ece": 0.31295,
+    "thresholds": {
+      "balanced_max_f1": 0.0338819943055581,
+      "high_confidence": 0.01593855571327,
+      "high_sensitivity": 0.010492847944196367
+    },
+    "oof_at_thresholds": {
+      "balanced_max_f1": {
+        "ap": 0.0243,
+        "auc": 0.5657,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249,
+        "threshold": 0.03388,
+        "accuracy": 0.9758,
+        "precision": 0.0592,
+        "recall": 0.0629,
+        "f1": 0.061,
+        "specificity": 0.9874,
+        "balanced_accuracy": 0.5251,
+        "mcc": 0.0488,
+        "false_positive_rate": 0.0126,
+        "npv": 0.9881,
+        "confusion_matrix": {
+          "tn": 12414,
+          "fp": 159,
+          "fn": 149,
+          "tp": 10
+        },
+        "brier": 0.0123,
+        "brier_skill_vs_prevalence": 0.0025,
+        "ece": 0.00301,
+        "flagged": 169
+      },
+      "high_confidence": {
+        "ap": 0.0243,
+        "auc": 0.5657,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249,
+        "threshold": 0.01594,
+        "accuracy": 0.901,
+        "precision": 0.0299,
+        "recall": 0.2201,
+        "f1": 0.0526,
+        "specificity": 0.9096,
+        "balanced_accuracy": 0.5649,
+        "mcc": 0.0499,
+        "false_positive_rate": 0.0904,
+        "npv": 0.9893,
+        "confusion_matrix": {
+          "tn": 11437,
+          "fp": 1136,
+          "fn": 124,
+          "tp": 35
+        },
+        "brier": 0.0123,
+        "brier_skill_vs_prevalence": 0.0025,
+        "ece": 0.00301,
+        "flagged": 1171
+      },
+      "high_sensitivity": {
+        "ap": 0.0243,
+        "auc": 0.5657,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249,
+        "threshold": 0.01049,
+        "accuracy": 0.3199,
+        "precision": 0.0128,
+        "recall": 0.7044,
+        "f1": 0.0252,
+        "specificity": 0.315,
+        "balanced_accuracy": 0.5097,
+        "mcc": 0.0046,
+        "false_positive_rate": 0.685,
+        "npv": 0.9883,
+        "confusion_matrix": {
+          "tn": 3961,
+          "fp": 8612,
+          "fn": 47,
+          "tp": 112
+        },
+        "brier": 0.0123,
+        "brier_skill_vs_prevalence": 0.0025,
+        "ece": 0.00301,
+        "flagged": 8724
+      }
+    }
+  },
+  "generalisation_dev": {
+    "leave_region_out": {
+      "west": {
+        "ap": 0.0439,
+        "auc": 0.6335,
+        "n": 2489,
+        "pos": 67,
+        "prevalence": 0.02692
+      },
+      "north": {
+        "ap": 0.0293,
+        "auc": 0.5677,
+        "n": 2113,
+        "pos": 31,
+        "prevalence": 0.01467
+      },
+      "central": {
+        "ap": 0.0045,
+        "auc": 0.5896,
+        "n": 2147,
+        "pos": 5,
+        "prevalence": 0.00233
+      },
+      "south": {
+        "ap": 0.0099,
+        "auc": 0.5646,
+        "n": 2966,
+        "pos": 22,
+        "prevalence": 0.00742
+      },
+      "east": {
+        "ap": 0.0152,
+        "auc": 0.3754,
+        "n": 3017,
+        "pos": 34,
+        "prevalence": 0.01127
+      },
+      "_mean": {
+        "auc": 0.5462,
+        "ap_lift": 1.648
+      }
+    },
+    "forward_in_time": {
+      "fit": "2024-01..2024-12",
+      "score": "2025-01..2025-06",
+      "ap": 0.0483,
+      "auc": 0.553,
+      "n": 5384,
+      "pos": 105,
+      "prevalence": 0.0195,
+      "new_site_positives": 29,
+      "new_sites_vs_all_negatives": {
+        "ap": 0.0111,
+        "auc": 0.6,
+        "n": 5308,
+        "pos": 29,
+        "prevalence": 0.00546
+      }
+    },
+    "active_configuration_forward_in_time": {
+      "fit": "2024-01..2024-12",
+      "score": "2025-01..2025-06",
+      "ap": 0.0705,
+      "auc": 0.5679,
+      "n": 5384,
+      "pos": 105,
+      "prevalence": 0.0195,
+      "new_site_positives": 29,
+      "new_sites_vs_all_negatives": {
+        "ap": 0.047,
+        "auc": 0.5268,
+        "n": 5308,
+        "pos": 29,
+        "prevalence": 0.00546
+      }
+    },
+    "active_configuration_leave_region_out": {
+      "west": {
+        "ap": 0.0514,
+        "auc": 0.6406,
+        "n": 2489,
+        "pos": 67,
+        "prevalence": 0.02692
+      },
+      "north": {
+        "ap": 0.0299,
+        "auc": 0.6706,
+        "n": 2113,
+        "pos": 31,
+        "prevalence": 0.01467
+      },
+      "central": {
+        "ap": 0.0077,
+        "auc": 0.7216,
+        "n": 2147,
+        "pos": 5,
+        "prevalence": 0.00233
+      },
+      "south": {
+        "ap": 0.0098,
+        "auc": 0.5172,
+        "n": 2966,
+        "pos": 22,
+        "prevalence": 0.00742
+      },
+      "east": {
+        "ap": 0.0111,
+        "auc": 0.4439,
+        "n": 3017,
+        "pos": 34,
+        "prevalence": 0.01127
+      },
+      "_mean": {
+        "auc": 0.5988,
+        "ap_lift": 1.912
+      }
+    }
+  },
+  "coordinates_only_diagnostic_cv": {
+    "ap_mean": 0.0904,
+    "ap_sd": 0.0844,
+    "auc_mean": 0.5551,
+    "auc_sd": 0.2132,
+    "prevalence": 0.01249,
+    "ap_lift": 7.238,
+    "folds": 15,
+    "seeds": [
+      11,
+      23,
+      57
+    ],
+    "pooled": {
+      "ap": 0.0479,
+      "auc": 0.5733,
+      "n": 12732,
+      "pos": 159,
+      "prevalence": 0.01249
+    }
+  },
+  "frozen": {
+    "algorithm": "xgboost",
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 2,
+      "learning_rate": 0.02,
+      "min_child_weight": 1,
+      "subsample": 0.9,
+      "colsample_bytree": 0.6,
+      "reg_lambda": 1.0
+    },
+    "strategy": "focal_loss",
+    "label_policy": "v4_adequate",
+    "features": [
+      "xch4_ppb",
+      "uncertainty_ppb",
+      "aod",
+      "spatial_deviation_ppb",
+      "local_enhancement_ppb",
+      "neighbour_std_ppb",
+      "neighbour_count",
+      "temporal_z",
+      "temporal_delta_ppb",
+      "wind_speed_ms",
+      "wind_u_ms",
+      "wind_v_ms",
+      "temperature_2m_k",
+      "precipitation_m"
+    ],
+    "calibration": "platt",
+    "thresholds": {
+      "balanced_max_f1": 0.0338819943055581,
+      "high_confidence": 0.01593855571327,
+      "high_sensitivity": 0.010492847944196367
+    },
+    "train_rows": 12732,
+    "train_positives": 159,
+    "fit_seconds": 0.13,
+    "frozen_at": "2026-12-07T19:00:49Z",
+    "selected_by": "confirmation-seed spatial-CV AP (yardstick labels)"
+  },
+  "best_single_feature_ap_dev": 0.0172,
+  "active_mode_thresholds": {
+    "balanced_max_f1": 0.05455080877518136,
+    "high_confidence": 0.062058380543654715,
+    "high_sensitivity": 0.015006431545107198,
+    "source": "v2.0.1 validation split (2025-04..06)"
+  },
+  "gates_declared": {
+    "gates": {
+      "external_pr_auc_gain_ci_above_zero": "paired cell-bootstrap 95% CI of (candidate AP - active AP) on external_2026 lies above 0",
+      "external_roc_auc_ge_0.65": "ROC-AUC >= 0.65 on external_2026",
+      "external_precision_and_recall_improved": "at each model's own balanced threshold, candidate precision > active precision AND candidate recall >= active recall on external_2026",
+      "spatial_cv_meets_v2_criteria": "development spatial CV (confirmation seeds) ROC-AUC >= 0.65 and AP >= 2x prevalence",
+      "temporal_generalisation_improved": "forward-in-time (2024 -> 2025-H1) ROC-AUC >= 0.60 and above the active configuration's",
+      "calibration_reliable": "external_2026 ECE <= 0.02 and Brier skill score vs prevalence > 0",
+      "sufficient_independent_positives": "external_2026 has >= 50 positive cell-months, >= 15 positive cells and >= 10 positives in cells never positive in development",
+      "features_computable_live": "every model feature is produced by the live pipeline today"
+    },
+    "declared_before_external_read_at": "2026-12-07T19:00:49Z"
+  },
+  "evaluation": {
+    "external_2026": {
+      "rows": 6513,
+      "positives": 134,
+      "positive_cells": 56,
+      "prevalence": 0.02057,
+      "positives_in_cells_never_positive_in_development": 21,
+      "candidate_v4": {
+        "balanced_max_f1": {
+          "ap": 0.0436,
+          "auc": 0.6233,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.03388,
+          "accuracy": 0.9598,
+          "precision": 0.0224,
+          "recall": 0.0224,
+          "f1": 0.0224,
+          "specificity": 0.9795,
+          "balanced_accuracy": 0.5009,
+          "mcc": 0.0019,
+          "false_positive_rate": 0.0205,
+          "npv": 0.9795,
+          "confusion_matrix": {
+            "tn": 6248,
+            "fp": 131,
+            "fn": 131,
+            "tp": 3
+          },
+          "brier": 0.02011,
+          "brier_skill_vs_prevalence": 0.0021,
+          "ece": 0.00865,
+          "flagged": 134
+        },
+        "high_confidence": {
+          "ap": 0.0436,
+          "auc": 0.6233,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.01594,
+          "accuracy": 0.8758,
+          "precision": 0.0293,
+          "recall": 0.1567,
+          "f1": 0.0494,
+          "specificity": 0.8909,
+          "balanced_accuracy": 0.5238,
+          "mcc": 0.0216,
+          "false_positive_rate": 0.1091,
+          "npv": 0.9805,
+          "confusion_matrix": {
+            "tn": 5683,
+            "fp": 696,
+            "fn": 113,
+            "tp": 21
+          },
+          "brier": 0.02011,
+          "brier_skill_vs_prevalence": 0.0021,
+          "ece": 0.00865,
+          "flagged": 717
+        },
+        "high_sensitivity": {
+          "ap": 0.0436,
+          "auc": 0.6233,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.01049,
+          "accuracy": 0.3255,
+          "precision": 0.0254,
+          "recall": 0.8507,
+          "f1": 0.0493,
+          "specificity": 0.3145,
+          "balanced_accuracy": 0.5826,
+          "mcc": 0.0507,
+          "false_positive_rate": 0.6855,
+          "npv": 0.9901,
+          "confusion_matrix": {
+            "tn": 2006,
+            "fp": 4373,
+            "fn": 20,
+            "tp": 114
+          },
+          "brier": 0.02011,
+          "brier_skill_vs_prevalence": 0.0021,
+          "ece": 0.00865,
+          "flagged": 4487
+        }
+      },
+      "active_v2_0_1": {
+        "own_threshold": {
+          "ap": 0.0428,
+          "auc": 0.6129,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.05455,
+          "accuracy": 0.7514,
+          "precision": 0.0362,
+          "recall": 0.4328,
+          "f1": 0.0669,
+          "specificity": 0.7581,
+          "balanced_accuracy": 0.5955,
+          "mcc": 0.063,
+          "false_positive_rate": 0.2419,
+          "npv": 0.9845,
+          "confusion_matrix": {
+            "tn": 4836,
+            "fp": 1543,
+            "fn": 76,
+            "tp": 58
+          },
+          "brier": 0.02535,
+          "brier_skill_vs_prevalence": -0.2579,
+          "ece": 0.03508,
+          "flagged": 1601
+        },
+        "mode_high_confidence": {
+          "ap": 0.0428,
+          "auc": 0.6129,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.06206,
+          "accuracy": 0.7797,
+          "precision": 0.0377,
+          "recall": 0.3955,
+          "f1": 0.0688,
+          "specificity": 0.7877,
+          "balanced_accuracy": 0.5916,
+          "mcc": 0.0632,
+          "false_positive_rate": 0.2123,
+          "npv": 0.9841,
+          "confusion_matrix": {
+            "tn": 5025,
+            "fp": 1354,
+            "fn": 81,
+            "tp": 53
+          },
+          "brier": 0.02535,
+          "brier_skill_vs_prevalence": -0.2579,
+          "ece": 0.03508,
+          "flagged": 1407
+        },
+        "mode_high_sensitivity": {
+          "ap": 0.0428,
+          "auc": 0.6129,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.01501,
+          "accuracy": 0.2036,
+          "precision": 0.0225,
+          "recall": 0.8881,
+          "f1": 0.0439,
+          "specificity": 0.1892,
+          "balanced_accuracy": 0.5386,
+          "mcc": 0.0281,
+          "false_positive_rate": 0.8108,
+          "npv": 0.9877,
+          "confusion_matrix": {
+            "tn": 1207,
+            "fp": 5172,
+            "fn": 15,
+            "tp": 119
+          },
+          "brier": 0.02535,
+          "brier_skill_vs_prevalence": -0.2579,
+          "ece": 0.03508,
+          "flagged": 5291
+        }
+      },
+      "false_positive_analysis": {
+        "candidate_v4_balanced": {
+          "threshold": 0.03388,
+          "false_positives": 131,
+          "true_negatives": 6248,
+          "true_positives": 3,
+          "median_features": {
+            "false_positive": {
+              "xch4_ppb": 1952.123,
+              "local_enhancement_ppb": 1.124,
+              "spatial_deviation_ppb": 3.605,
+              "temporal_delta_ppb": -18.62,
+              "uncertainty_ppb": 1.916,
+              "aod": 0.033,
+              "n_valid_retrievals": 23.0,
+              "neighbour_std_ppb": 3.451,
+              "wind_speed_ms": 1.75,
+              "relative_humidity_pct": 53.893
+            },
+            "true_negative": {
+              "xch4_ppb": 1945.221,
+              "local_enhancement_ppb": -0.028,
+              "spatial_deviation_ppb": 1.616,
+              "temporal_delta_ppb": -6.524,
+              "uncertainty_ppb": 1.87,
+              "aod": 0.061,
+              "n_valid_retrievals": 11.0,
+              "neighbour_std_ppb": 4.514,
+              "wind_speed_ms": 1.007,
+              "relative_humidity_pct": 54.126
+            },
+            "true_positive": {
+              "xch4_ppb": 1967.837,
+              "local_enhancement_ppb": 7.473,
+              "spatial_deviation_ppb": 19.95,
+              "temporal_delta_ppb": -24.286,
+              "uncertainty_ppb": 2.843,
+              "aod": 0.04,
+              "n_valid_retrievals": 25.0,
+              "neighbour_std_ppb": 5.325,
+              "wind_speed_ms": 1.619,
+              "relative_humidity_pct": 62.603
+            }
+          },
+          "candidate_reasons": {
+            "cell_was_a_plume_site_in_development (site memory)": {
+              "n": 157,
+              "share_of_false_positives": 0.0305,
+              "false_positive_rate_within": 0.0909
+            },
+            "low_observation_density (n_valid_retrievals < 25th pct)": {
+              "n": 1566,
+              "share_of_false_positives": 0.0076,
+              "false_positive_rate_within": 0.0007
+            },
+            "no_local_enhancement (local_enhancement <= 0)": {
+              "n": 3228,
+              "share_of_false_positives": 0.3511,
+              "false_positive_rate_within": 0.0145
+            },
+            "high_aod (> 0.1)": {
+              "n": 1719,
+              "share_of_false_positives": 0.0,
+              "false_positive_rate_within": 0.0
+            },
+            "high_neighbour_variability (neighbour_std > 10 ppb)": {
+              "n": 716,
+              "share_of_false_positives": 0.1527,
+              "false_positive_rate_within": 0.0287
+            }
+          },
+          "top_blocks": {
+            "11_43": 33,
+            "11_34": 32,
+            "11_35": 16,
+            "11_44": 11,
+            "12_35": 7,
+            "12_44": 7,
+            "12_34": 5,
+            "9_36": 4
+          },
+          "by_month": {
+            "2026-01": 68,
+            "2026-02": 53,
+            "2026-10": 10
+          },
+          "note": "A false positive here is a cell-month EMIT observed adequately without a catalogued plume. EMIT can miss diffuse or sub-detection-limit emissions, so some may be real enhancements; none is proven clean."
+        },
+        "active_v2_0_1_own_threshold": {
+          "threshold": 0.05455,
+          "false_positives": 1543,
+          "true_negatives": 4836,
+          "true_positives": 58,
+          "median_features": {
+            "false_positive": {
+              "xch4_ppb": 1951.384,
+              "local_enhancement_ppb": 1.123,
+              "spatial_deviation_ppb": 4.871,
+              "temporal_delta_ppb": -7.396,
+              "uncertainty_ppb": 1.904,
+              "aod": 0.04,
+              "n_valid_retrievals": 16.0,
+              "neighbour_std_ppb": 4.904,
+              "wind_speed_ms": 1.034,
+              "relative_humidity_pct": 53.907
+            },
+            "true_negative": {
+              "xch4_ppb": 1942.037,
+              "local_enhancement_ppb": -0.426,
+              "spatial_deviation_ppb": 0.174,
+              "temporal_delta_ppb": -6.587,
+              "uncertainty_ppb": 1.847,
+              "aod": 0.07,
+              "n_valid_retrievals": 10.0,
+              "neighbour_std_ppb": 4.308,
+              "wind_speed_ms": 1.018,
+              "relative_humidity_pct": 54.245
+            },
+            "true_positive": {
+              "xch4_ppb": 1950.914,
+              "local_enhancement_ppb": 3.003,
+              "spatial_deviation_ppb": 6.25,
+              "temporal_delta_ppb": -9.408,
+              "uncertainty_ppb": 1.869,
+              "aod": 0.047,
+              "n_valid_retrievals": 19.0,
+              "neighbour_std_ppb": 5.615,
+              "wind_speed_ms": 1.226,
+              "relative_humidity_pct": 58.782
+            }
+          },
+          "candidate_reasons": {
+            "cell_was_a_plume_site_in_development (site memory)": {
+              "n": 157,
+              "share_of_false_positives": 0.0104,
+              "false_positive_rate_within": 0.3636
+            },
+            "low_observation_density (n_valid_retrievals < 25th pct)": {
+              "n": 1566,
+              "share_of_false_positives": 0.0946,
+              "false_positive_rate_within": 0.0955
+            },
+            "no_local_enhancement (local_enhancement <= 0)": {
+              "n": 3228,
+              "share_of_false_positives": 0.3876,
+              "false_positive_rate_within": 0.1879
+            },
+            "high_aod (> 0.1)": {
+              "n": 1719,
+              "share_of_false_positives": 0.0836,
+              "false_positive_rate_within": 0.0763
+            },
+            "high_neighbour_variability (neighbour_std > 10 ppb)": {
+              "n": 716,
+              "share_of_false_positives": 0.0538,
+              "false_positive_rate_within": 0.1191
+            }
+          },
+          "top_blocks": {
+            "9_39": 77,
+            "12_42": 60,
+            "11_35": 56,
+            "11_43": 55,
+            "5_39": 52,
+            "13_39": 52,
+            "14_38": 46,
+            "12_43": 42
+          },
+          "by_month": {
+            "2026-01": 362,
+            "2026-02": 526,
+            "2026-03": 216,
+            "2026-04": 63,
+            "2026-05": 61,
+            "2026-06": 40,
+            "2026-07": 11,
+            "2026-08": 1,
+            "2026-09": 2,
+            "2026-10": 261
+          },
+          "note": "A false positive here is a cell-month EMIT observed adequately without a catalogued plume. EMIT can miss diffuse or sub-detection-limit emissions, so some may be real enhancements; none is proven clean."
+        }
+      },
+      "fusion_rules": {
+        "measured_enhancement_alone": {
+          "ap": 0.0213,
+          "auc": 0.5157,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.5,
+          "accuracy": 0.7884,
+          "precision": 0.0237,
+          "recall": 0.2313,
+          "f1": 0.0431,
+          "specificity": 0.8001,
+          "balanced_accuracy": 0.5157,
+          "mcc": 0.0112,
+          "false_positive_rate": 0.1999,
+          "npv": 0.9802,
+          "confusion_matrix": {
+            "tn": 5104,
+            "fp": 1275,
+            "fn": 103,
+            "tp": 31
+          },
+          "brier": 0.21158,
+          "brier_skill_vs_prevalence": -9.4996,
+          "ece": 0.21158,
+          "flagged": 1306
+        },
+        "candidate_balanced_AND_measured": {
+          "ap": 0.0208,
+          "auc": 0.5024,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.5,
+          "accuracy": 0.977,
+          "precision": 0.0556,
+          "recall": 0.0075,
+          "f1": 0.0132,
+          "specificity": 0.9973,
+          "balanced_accuracy": 0.5024,
+          "mcc": 0.013,
+          "false_positive_rate": 0.0027,
+          "npv": 0.9795,
+          "confusion_matrix": {
+            "tn": 6362,
+            "fp": 17,
+            "fn": 133,
+            "tp": 1
+          },
+          "brier": 0.02303,
+          "brier_skill_vs_prevalence": -0.1429,
+          "ece": 0.01781,
+          "flagged": 18
+        },
+        "candidate_high_sensitivity_AND_measured": {
+          "ap": 0.0219,
+          "auc": 0.5253,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.5,
+          "accuracy": 0.8072,
+          "precision": 0.0262,
+          "recall": 0.2313,
+          "f1": 0.047,
+          "specificity": 0.8193,
+          "balanced_accuracy": 0.5253,
+          "mcc": 0.0186,
+          "false_positive_rate": 0.1807,
+          "npv": 0.9807,
+          "confusion_matrix": {
+            "tn": 5226,
+            "fp": 1153,
+            "fn": 103,
+            "tp": 31
+          },
+          "brier": 0.19285,
+          "brier_skill_vs_prevalence": -8.57,
+          "ece": 0.19285,
+          "flagged": 1184
+        },
+        "active_own_threshold_AND_measured": {
+          "ap": 0.0222,
+          "auc": 0.5241,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057,
+          "threshold": 0.5,
+          "accuracy": 0.9122,
+          "precision": 0.034,
+          "recall": 0.1194,
+          "f1": 0.053,
+          "specificity": 0.9288,
+          "balanced_accuracy": 0.5241,
+          "mcc": 0.0265,
+          "false_positive_rate": 0.0712,
+          "npv": 0.9805,
+          "confusion_matrix": {
+            "tn": 5925,
+            "fp": 454,
+            "fn": 118,
+            "tp": 16
+          },
+          "brier": 0.08782,
+          "brier_skill_vs_prevalence": -3.3583,
+          "ece": 0.05159,
+          "flagged": 470
+        },
+        "rule": "flag only when the model is positive AND hist12_deviation >= 2 x uncertainty AND local_enhancement > 0"
+      },
+      "threshold_sensitivity": {
+        "candidate_v4": [
+          {
+            "top_share": 0.5,
+            "threshold": 0.01116,
+            "precision": 0.0288,
+            "recall": 0.7015,
+            "f1": 0.0554,
+            "false_positive_rate": 0.4966,
+            "flagged": 3262
+          },
+          {
+            "top_share": 0.25,
+            "threshold": 0.01242,
+            "precision": 0.0288,
+            "recall": 0.3507,
+            "f1": 0.0533,
+            "false_positive_rate": 0.2482,
+            "flagged": 1630
+          },
+          {
+            "top_share": 0.1,
+            "threshold": 0.01726,
+            "precision": 0.0276,
+            "recall": 0.1343,
+            "f1": 0.0458,
+            "false_positive_rate": 0.0994,
+            "flagged": 652
+          },
+          {
+            "top_share": 0.05,
+            "threshold": 0.02442,
+            "precision": 0.0276,
+            "recall": 0.0672,
+            "f1": 0.0391,
+            "false_positive_rate": 0.0497,
+            "flagged": 326
+          },
+          {
+            "top_share": 0.02,
+            "threshold": 0.03411,
+            "precision": 0.0229,
+            "recall": 0.0224,
+            "f1": 0.0226,
+            "false_positive_rate": 0.0201,
+            "flagged": 131
+          },
+          {
+            "top_share": 0.01,
+            "threshold": 0.04421,
+            "precision": 0.0455,
+            "recall": 0.0224,
+            "f1": 0.03,
+            "false_positive_rate": 0.0099,
+            "flagged": 66
+          }
+        ],
+        "active_v2_0_1": [
+          {
+            "top_share": 0.5,
+            "threshold": 0.02481,
+            "precision": 0.0252,
+            "recall": 0.6119,
+            "f1": 0.0484,
+            "false_positive_rate": 0.4977,
+            "flagged": 3257
+          },
+          {
+            "top_share": 0.25,
+            "threshold": 0.05322,
+            "precision": 0.0356,
+            "recall": 0.4328,
+            "f1": 0.0658,
+            "false_positive_rate": 0.2463,
+            "flagged": 1629
+          },
+          {
+            "top_share": 0.1,
+            "threshold": 0.13265,
+            "precision": 0.0475,
+            "recall": 0.2313,
+            "f1": 0.0789,
+            "false_positive_rate": 0.0974,
+            "flagged": 652
+          },
+          {
+            "top_share": 0.05,
+            "threshold": 0.22316,
+            "precision": 0.0613,
+            "recall": 0.1493,
+            "f1": 0.087,
+            "false_positive_rate": 0.048,
+            "flagged": 326
+          },
+          {
+            "top_share": 0.02,
+            "threshold": 0.34143,
+            "precision": 0.0611,
+            "recall": 0.0597,
+            "f1": 0.0604,
+            "false_positive_rate": 0.0193,
+            "flagged": 131
+          },
+          {
+            "top_share": 0.01,
+            "threshold": 0.39371,
+            "precision": 0.0606,
+            "recall": 0.0299,
+            "f1": 0.04,
+            "false_positive_rate": 0.0097,
+            "flagged": 66
+          }
+        ]
+      },
+      "rankings": {
+        "candidate_v4": {
+          "ap": 0.0436,
+          "auc": 0.6233,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "active_v2_0_1": {
+          "ap": 0.0428,
+          "auc": 0.6129,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "candidate_v3_0_0_hgb": {
+          "ap": 0.0316,
+          "auc": 0.6369,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "isolation_forest_v1_0_0": {
+          "ap": 0.0231,
+          "auc": 0.4989,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "single_feature:local_enhancement_ppb": {
+          "ap": 0.034,
+          "auc": 0.6188,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "single_feature:spatial_deviation_ppb": {
+          "ap": 0.0301,
+          "auc": 0.5986,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "single_feature:xch4_ppb": {
+          "ap": 0.024,
+          "auc": 0.5688,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        },
+        "random": {
+          "ap": 0.0206,
+          "auc": 0.5
+        },
+        "coordinates_only_diagnostic": {
+          "ap": 0.7,
+          "auc": 0.9272,
+          "n": 6513,
+          "pos": 134,
+          "prevalence": 0.02057
+        }
+      },
+      "new_sites_only": {
+        "candidate_v4": {
+          "ap": 0.0038,
+          "auc": 0.5575,
+          "n": 6400,
+          "pos": 21,
+          "prevalence": 0.00328
+        },
+        "active_v2_0_1": {
+          "ap": 0.0037,
+          "auc": 0.5422,
+          "n": 6400,
+          "pos": 21,
+          "prevalence": 0.00328
+        }
+      },
+      "bootstrap_ci95": {
+        "candidate_v4:ap": [
+          0.0204,
+          0.0734
+        ],
+        "candidate_v4:auc": [
+          0.5762,
+          0.6687
+        ],
+        "active_v2_0_1:ap": [
+          0.0243,
+          0.0809
+        ],
+        "active_v2_0_1:auc": [
+          0.5518,
+          0.672
+        ],
+        "candidate_v4-active_v2_0_1:ap_diff": [
+          -0.0181,
+          0.0161
+        ],
+        "candidate_v4-active_v2_0_1:auc_diff": [
+          -0.0421,
+          0.056
+        ]
+      },
+      "subgroups": {
+        "survey_positives_only": {
+          "ap": 0.0493,
+          "auc": 0.6102,
+          "n": 6433,
+          "pos": 54,
+          "prevalence": 0.00839
+        },
+        "by_month_candidate_auc": {
+          "2026-01": 0.587,
+          "2026-02": 0.523,
+          "2026-03": 0.6711,
+          "2026-04": 0.7113,
+          "2026-05": 0.6605,
+          "2026-06": 0.5119,
+          "2026-07": 0.7905,
+          "2026-08": 0.75,
+          "2026-09": 0.5528,
+          "2026-10": 0.7308
+        }
+      }
+    },
+    "holdout_2025h2_v4_labels": {
+      "rows": 2744,
+      "positives": 86,
+      "positive_cells": 42,
+      "prevalence": 0.03134,
+      "positives_in_cells_never_positive_in_development": 10,
+      "candidate_v4": {
+        "balanced_max_f1": {
+          "ap": 0.0736,
+          "auc": 0.637,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.03388,
+          "accuracy": 0.9541,
+          "precision": 0.0833,
+          "recall": 0.0465,
+          "f1": 0.0597,
+          "specificity": 0.9834,
+          "balanced_accuracy": 0.515,
+          "mcc": 0.0398,
+          "false_positive_rate": 0.0166,
+          "npv": 0.9696,
+          "confusion_matrix": {
+            "tn": 2614,
+            "fp": 44,
+            "fn": 82,
+            "tp": 4
+          },
+          "brier": 0.03039,
+          "brier_skill_vs_prevalence": -0.001,
+          "ece": 0.0188,
+          "flagged": 48
+        },
+        "high_confidence": {
+          "ap": 0.0736,
+          "auc": 0.637,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.01594,
+          "accuracy": 0.8298,
+          "precision": 0.0661,
+          "recall": 0.3372,
+          "f1": 0.1105,
+          "specificity": 0.8457,
+          "balanced_accuracy": 0.5915,
+          "mcc": 0.087,
+          "false_positive_rate": 0.1543,
+          "npv": 0.9753,
+          "confusion_matrix": {
+            "tn": 2248,
+            "fp": 410,
+            "fn": 57,
+            "tp": 29
+          },
+          "brier": 0.03039,
+          "brier_skill_vs_prevalence": -0.001,
+          "ece": 0.0188,
+          "flagged": 439
+        },
+        "high_sensitivity": {
+          "ap": 0.0736,
+          "auc": 0.637,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.01049,
+          "accuracy": 0.2161,
+          "precision": 0.0339,
+          "recall": 0.8721,
+          "f1": 0.0652,
+          "specificity": 0.1949,
+          "balanced_accuracy": 0.5335,
+          "mcc": 0.0296,
+          "false_positive_rate": 0.8051,
+          "npv": 0.9792,
+          "confusion_matrix": {
+            "tn": 518,
+            "fp": 2140,
+            "fn": 11,
+            "tp": 75
+          },
+          "brier": 0.03039,
+          "brier_skill_vs_prevalence": -0.001,
+          "ece": 0.0188,
+          "flagged": 2215
+        }
+      },
+      "active_v2_0_1": {
+        "own_threshold": {
+          "ap": 0.0523,
+          "auc": 0.6326,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.05455,
+          "accuracy": 0.777,
+          "precision": 0.0466,
+          "recall": 0.314,
+          "f1": 0.0811,
+          "specificity": 0.7919,
+          "balanced_accuracy": 0.553,
+          "mcc": 0.0452,
+          "false_positive_rate": 0.2081,
+          "npv": 0.9727,
+          "confusion_matrix": {
+            "tn": 2105,
+            "fp": 553,
+            "fn": 59,
+            "tp": 27
+          },
+          "brier": 0.03344,
+          "brier_skill_vs_prevalence": -0.1016,
+          "ece": 0.02739,
+          "flagged": 580
+        },
+        "mode_high_confidence": {
+          "ap": 0.0523,
+          "auc": 0.6326,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.06206,
+          "accuracy": 0.7966,
+          "precision": 0.0496,
+          "recall": 0.3023,
+          "f1": 0.0852,
+          "specificity": 0.8126,
+          "balanced_accuracy": 0.5575,
+          "mcc": 0.051,
+          "false_positive_rate": 0.1874,
+          "npv": 0.973,
+          "confusion_matrix": {
+            "tn": 2160,
+            "fp": 498,
+            "fn": 60,
+            "tp": 26
+          },
+          "brier": 0.03344,
+          "brier_skill_vs_prevalence": -0.1016,
+          "ece": 0.02739,
+          "flagged": 524
+        },
+        "mode_high_sensitivity": {
+          "ap": 0.0523,
+          "auc": 0.6326,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.01501,
+          "accuracy": 0.3965,
+          "precision": 0.0393,
+          "recall": 0.7791,
+          "f1": 0.0749,
+          "specificity": 0.3841,
+          "balanced_accuracy": 0.5816,
+          "mcc": 0.0586,
+          "false_positive_rate": 0.6159,
+          "npv": 0.9817,
+          "confusion_matrix": {
+            "tn": 1021,
+            "fp": 1637,
+            "fn": 19,
+            "tp": 67
+          },
+          "brier": 0.03344,
+          "brier_skill_vs_prevalence": -0.1016,
+          "ece": 0.02739,
+          "flagged": 1704
+        }
+      },
+      "false_positive_analysis": {
+        "candidate_v4_balanced": {
+          "threshold": 0.03388,
+          "false_positives": 44,
+          "true_negatives": 2614,
+          "true_positives": 4,
+          "median_features": {
+            "false_positive": {
+              "xch4_ppb": 1965.934,
+              "local_enhancement_ppb": 1.369,
+              "spatial_deviation_ppb": 10.587,
+              "temporal_delta_ppb": -9.126,
+              "uncertainty_ppb": 1.915,
+              "aod": 0.032,
+              "n_valid_retrievals": 22.5,
+              "neighbour_std_ppb": 3.547,
+              "wind_speed_ms": 1.555,
+              "relative_humidity_pct": 67.915
+            },
+            "true_negative": {
+              "xch4_ppb": 1964.175,
+              "local_enhancement_ppb": 0.119,
+              "spatial_deviation_ppb": 1.806,
+              "temporal_delta_ppb": 10.905,
+              "uncertainty_ppb": 2.335,
+              "aod": 0.036,
+              "n_valid_retrievals": 12.0,
+              "neighbour_std_ppb": 5.087,
+              "wind_speed_ms": 0.908,
+              "relative_humidity_pct": 70.752
+            },
+            "true_positive": {
+              "xch4_ppb": 1974.418,
+              "local_enhancement_ppb": 2.773,
+              "spatial_deviation_ppb": 14.395,
+              "temporal_delta_ppb": -5.316,
+              "uncertainty_ppb": 2.047,
+              "aod": 0.04,
+              "n_valid_retrievals": 24.5,
+              "neighbour_std_ppb": 6.166,
+              "wind_speed_ms": 1.926,
+              "relative_humidity_pct": 58.785
+            }
+          },
+          "candidate_reasons": {
+            "cell_was_a_plume_site_in_development (site memory)": {
+              "n": 83,
+              "share_of_false_positives": 0.0,
+              "false_positive_rate_within": 0.0
+            },
+            "low_observation_density (n_valid_retrievals < 25th pct)": {
+              "n": 680,
+              "share_of_false_positives": 0.0,
+              "false_positive_rate_within": 0.0
+            },
+            "no_local_enhancement (local_enhancement <= 0)": {
+              "n": 1325,
+              "share_of_false_positives": 0.3636,
+              "false_positive_rate_within": 0.0124
+            },
+            "high_aod (> 0.1)": {
+              "n": 130,
+              "share_of_false_positives": 0.0,
+              "false_positive_rate_within": 0.0
+            },
+            "high_neighbour_variability (neighbour_std > 10 ppb)": {
+              "n": 538,
+              "share_of_false_positives": 0.0455,
+              "false_positive_rate_within": 0.0039
+            }
+          },
+          "top_blocks": {
+            "10_42": 6,
+            "12_40": 6,
+            "14_39": 5,
+            "11_42": 5,
+            "14_36": 3,
+            "10_43": 3,
+            "10_39": 3,
+            "14_38": 2
+          },
+          "by_month": {
+            "2025-11": 10,
+            "2025-12": 34
+          },
+          "note": "A false positive here is a cell-month EMIT observed adequately without a catalogued plume. EMIT can miss diffuse or sub-detection-limit emissions, so some may be real enhancements; none is proven clean."
+        },
+        "active_v2_0_1_own_threshold": {
+          "threshold": 0.05455,
+          "false_positives": 553,
+          "true_negatives": 2105,
+          "true_positives": 27,
+          "median_features": {
+            "false_positive": {
+              "xch4_ppb": 1965.21,
+              "local_enhancement_ppb": 1.028,
+              "spatial_deviation_ppb": 7.202,
+              "temporal_delta_ppb": -3.998,
+              "uncertainty_ppb": 2.037,
+              "aod": 0.036,
+              "n_valid_retrievals": 18.0,
+              "neighbour_std_ppb": 4.826,
+              "wind_speed_ms": 1.134,
+              "relative_humidity_pct": 68.701
+            },
+            "true_negative": {
+              "xch4_ppb": 1963.717,
+              "local_enhancement_ppb": -0.078,
+              "spatial_deviation_ppb": 0.348,
+              "temporal_delta_ppb": 15.692,
+              "uncertainty_ppb": 2.475,
+              "aod": 0.036,
+              "n_valid_retrievals": 10.0,
+              "neighbour_std_ppb": 5.14,
+              "wind_speed_ms": 0.873,
+              "relative_humidity_pct": 71.967
+            },
+            "true_positive": {
+              "xch4_ppb": 1952.816,
+              "local_enhancement_ppb": 1.493,
+              "spatial_deviation_ppb": 2.027,
+              "temporal_delta_ppb": -26.603,
+              "uncertainty_ppb": 2.238,
+              "aod": 0.033,
+              "n_valid_retrievals": 20.0,
+              "neighbour_std_ppb": 7.572,
+              "wind_speed_ms": 1.01,
+              "relative_humidity_pct": 71.698
+            }
+          },
+          "candidate_reasons": {
+            "cell_was_a_plume_site_in_development (site memory)": {
+              "n": 83,
+              "share_of_false_positives": 0.0054,
+              "false_positive_rate_within": 0.4286
+            },
+            "low_observation_density (n_valid_retrievals < 25th pct)": {
+              "n": 680,
+              "share_of_false_positives": 0.0488,
+              "false_positive_rate_within": 0.0402
+            },
+            "no_local_enhancement (local_enhancement <= 0)": {
+              "n": 1325,
+              "share_of_false_positives": 0.3834,
+              "false_positive_rate_within": 0.1643
+            },
+            "high_aod (> 0.1)": {
+              "n": 130,
+              "share_of_false_positives": 0.0018,
+              "false_positive_rate_within": 0.0078
+            },
+            "high_neighbour_variability (neighbour_std > 10 ppb)": {
+              "n": 538,
+              "share_of_false_positives": 0.0995,
+              "false_positive_rate_within": 0.106
+            }
+          },
+          "top_blocks": {
+            "15_37": 50,
+            "14_39": 30,
+            "11_36": 29,
+            "6_39": 28,
+            "13_38": 27,
+            "7_39": 22,
+            "10_42": 22,
+            "12_43": 22
+          },
+          "by_month": {
+            "2025-09": 3,
+            "2025-10": 154,
+            "2025-11": 138,
+            "2025-12": 258
+          },
+          "note": "A false positive here is a cell-month EMIT observed adequately without a catalogued plume. EMIT can miss diffuse or sub-detection-limit emissions, so some may be real enhancements; none is proven clean."
+        }
+      },
+      "fusion_rules": {
+        "measured_enhancement_alone": {
+          "ap": 0.0308,
+          "auc": 0.4898,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.5,
+          "accuracy": 0.5674,
+          "precision": 0.0299,
+          "recall": 0.407,
+          "f1": 0.0557,
+          "specificity": 0.5726,
+          "balanced_accuracy": 0.4898,
+          "mcc": -0.0072,
+          "false_positive_rate": 0.4274,
+          "npv": 0.9676,
+          "confusion_matrix": {
+            "tn": 1522,
+            "fp": 1136,
+            "fn": 51,
+            "tp": 35
+          },
+          "brier": 0.43258,
+          "brier_skill_vs_prevalence": -13.2489,
+          "ece": 0.43258,
+          "flagged": 1171
+        },
+        "candidate_balanced_AND_measured": {
+          "ap": 0.035,
+          "auc": 0.5139,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.5,
+          "accuracy": 0.9628,
+          "precision": 0.1364,
+          "recall": 0.0349,
+          "f1": 0.0556,
+          "specificity": 0.9929,
+          "balanced_accuracy": 0.5139,
+          "mcc": 0.0542,
+          "false_positive_rate": 0.0071,
+          "npv": 0.9695,
+          "confusion_matrix": {
+            "tn": 2639,
+            "fp": 19,
+            "fn": 83,
+            "tp": 3
+          },
+          "brier": 0.03717,
+          "brier_skill_vs_prevalence": -0.2244,
+          "ece": 0.02332,
+          "flagged": 22
+        },
+        "candidate_high_sensitivity_AND_measured": {
+          "ap": 0.0312,
+          "auc": 0.4981,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.5,
+          "accuracy": 0.6053,
+          "precision": 0.031,
+          "recall": 0.3837,
+          "f1": 0.0574,
+          "specificity": 0.6125,
+          "balanced_accuracy": 0.4981,
+          "mcc": -0.0014,
+          "false_positive_rate": 0.3875,
+          "npv": 0.9685,
+          "confusion_matrix": {
+            "tn": 1628,
+            "fp": 1030,
+            "fn": 53,
+            "tp": 33
+          },
+          "brier": 0.39468,
+          "brier_skill_vs_prevalence": -12.0005,
+          "ece": 0.39468,
+          "flagged": 1063
+        },
+        "active_own_threshold_AND_measured": {
+          "ap": 0.0319,
+          "auc": 0.5083,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134,
+          "threshold": 0.5,
+          "accuracy": 0.8648,
+          "precision": 0.0358,
+          "recall": 0.1279,
+          "f1": 0.056,
+          "specificity": 0.8886,
+          "balanced_accuracy": 0.5083,
+          "mcc": 0.0091,
+          "false_positive_rate": 0.1114,
+          "npv": 0.9692,
+          "confusion_matrix": {
+            "tn": 2362,
+            "fp": 296,
+            "fn": 75,
+            "tp": 11
+          },
+          "brier": 0.1352,
+          "brier_skill_vs_prevalence": -3.4535,
+          "ece": 0.1352,
+          "flagged": 307
+        },
+        "rule": "flag only when the model is positive AND hist12_deviation >= 2 x uncertainty AND local_enhancement > 0"
+      },
+      "threshold_sensitivity": {
+        "candidate_v4": [
+          {
+            "top_share": 0.5,
+            "threshold": 0.0116,
+            "precision": 0.04,
+            "recall": 0.6744,
+            "f1": 0.0756,
+            "false_positive_rate": 0.5233,
+            "flagged": 1449
+          },
+          {
+            "top_share": 0.25,
+            "threshold": 0.01297,
+            "precision": 0.0583,
+            "recall": 0.4651,
+            "f1": 0.1036,
+            "false_positive_rate": 0.243,
+            "flagged": 686
+          },
+          {
+            "top_share": 0.1,
+            "threshold": 0.02074,
+            "precision": 0.0655,
+            "recall": 0.2093,
+            "f1": 0.0997,
+            "false_positive_rate": 0.0967,
+            "flagged": 275
+          },
+          {
+            "top_share": 0.05,
+            "threshold": 0.02682,
+            "precision": 0.0797,
+            "recall": 0.1279,
+            "f1": 0.0982,
+            "false_positive_rate": 0.0478,
+            "flagged": 138
+          },
+          {
+            "top_share": 0.02,
+            "threshold": 0.03238,
+            "precision": 0.0727,
+            "recall": 0.0465,
+            "f1": 0.0567,
+            "false_positive_rate": 0.0192,
+            "flagged": 55
+          },
+          {
+            "top_share": 0.01,
+            "threshold": 0.04627,
+            "precision": 0.1034,
+            "recall": 0.0349,
+            "f1": 0.0522,
+            "false_positive_rate": 0.0098,
+            "flagged": 29
+          }
+        ],
+        "active_v2_0_1": [
+          {
+            "top_share": 0.5,
+            "threshold": 0.01815,
+            "precision": 0.0408,
+            "recall": 0.6512,
+            "f1": 0.0768,
+            "false_positive_rate": 0.4951,
+            "flagged": 1372
+          },
+          {
+            "top_share": 0.25,
+            "threshold": 0.04419,
+            "precision": 0.0466,
+            "recall": 0.3721,
+            "f1": 0.0829,
+            "false_positive_rate": 0.246,
+            "flagged": 686
+          },
+          {
+            "top_share": 0.1,
+            "threshold": 0.12079,
+            "precision": 0.0582,
+            "recall": 0.186,
+            "f1": 0.0886,
+            "false_positive_rate": 0.0974,
+            "flagged": 275
+          },
+          {
+            "top_share": 0.05,
+            "threshold": 0.19476,
+            "precision": 0.0725,
+            "recall": 0.1163,
+            "f1": 0.0893,
+            "false_positive_rate": 0.0482,
+            "flagged": 138
+          },
+          {
+            "top_share": 0.02,
+            "threshold": 0.30004,
+            "precision": 0.1091,
+            "recall": 0.0698,
+            "f1": 0.0851,
+            "false_positive_rate": 0.0184,
+            "flagged": 55
+          },
+          {
+            "top_share": 0.01,
+            "threshold": 0.34215,
+            "precision": 0.0357,
+            "recall": 0.0116,
+            "f1": 0.0175,
+            "false_positive_rate": 0.0102,
+            "flagged": 28
+          }
+        ]
+      },
+      "rankings": {
+        "candidate_v4": {
+          "ap": 0.0736,
+          "auc": 0.637,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "active_v2_0_1": {
+          "ap": 0.0523,
+          "auc": 0.6326,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "candidate_v3_0_0_hgb": {
+          "ap": 0.0423,
+          "auc": 0.5733,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "isolation_forest_v1_0_0": {
+          "ap": 0.0262,
+          "auc": 0.4354,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "single_feature:local_enhancement_ppb": {
+          "ap": 0.0415,
+          "auc": 0.5853,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "single_feature:spatial_deviation_ppb": {
+          "ap": 0.0314,
+          "auc": 0.5197,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "single_feature:xch4_ppb": {
+          "ap": 0.0307,
+          "auc": 0.497,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        },
+        "random": {
+          "ap": 0.0313,
+          "auc": 0.5
+        },
+        "coordinates_only_diagnostic": {
+          "ap": 0.8959,
+          "auc": 0.9419,
+          "n": 2744,
+          "pos": 86,
+          "prevalence": 0.03134
+        }
+      },
+      "new_sites_only": {
+        "candidate_v4": {
+          "ap": 0.0099,
+          "auc": 0.6335,
+          "n": 2668,
+          "pos": 10,
+          "prevalence": 0.00375
+        },
+        "active_v2_0_1": {
+          "ap": 0.0157,
+          "auc": 0.7458,
+          "n": 2668,
+          "pos": 10,
+          "prevalence": 0.00375
+        }
+      },
+      "bootstrap_ci95": {
+        "candidate_v4:ap": [
+          0.0427,
+          0.1183
+        ],
+        "candidate_v4:auc": [
+          0.5734,
+          0.7013
+        ],
+        "active_v2_0_1:ap": [
+          0.0331,
+          0.0855
+        ],
+        "active_v2_0_1:auc": [
+          0.5778,
+          0.6804
+        ],
+        "candidate_v4-active_v2_0_1:ap_diff": [
+          -0.01,
+          0.0574
+        ],
+        "candidate_v4-active_v2_0_1:auc_diff": [
+          -0.0626,
+          0.0685
+        ]
+      }
+    },
+    "holdout_2025h2_v2_labels": {
+      "rows": 2883,
+      "positives": 86,
+      "positive_cells": 42,
+      "prevalence": 0.02983,
+      "positives_in_cells_never_positive_in_development": 10,
+      "candidate_v4": {
+        "balanced_max_f1": {
+          "ap": 0.0703,
+          "auc": 0.6347,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.03388,
+          "accuracy": 0.9546,
+          "precision": 0.0755,
+          "recall": 0.0465,
+          "f1": 0.0576,
+          "specificity": 0.9825,
+          "balanced_accuracy": 0.5145,
+          "mcc": 0.0367,
+          "false_positive_rate": 0.0175,
+          "npv": 0.971,
+          "confusion_matrix": {
+            "tn": 2748,
+            "fp": 49,
+            "fn": 82,
+            "tp": 4
+          },
+          "brier": 0.02894,
+          "brier_skill_vs_prevalence": -0.0,
+          "ece": 0.01655,
+          "flagged": 53
+        },
+        "high_confidence": {
+          "ap": 0.0703,
+          "auc": 0.6347,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.01594,
+          "accuracy": 0.8273,
+          "precision": 0.0617,
+          "recall": 0.3372,
+          "f1": 0.1043,
+          "specificity": 0.8423,
+          "balanced_accuracy": 0.5898,
+          "mcc": 0.0827,
+          "false_positive_rate": 0.1577,
+          "npv": 0.9764,
+          "confusion_matrix": {
+            "tn": 2356,
+            "fp": 441,
+            "fn": 57,
+            "tp": 29
+          },
+          "brier": 0.02894,
+          "brier_skill_vs_prevalence": -0.0,
+          "ece": 0.01655,
+          "flagged": 470
+        },
+        "high_sensitivity": {
+          "ap": 0.0703,
+          "auc": 0.6347,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.01049,
+          "accuracy": 0.2137,
+          "precision": 0.0322,
+          "recall": 0.8721,
+          "f1": 0.0621,
+          "specificity": 0.1934,
+          "balanced_accuracy": 0.5328,
+          "mcc": 0.0283,
+          "false_positive_rate": 0.8066,
+          "npv": 0.9801,
+          "confusion_matrix": {
+            "tn": 541,
+            "fp": 2256,
+            "fn": 11,
+            "tp": 75
+          },
+          "brier": 0.02894,
+          "brier_skill_vs_prevalence": -0.0,
+          "ece": 0.01655,
+          "flagged": 2331
+        }
+      },
+      "active_v2_0_1": {
+        "own_threshold": {
+          "ap": 0.0473,
+          "auc": 0.6269,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.05455,
+          "accuracy": 0.77,
+          "precision": 0.0428,
+          "recall": 0.314,
+          "f1": 0.0753,
+          "specificity": 0.7841,
+          "balanced_accuracy": 0.549,
+          "mcc": 0.0403,
+          "false_positive_rate": 0.2159,
+          "npv": 0.9738,
+          "confusion_matrix": {
+            "tn": 2193,
+            "fp": 604,
+            "fn": 59,
+            "tp": 27
+          },
+          "brier": 0.03268,
+          "brier_skill_vs_prevalence": -0.1293,
+          "ece": 0.02853,
+          "flagged": 631
+        },
+        "mode_high_confidence": {
+          "ap": 0.0473,
+          "auc": 0.6269,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.06206,
+          "accuracy": 0.7908,
+          "precision": 0.0457,
+          "recall": 0.3023,
+          "f1": 0.0794,
+          "specificity": 0.8059,
+          "balanced_accuracy": 0.5541,
+          "mcc": 0.0462,
+          "false_positive_rate": 0.1941,
+          "npv": 0.9741,
+          "confusion_matrix": {
+            "tn": 2254,
+            "fp": 543,
+            "fn": 60,
+            "tp": 26
+          },
+          "brier": 0.03268,
+          "brier_skill_vs_prevalence": -0.1293,
+          "ece": 0.02853,
+          "flagged": 569
+        },
+        "mode_high_sensitivity": {
+          "ap": 0.0473,
+          "auc": 0.6269,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983,
+          "threshold": 0.01501,
+          "accuracy": 0.3902,
+          "precision": 0.0371,
+          "recall": 0.7791,
+          "f1": 0.0708,
+          "specificity": 0.3783,
+          "balanced_accuracy": 0.5787,
+          "mcc": 0.0553,
+          "false_positive_rate": 0.6217,
+          "npv": 0.9824,
+          "confusion_matrix": {
+            "tn": 1058,
+            "fp": 1739,
+            "fn": 19,
+            "tp": 67
+          },
+          "brier": 0.03268,
+          "brier_skill_vs_prevalence": -0.1293,
+          "ece": 0.02853,
+          "flagged": 1806
+        }
+      },
+      "rankings": {
+        "candidate_v4": {
+          "ap": 0.0703,
+          "auc": 0.6347,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "active_v2_0_1": {
+          "ap": 0.0473,
+          "auc": 0.6269,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "candidate_v3_0_0_hgb": {
+          "ap": 0.0402,
+          "auc": 0.5714,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "isolation_forest_v1_0_0": {
+          "ap": 0.0249,
+          "auc": 0.4354,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "single_feature:local_enhancement_ppb": {
+          "ap": 0.039,
+          "auc": 0.5821,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "single_feature:spatial_deviation_ppb": {
+          "ap": 0.03,
+          "auc": 0.5208,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "single_feature:xch4_ppb": {
+          "ap": 0.0293,
+          "auc": 0.4992,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        },
+        "random": {
+          "ap": 0.0298,
+          "auc": 0.5
+        },
+        "coordinates_only_diagnostic": {
+          "ap": 0.6818,
+          "auc": 0.9371,
+          "n": 2883,
+          "pos": 86,
+          "prevalence": 0.02983
+        }
+      },
+      "new_sites_only": {
+        "candidate_v4": {
+          "ap": 0.0092,
+          "auc": 0.6308,
+          "n": 2807,
+          "pos": 10,
+          "prevalence": 0.00356
+        },
+        "active_v2_0_1": {
+          "ap": 0.0131,
+          "auc": 0.7398,
+          "n": 2807,
+          "pos": 10,
+          "prevalence": 0.00356
+        }
+      },
+      "bootstrap_ci95": {
+        "candidate_v4:ap": [
+          0.0418,
+          0.1162
+        ],
+        "candidate_v4:auc": [
+          0.5708,
+          0.6948
+        ],
+        "active_v2_0_1:ap": [
+          0.0305,
+          0.077
+        ],
+        "active_v2_0_1:auc": [
+          0.5718,
+          0.6775
+        ],
+        "candidate_v4-active_v2_0_1:ap_diff": [
+          -0.0055,
+          0.0595
+        ],
+        "candidate_v4-active_v2_0_1:auc_diff": [
+          -0.058,
+          0.073
+        ]
+      }
+    }
+  },
+  "feature_importance_external_permutation_ap": [
+    {
+      "feature": "precipitation_m",
+      "ap_drop": 0.01349,
+      "sd": 0.00235
+    },
+    {
+      "feature": "xch4_ppb",
+      "ap_drop": 0.01236,
+      "sd": 0.00454
+    },
+    {
+      "feature": "wind_v_ms",
+      "ap_drop": 0.00645,
+      "sd": 0.00148
+    },
+    {
+      "feature": "temporal_delta_ppb",
+      "ap_drop": 0.00328,
+      "sd": 0.00088
+    },
+    {
+      "feature": "neighbour_std_ppb",
+      "ap_drop": 0.00318,
+      "sd": 0.00071
+    },
+    {
+      "feature": "local_enhancement_ppb",
+      "ap_drop": 0.00244,
+      "sd": 0.00051
+    },
+    {
+      "feature": "spatial_deviation_ppb",
+      "ap_drop": 0.00149,
+      "sd": 0.00115
+    },
+    {
+      "feature": "temperature_2m_k",
+      "ap_drop": 0.00111,
+      "sd": 0.00018
+    },
+    {
+      "feature": "wind_speed_ms",
+      "ap_drop": 0.00027,
+      "sd": 0.00016
+    },
+    {
+      "feature": "uncertainty_ppb",
+      "ap_drop": 0.0002,
+      "sd": 8e-05
+    },
+    {
+      "feature": "wind_u_ms",
+      "ap_drop": 0.00017,
+      "sd": 0.0003
+    },
+    {
+      "feature": "aod",
+      "ap_drop": 0.00014,
+      "sd": 3e-05
+    },
+    {
+      "feature": "neighbour_count",
+      "ap_drop": 0.0,
+      "sd": 0.0
+    },
+    {
+      "feature": "temporal_z",
+      "ap_drop": -3e-05,
+      "sd": 5e-05
+    }
+  ],
+  "feature_importance_native": [
+    {
+      "feature": "aod",
+      "share": 0.1175
+    },
+    {
+      "feature": "temperature_2m_k",
+      "share": 0.1164
+    },
+    {
+      "feature": "xch4_ppb",
+      "share": 0.103
+    },
+    {
+      "feature": "wind_u_ms",
+      "share": 0.1003
+    },
+    {
+      "feature": "precipitation_m",
+      "share": 0.0892
+    },
+    {
+      "feature": "neighbour_std_ppb",
+      "share": 0.0867
+    },
+    {
+      "feature": "wind_v_ms",
+      "share": 0.084
+    },
+    {
+      "feature": "local_enhancement_ppb",
+      "share": 0.0825
+    },
+    {
+      "feature": "spatial_deviation_ppb",
+      "share": 0.0626
+    },
+    {
+      "feature": "temporal_delta_ppb",
+      "share": 0.0616
+    },
+    {
+      "feature": "wind_speed_ms",
+      "share": 0.0378
+    },
+    {
+      "feature": "temporal_z",
+      "share": 0.0358
+    },
+    {
+      "feature": "uncertainty_ppb",
+      "share": 0.0226
+    },
+    {
+      "feature": "neighbour_count",
+      "share": 0.0
+    }
+  ],
+  "promotion": {
+    "checks": {
+      "external_pr_auc_gain_ci_above_zero": false,
+      "external_roc_auc_ge_0.65": false,
+      "external_precision_and_recall_improved": false,
+      "spatial_cv_meets_v2_criteria": false,
+      "temporal_generalisation_improved": false,
+      "calibration_reliable": true,
+      "sufficient_independent_positives": true,
+      "features_computable_live": true
+    },
+    "all_passed": false,
+    "eligible_for_promotion": false,
+    "decision": "Gate NOT passed: v2.0.1 stays ACTIVE; the v4 model is registered as EXPERIMENTAL for the record.",
+    "failed": [
+      "external_pr_auc_gain_ci_above_zero",
+      "external_roc_auc_ge_0.65",
+      "external_precision_and_recall_improved",
+      "spatial_cv_meets_v2_criteria",
+      "temporal_generalisation_improved"
+    ]
+  },
+  "figures": [
+    "docs/ml_v4/figures/pr_roc_external_2026.png",
+    "docs/ml_v4/figures/pr_roc_holdout_2025h2_v2_labels.png",
+    "docs/ml_v4/figures/confusion_external_2026.png",
+    "docs/ml_v4/figures/calibration_external_2026.png",
+    "docs/ml_v4/figures/model_comparison_cv.png",
+    "docs/ml_v4/figures/feature_ablation_cv.png",
+    "docs/ml_v4/figures/feature_importance_external_2026.png"
+  ],
+  "registry": {
+    "id": 65,
+    "name": "s5p_ch4_plume_xgb",
+    "version": "v4.0.0",
+    "status": "EXPERIMENTAL",
+    "artifact": "s5p_ch4_plume_xgb_v4.0.0.joblib"
+  },
+  "duration_s": 279.8
+}

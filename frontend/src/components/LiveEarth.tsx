@@ -42,6 +42,8 @@ export interface SceneFinding {
   measured?: { xch4_30d_median_ppb?: number | null; value?: number | null; unit?: string }
   baselines?: { seasonal_deviation_ppb?: number | null }
   pollutant?: string
+  /** ENHANCEMENT = measured above the usual level; MODEL_ANOMALY = flagged by the model only */
+  finding_type?: 'ENHANCEMENT' | 'MODEL_ANOMALY'
 }
 
 function measuredLabel(f: SceneFinding): string | undefined {
@@ -256,6 +258,7 @@ export function captureLiveView(quality = 0.9): string | null {
 }
 
 export default function LiveEarth(props: Props) {
+  const [creditsOn, setCreditsOn] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Cesium.Viewer | null>(null)
@@ -325,16 +328,16 @@ export default function LiveEarth(props: Props) {
       }
     })
     viewer.scene.globe.depthTestAgainstTerrain = true
-    // Dark scientific workspace: deep navy space, no star field (keeps the globe and overlays the focus).
+    // Black space background, no star field (keeps the globe and overlays the focus).
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#0b1626')
-    viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#050b16')
+    viewer.scene.backgroundColor = Cesium.Color.BLACK
     if (viewer.scene.skyBox) viewer.scene.skyBox.show = false
     if (viewer.scene.sun) viewer.scene.sun.show = false
     if (viewer.scene.moon) viewer.scene.moon.show = false
     viewer.scene.fog.enabled = true
     viewer.scene.globe.showGroundAtmosphere = true
     viewer.scene.screenSpaceCameraController.minimumZoomDistance = 30
-    viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(78.5, 21, 7_500_000) })
+    viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(78.5, 21, 16_000_000) })
     // Instant first frame: Cesium's bundled Natural Earth II imagery (local, low resolution) is shown until the
     // selected high-resolution imagery arrives and replaces it (the mode effect replaces all layers).
     Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII'))
@@ -626,7 +629,7 @@ export default function LiveEarth(props: Props) {
         position: Cesium.Cartesian3.fromDegrees(f.lon, f.lat),
         point: { pixelSize: isSel ? 8 : 6, color, outlineColor: Cesium.Color.WHITE, outlineWidth: 1, heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(20_000, Number.POSITIVE_INFINITY) },
         label: {
-          text: `${f.ref} · ${code ? code.replace(/_/g, ' ').toLowerCase() : normaliseSeverity(f.severity)}`,
+          text: `${f.ref} · ${f.finding_type === 'MODEL_ANOMALY' ? 'model anomaly · no enhancement' : code ? code.replace(/_/g, ' ').toLowerCase() : normaliseSeverity(f.severity)}`,
           font: '600 12px Inter, system-ui, sans-serif',
           fillColor: Cesium.Color.WHITE,
           showBackground: true,
@@ -862,7 +865,7 @@ export default function LiveEarth(props: Props) {
     debugRef.current.sceneMode = is2D ? '3D' : '2D'
     setIs2D(!is2D)
   }
-  const reset = () => viewerRef.current?.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(78.5, 21, 7_500_000), duration: 1.4 })
+  const reset = () => viewerRef.current?.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(78.5, 21, 16_000_000), duration: 1.4 })
   const fullscreen = async () => {
     if (expanded) {
       setExpanded(false)
@@ -888,8 +891,17 @@ export default function LiveEarth(props: Props) {
   }, [expanded])
 
   return (
-    <div ref={wrap} className={`${expanded ? 'fixed inset-0 z-[80]' : 'relative h-full w-full'} bg-white`} data-expanded={expanded || undefined}>
+    <div ref={wrap} className={`${expanded ? 'fixed inset-0 z-[80]' : 'relative h-full w-full'} gg-globe ${creditsOn ? 'gg-credits-on' : ''} bg-black`} data-expanded={expanded || undefined}>
       <div ref={host} className="absolute inset-0" data-testid="live-earth" />
+      <button
+        type="button"
+        onClick={() => setCreditsOn((v) => !v)}
+        aria-pressed={creditsOn}
+        className="absolute bottom-[calc(var(--map-bottom,0px)+8px)] right-[calc(var(--map-right,0px)+8px)] z-20 rounded px-1.5 py-0.5 text-[10px] text-white/55 hover:text-white"
+        title="Show map and imagery data attribution"
+      >
+        {creditsOn ? 'Hide credits' : 'Credits'}
+      </button>
       <div className="absolute left-[var(--map-left,8px)] top-[var(--map-top,8px)] z-10 flex flex-wrap gap-1.5 transition-[left] duration-200 max-lg:left-3">
         <div className="glass flex overflow-hidden rounded-xl p-1">
           {MODES.map((m) => (

@@ -98,23 +98,26 @@ def neighbour_features(frame: Any, period_col: str = "period") -> Any:
     """Local-neighbourhood statistics per window (same definition for training and live)."""
     from scipy.spatial import cKDTree
 
+    # Vectorised (2026-12-08): all neighbour pairs within the radius at once, then bincount sums. Identical to the former
+    # per-cell loop (max difference 7e-13 ppb on the 72k-row archive; tests/test_perf_equivalence.py) and ~19x faster.
     frame = frame.copy()
-    for col in ("nbr_mean", "neighbour_std_ppb", "neighbour_count"):
-        frame[col] = np.nan
-    for _, idx in frame.groupby(period_col).groups.items():
-        sub = frame.loc[idx]
-        pts = sub[["lat", "lon"]].to_numpy(float)
-        vals = sub["xch4_ppb"].to_numpy(float)
-        tree = cKDTree(pts)
-        means, stds, counts = [], [], []
-        for i, nb in enumerate(tree.query_ball_point(pts, NEIGHBOUR_RADIUS_DEG)):
-            nb = [j for j in nb if j != i and np.isfinite(vals[j])]
-            counts.append(len(nb))
-            means.append(float(np.mean(vals[nb])) if nb else np.nan)
-            stds.append(float(np.std(vals[nb])) if len(nb) >= 2 else np.nan)
-        frame.loc[idx, "nbr_mean"] = means
-        frame.loc[idx, "neighbour_std_ppb"] = stds
-        frame.loc[idx, "neighbour_count"] = counts
+    n = len(frame)
+    mean, std, cnt = np.full(n, np.nan), np.full(n, np.nan), np.zeros(n)
+    lat_lon = frame[["lat", "lon"]].to_numpy(float)
+    xch4 = frame["xch4_ppb"].to_numpy(float)
+    for _, idx in frame.groupby(period_col).indices.items():
+        pts, vals, m = lat_lon[idx], xch4[idx], len(idx)
+        pairs = cKDTree(pts).query_pairs(NEIGHBOUR_RADIUS_DEG, output_type="ndarray")
+        a = np.concatenate([pairs[:, 0], pairs[:, 1]])
+        b = np.concatenate([pairs[:, 1], pairs[:, 0]])
+        ok = np.isfinite(vals[b])  # a neighbour without a value does not count
+        a, b = a[ok], b[ok]
+        c = np.bincount(a, minlength=m).astype(float)
+        mu = np.divide(np.bincount(a, weights=vals[b], minlength=m), c, out=np.full(m, np.nan), where=c > 0)
+        dev2 = np.bincount(a, weights=(vals[b] - mu[a]) ** 2, minlength=m)
+        sd = np.where(c >= 2, np.sqrt(np.divide(dev2, c, out=np.zeros(m), where=c > 0)), np.nan)  # population std, as np.std
+        mean[idx], std[idx], cnt[idx] = mu, sd, c
+    frame["nbr_mean"], frame["neighbour_std_ppb"], frame["neighbour_count"] = mean, std, cnt
     frame["local_enhancement_ppb"] = frame["xch4_ppb"] - frame["nbr_mean"]
     return frame
 
@@ -631,6 +634,18 @@ def load_active_supervised() -> tuple[dict, dict] | None:
     return reg, _CACHE[key]
 
 
+def operating_modes(reg: dict, art: dict) -> dict:
+    """Thresholds per operating mode: from the artifact metadata, else from the model's `.modes.json` sidecar (derived on
+    the model's own validation data, never on a test set), else the registered threshold only."""
+    t = (art.get("metadata") or {}).get("thresholds")
+    if t:
+        return dict(t)
+    side = MODEL_DIR / f"{reg['name']}_{reg['version']}.modes.json"
+    if side.exists():
+        return dict(json.loads(side.read_text(encoding="utf-8"))["thresholds"])
+    return {"balanced_max_f1": float(art["threshold"])}
+
+
 def predict_frame(frame: Any) -> tuple[Any, dict] | None:
     """Calibrated plume probability + class with the active supervised model (no refit). None if none is active."""
     loaded = load_active_supervised()
@@ -638,14 +653,30 @@ def predict_frame(frame: Any) -> tuple[Any, dict] | None:
         return None
     reg, art = loaded
     frame = finish_features(frame)
-    X = frame[art["features"]].astype(float)
+    from .inference_guard import INSUFFICIENT, check_schema, guard_frame, mode_decision
+    check_schema(art, reg)  # raises SchemaMismatch: callers fall back to the unsupervised detector, never a silent mismatch
+    if frame.columns.duplicated().any():
+        raise ValueError(f"duplicated input columns: {sorted(set(frame.columns[frame.columns.duplicated()]))}")
+    for f in art["features"]:  # a model feature the caller could not compute is missing, never a crash
+        if f not in frame.columns:
+            frame[f] = np.nan
+    X = frame[art["features"]].astype(float).replace([np.inf, -np.inf], np.nan)
+    # physically impossible inputs become missing; completeness and validated-range checks per cell
+    X, guards = guard_frame(X, art["features"], (art.get("metadata") or {}).get("dataset", {}).get("dataset_version") or reg.get("training_dataset"))
     p = art["calibrator"].predict_proba(X if art["algorithm"] == "xgboost" else X.fillna(art["medians"]))[:, 1]
+    valid = np.array([g["input_status"] == "VALID" for g in guards], dtype=bool)
     out = frame.copy()
     out["plume_probability"] = p
-    out["plume_predicted"] = p >= art["threshold"]
+    # a cell with inadequate inputs is never a positive and never a negative: it is INSUFFICIENT EVIDENCE
+    out["plume_predicted"] = (p >= art["threshold"]) & valid
+    out["predicted_class_guarded"] = np.where(~valid, INSUFFICIENT, np.where(p >= art["threshold"], "METHANE PLUME DETECTED",
+                                                                                 "NO VERIFIED PLUME DETECTED"))
+    out["input_guard"] = guards
+    modes = operating_modes(reg, art)
+    out["mode_classes"] = [mode_decision(float(pi), g, modes) for pi, g in zip(p, guards)]
     out["features_missing"] = [[f for f, v in zip(art["features"], row) if not np.isfinite(v)] for row in X.to_numpy()]
     contributions: list[list[dict]] = [[] for _ in range(len(X))]
-    if art["algorithm"] == "xgboost" and len(X):
+    if art["algorithm"] == "xgboost" and len(X) and hasattr(art["model"], "get_booster"):
         import xgboost as xgb
         # Exact TreeSHAP contributions of the (uncalibrated) booster, in log-odds; calibration is monotonic.
         contrib = art["model"].get_booster().predict(xgb.DMatrix(X, feature_names=art["features"], missing=np.nan), pred_contribs=True)
@@ -664,6 +695,8 @@ def predict_frame(frame: Any) -> tuple[Any, dict] | None:
         "test_metrics": {k: res["test"].get(k) for k in ("accuracy", "precision", "recall", "f1", "roc_auc", "average_precision", "prevalence")},
         "spatial_cv": {k: res["spatial_cv"].get(k) for k in ("roc_auc_mean", "average_precision_mean", "ap_lift_mean")},
         "meets_promotion_criteria": bool(res.get("meets_promotion_criteria")),
+        "input_guard": {"version": "guard-v1", "insufficient_evidence": int((~valid).sum()),
+                        "outside_validated_conditions": int(sum(1 for g in guards if g["outside_validated_conditions"]))},
         "status": "PROMOTED" if res.get("meets_promotion_criteria") else
                   "EXPERIMENTAL - below the pre-declared promotion criteria (weak skill); activated as primary by explicit decision",
     }

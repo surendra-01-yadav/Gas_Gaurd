@@ -1,0 +1,6 @@
+# Optional: only for re-running the offline methane ML studies (scripts/methane_v4_study.py).
+# Not needed by the API or the hosted app.
+-r requirements.txt
+lightgbm==4.7.0
+catboost==1.2.10
+matplotlib>=3.9

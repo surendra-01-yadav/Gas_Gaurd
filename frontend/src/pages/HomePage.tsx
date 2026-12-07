@@ -66,26 +66,26 @@ export default function HomePage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-line bg-[#f3f6fa] p-4">
+            <div className="rounded-xl border border-line bg-mist/60 p-4">
               <div className="eyebrow">Reporting period</div>
               <div className="mt-1.5 text-[19px] font-semibold text-ink">{meta.latest_label}</div>
               <div className="mt-1 text-[11px] text-muted">
                 {meta.freshness.days_since_period_end} days since period end
               </div>
             </div>
-            <div className="rounded-xl border border-line bg-[#f3f6fa] p-4">
+            <div className="rounded-xl border border-line bg-mist/60 p-4">
               <div className="eyebrow">GA-month records</div>
               <div className="mt-1.5 text-[19px] font-semibold text-ink">
                 {meta.counts.cgd_records.toLocaleString('en-IN')}
               </div>
               <div className="mt-1 text-[11px] text-muted">{meta.counts.gas} geographical areas</div>
             </div>
-            <div className="rounded-xl border border-line bg-[#f3f6fa] p-4">
+            <div className="rounded-xl border border-line bg-mist/60 p-4">
               <div className="eyebrow">Infrastructure categories</div>
               <div className="mt-1.5 text-[19px] font-semibold text-ink">{types.length}</div>
               <div className="mt-1 text-[11px] text-muted">Each with gas-specific logic</div>
             </div>
-            <div className="rounded-xl border border-line bg-[#f3f6fa] p-4">
+            <div className="rounded-xl border border-line bg-mist/60 p-4">
               <div className="eyebrow">Data source registry</div>
               <div className="mt-1.5 text-[19px] font-semibold text-ink">
                 {sourceCounts ? `${sourceCounts.real} real · ${sourceCounts.demo} demo` : '—'}
@@ -96,7 +96,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-[#fbfcfa] px-5 py-2 font-mono text-[9.5px] text-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-paper px-5 py-2 font-mono text-[9.5px] text-muted">
           <span>No route geometry invented</span>
           <span>No fabricated sensor readings</span>
           <span>No accident or leak prediction</span>
@@ -118,7 +118,7 @@ export default function HomePage() {
               className="group flex flex-col rounded-xl border border-line bg-white p-4 transition-colors hover:border-forest-300 hover:bg-forest-50/40"
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-[#f3f6fa] text-forest-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-mist/60 text-forest-700">
                   <InfraGlyph code={t.code} />
                 </span>
                 <span className="text-muted transition-transform group-hover:translate-x-0.5" aria-hidden>

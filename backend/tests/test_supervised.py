@@ -120,8 +120,12 @@ def test_prediction_api(client):
     body = r.json()
     assert body["model"]["name"].startswith("s5p_ch4_plume_")
     for p in body["predictions"]:
-        assert p["predicted_class"] in ("METHANE PLUME DETECTED", "NO VERIFIED PLUME DETECTED")
-        assert (p["plume_probability"] >= body["model"]["threshold"]) == (p["predicted_class"] == "METHANE PLUME DETECTED")
+        # guard-v1: inadequate inputs give INSUFFICIENT EVIDENCE (neither class); otherwise the threshold decides
+        assert p["predicted_class"] in ("METHANE PLUME DETECTED", "NO VERIFIED PLUME DETECTED", "INSUFFICIENT EVIDENCE")
+        if p["predicted_class"] != "INSUFFICIENT EVIDENCE":
+            assert (p["plume_probability"] >= body["model"]["threshold"]) == (p["predicted_class"] == "METHANE PLUME DETECTED")
+        else:
+            assert p["input_validation"]["insufficient_reasons"]
     assert len(body["predictions"][1]["missing_features"]) == len(body["predictions"][1]["missing_features"]) > 5
     assert client.post("/api/ml/supervised/predict", json={"lat": 21.0}).status_code == 400
 

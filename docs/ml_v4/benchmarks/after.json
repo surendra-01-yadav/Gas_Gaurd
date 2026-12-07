@@ -1,0 +1,52 @@
+{
+ "label": "after",
+ "machine": {
+  "cpu_count": 12,
+  "python": "3.13.15",
+  "platform": "Windows-11-10.0.26300-SP0"
+ },
+ "db_load_history (72k S5P rows)": {
+  "median_s": 0.52887,
+  "min_s": 0.51293,
+  "peak_python_mb": 91.55,
+  "rows": 72012
+ },
+ "engineer_features (temporal + spatial deviation, 72k rows)": {
+  "median_s": 0.13834,
+  "min_s": 0.13556,
+  "peak_python_mb": 13.92
+ },
+ "neighbour_features (one month, 4k cells)": {
+  "median_s": 0.00363,
+  "min_s": 0.00329,
+  "peak_python_mb": 1.64,
+  "rows": 4030
+ },
+ "neighbour_features (24 months, 72k cells)": {
+  "median_s": 0.05468,
+  "min_s": 0.05398,
+  "peak_python_mb": 32.28
+ },
+ "predict_frame (2,000 cells, guard + calibrated model + TreeSHAP)": {
+  "median_s": 0.15966,
+  "min_s": 0.14944,
+  "peak_python_mb": 4.84,
+  "ms_per_cell": 0.0798
+ },
+ "inference_guard only (2,000 cells)": {
+  "median_s": 0.03594,
+  "min_s": 0.03574,
+  "peak_python_mb": 1.56
+ },
+ "API POST /api/ml/supervised/predict (200 observations)": {
+  "median_s": 0.05179,
+  "min_s": 0.05105,
+  "peak_python_mb": 1.63
+ },
+ "API GET /api/ml/supervised": {
+  "median_s": 0.05213,
+  "min_s": 0.05135,
+  "peak_python_mb": 0.68
+ },
+ "process_rss_mb_after": 392.9
+}

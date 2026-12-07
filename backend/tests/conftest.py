@@ -10,6 +10,10 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)
 os.environ.setdefault("GASGUARD_TEST_MODE", "1")
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "data: needs locally built study data files; skips when they are absent")
+
+
 @pytest.fixture(scope="session")
 def client():
     from fastapi.testclient import TestClient

@@ -92,7 +92,7 @@ export default function AnalysisPage() {
         </div>
       ) : (
         <div className="card overflow-hidden">
-          <div className="hidden grid-cols-[1fr_1.6fr_0.9fr_0.7fr_0.8fr_0.8fr_28px] gap-3 border-b border-line bg-[#f3f6fa] px-4 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-muted lg:grid">
+          <div className="hidden grid-cols-[1fr_1.6fr_0.9fr_0.7fr_0.8fr_0.8fr_28px] gap-3 border-b border-line bg-mist/60 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.1em] text-muted lg:grid">
             <span>ID</span>
             <span>Infrastructure / location</span>
             <span>Recorded</span>

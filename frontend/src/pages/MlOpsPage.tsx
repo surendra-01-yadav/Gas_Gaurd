@@ -82,7 +82,7 @@ export default function MlOpsPage() {
                 </tbody>
               </table>
               <p className="mt-1 text-[11.5px] font-medium text-ink" data-testid="h2h-outcome">{h2hFull.data.outcome}.</p>
-              <p className="text-[10.5px] text-muted">Both models are weak: verified plume labels are geographically clustered (a coordinates-only model ranks them 6.7× better than random under spatial CV), so the physical features carry limited transferable skill.</p>
+              <p className="text-[10.5px] text-muted">Both models are weak: training labels are geographically clustered.</p>
             </>
           )}
         </Card>
@@ -130,7 +130,7 @@ export default function MlOpsPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-1 text-[10.5px] text-muted">Statistical pollutant detectors have no labels, so no ROC/PR is shown for them (see each pollutant's validation).</p>
+          <p className="mt-1 text-[10.5px] text-muted">No ROC/PR for unlabelled pollutant detectors.</p>
         </Card>
       </div>
       <div className="mt-3 grid gap-3 xl:grid-cols-2">

@@ -34,14 +34,14 @@ function Stat({ label, value, tone = 'text-ink' }: { label: string; value: numbe
   )
 }
 
-const STATUS_COL: Record<string, string> = { ANOMALY_DETECTED: '#f97316', NO_ANOMALY_DETECTED: '#10b981', INSUFFICIENT_EVIDENCE: '#94a3b8', LIVE_DATA_UNAVAILABLE: '#e11d48' }
+const STATUS_COL: Record<string, string> = { ANOMALY_DETECTED: '#f97316', MODEL_ANOMALY_NO_ENHANCEMENT: '#38bdf8', NO_ANOMALY_DETECTED: '#10b981', INSUFFICIENT_EVIDENCE: '#94a3b8', LIVE_DATA_UNAVAILABLE: '#e11d48' }
 
 function IndiaPoints({ points, geo }: { points: Dash['points']; geo: GeoData | null }) {
   const [w, s, e, n] = [67, 6, 98, 37.5]
   const W = 360
   const H = (W * (n - s)) / (e - w)
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded border border-line bg-[#f3f6f2]" data-testid="dashboard-map">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded border border-line bg-mist/60" data-testid="dashboard-map">
       {(geo?.features ?? []).map((f, k) => {
         const g = f.geometry as { type: string; coordinates: number[][][][] | number[][][] } | null
         if (!g) return null
@@ -76,7 +76,7 @@ export default function DashboardPage() {
         <div>
           <div className="eyebrow mb-1">Investigation intelligence</div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">Dashboard</h1>
-          <p className="mt-0.5 text-[11px] text-muted">Counts of stored records at {d.generated_at.replace('T', ' ').replace('Z', ' UTC')}. Nothing on this page is estimated.</p>
+          <p className="mt-1 text-[12.5px] text-muted">Stored records as of {d.generated_at.replace('T', ' ').replace('Z', ' UTC')}.</p>
         </div>
         <div className="flex items-center gap-3 text-[11px]">
           <label className="flex items-center gap-1 text-muted"><input type="checkbox" checked={withArchived} onChange={(e) => setWithArchived(e.target.checked)} /> Include archived{d.archived_hidden ? ` (${d.archived_hidden} hidden)` : ''}</label>
@@ -84,11 +84,12 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" data-testid="dashboard-totals">
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8" data-testid="dashboard-totals">
         <Stat label="Investigations" value={t.investigations} />
         <Stat label="Live" value={t.live} />
         <Stat label="Historical" value={t.historical} />
-        <Stat label="Anomaly detected" value={t.anomaly_detected} tone="text-orange-700" />
+        <Stat label="Enhancement detected" value={t.anomaly_detected} tone="text-orange-700" />
+        <Stat label="Model anomaly · no enhancement" value={t.model_anomaly_no_enhancement ?? 0} tone="text-sky-700" />
         <Stat label="No anomaly" value={t.no_anomaly_detected} tone="text-emerald-700" />
         <Stat label="Insufficient evidence" value={t.insufficient_evidence} tone="text-slate-600" />
         <Stat label="Live data unavailable" value={t.live_data_unavailable} tone="text-rose-700" />

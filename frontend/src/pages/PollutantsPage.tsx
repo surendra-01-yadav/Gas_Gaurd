@@ -181,7 +181,7 @@ function MonthMap({ code }: { code: string }) {
       {layer.error && <ErrorState message={layer.error} />}
       {md && (
         <>
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[520px] rounded border border-line bg-[#f3f6f2]">
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[520px] rounded border border-line bg-mist/60">
             {outline.map((d, k) => <path key={k} d={d} fill="#e7ede6" stroke="#9fb5a6" strokeWidth={0.4} />)}
             {layer.data!.features.map((f, k) => (
               <rect key={k} x={px(f.geometry.coordinates[0]) - cell / 2} y={py(f.geometry.coordinates[1]) - cell / 2} width={cell} height={cell} fill={rampAt(ramp, f.properties.ramp_t)} opacity={0.9} />

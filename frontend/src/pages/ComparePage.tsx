@@ -58,7 +58,7 @@ function MiniMap({ invs }: { invs: CompareInv[] }) {
   const X = (lon: number) => ((lon - w) / (e - w)) * W
   const Y = (lat: number) => H - ((lat - s) / (n - s)) * H
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded border border-line bg-[#f3f6f2]" data-testid="compare-map">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded border border-line bg-mist/60" data-testid="compare-map">
       {invs.map((inv, i) => inv.bounds && (
         <rect key={`b${i}`} x={X(inv.bounds[0])} y={Y(inv.bounds[3])} width={X(inv.bounds[2]) - X(inv.bounds[0])} height={Y(inv.bounds[1]) - Y(inv.bounds[3])}
           fill="none" stroke={COLORS[i]} strokeDasharray="4 3" strokeWidth={1.2} />

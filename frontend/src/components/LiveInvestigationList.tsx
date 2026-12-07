@@ -3,10 +3,11 @@ import { useApi } from '../api'
 import { fmtUtc, type LiveListItem } from '../live/types'
 
 const STATUS_LABEL: Record<string, string> = {
-  ENHANCEMENT_DETECTED: 'Anomaly detected',
+  ENHANCEMENT_DETECTED: 'Enhancement detected',
+  MODEL_ANOMALY_NO_ENHANCEMENT: 'Model anomaly · no enhancement',
   NO_ENHANCEMENT_DETECTED: 'No anomaly detected',
   INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
-  LIVE_DATA_UNAVAILABLE: 'Live data unavailable',
+  LIVE_DATA_UNAVAILABLE: 'Insufficient evidence · data unavailable',
 }
 
 /** Live (Pipeline B) investigations, shown beside — never merged with — historical ones. */

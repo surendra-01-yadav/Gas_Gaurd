@@ -83,7 +83,7 @@ export default function HistoricalGroundView({ record, onClose }: { record: Anom
   }, [record, severity])
 
   return (
-    <div className="gg-dark fixed inset-0 z-[1200] flex flex-col lg:flex-row" data-testid="historical-ground-view">
+    <div className="fixed bg-paper inset-0 z-[1200] flex flex-col lg:flex-row" data-testid="historical-ground-view">
       <div className="relative h-[58dvh] w-full lg:h-full lg:flex-1">
         <LiveEarth
           result={scene}
@@ -108,7 +108,7 @@ export default function HistoricalGroundView({ record, onClose }: { record: Anom
           ))}
         </div>
         {view === 'cutaway' && fieldNote && (
-          <div className="glass absolute bottom-14 right-3 z-10 max-w-[440px] rounded-lg px-2.5 py-1.5 text-[11px] leading-snug text-slate-300" data-testid="hgv-field-note">
+          <div className="glass absolute bottom-14 right-3 z-10 max-w-[440px] rounded-lg px-2.5 py-1.5 text-[11px] leading-snug text-ink/80" data-testid="hgv-field-note">
             Measured field: {fieldNote}
           </div>
         )}
@@ -144,12 +144,12 @@ export default function HistoricalGroundView({ record, onClose }: { record: Anom
               <label className="mt-1.5 block text-[11px] text-muted">Density <span className="float-right tabular-nums text-ink/80">{plumeStyle.density.toFixed(2)}×</span>
                 <input type="range" min="0.25" max="1.5" step="0.05" value={plumeStyle.density} aria-label="Plume density" onChange={(e) => setPlumeStyle((st) => ({ ...st, density: Number(e.target.value) }))} className="mt-1 h-1 w-full accent-forest-600" />
               </label>
-              <p className="mt-1.5 text-[10.5px] leading-snug text-amber-700"><b>Illustrative 3D representation — vertical structure and dispersion are not directly measured by Sentinel-5P.</b> The geometry shows atmospheric anomaly intensity; it does not represent directly measured plume height, shape or emission rate. Display settings only.</p>
+              <p className="mt-1.5 text-[10.5px] leading-snug text-amber-700"><b>Illustrative 3D shape.</b> Plume height, shape and rate are not measured.</p>
             </div>
           )}
         </div>
       </div>
-      <aside className="w-full flex-1 overflow-y-auto border-t border-line bg-[#08111f]/95 p-4 scroll-thin lg:w-[380px] lg:flex-none lg:border-l lg:border-t-0">
+      <aside className="w-full flex-1 overflow-y-auto border-t border-line bg-white/95 p-4 scroll-thin lg:w-[380px] lg:flex-none lg:border-l lg:border-t-0">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="rounded-md border border-violet-300 bg-violet-50 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-violet-700">Historical investigation</span>
           <button className="btn h-8 px-2.5 text-[12px]" onClick={onClose} data-testid="close-ground-view"><ArrowLeft size={14} aria-hidden /> Back</button>

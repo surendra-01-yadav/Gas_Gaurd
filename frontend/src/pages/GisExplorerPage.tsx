@@ -136,7 +136,7 @@ export default function GisExplorerPage() {
       <PageHeader
         eyebrow={`India GIS explorer · ${data.period_label}`}
         title="State-level gas infrastructure"
-        subtitle="PNG, CNG, CGD pipeline length, GA counts and NGPL authorised length by state. No underground route geometry is drawn."
+        subtitle="PNG, CNG, CGD and NGPL figures by state."
         actions={
           <>
             <span className="chip border-line bg-white text-muted">{states.length} units</span>
@@ -494,7 +494,7 @@ function StatePanel({ detail, onClear }: { detail: StateDetail; onClear: () => v
           )}
         </div>
 
-        <div className="border-t border-line bg-[#f3f6fa] px-4 py-3 text-[10.5px] leading-relaxed text-muted">
+        <div className="border-t border-line bg-mist/60 px-4 py-3 text-[10.5px] leading-relaxed text-muted">
           {detail.note}
         </div>
       </div>

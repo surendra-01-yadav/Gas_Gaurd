@@ -44,7 +44,7 @@ function Chart({ events, sel, onSel }: { events: TimelineEvent[]; sel: number | 
   const hi = vals.length ? Math.max(...vals) + 5 : 1
   const X = (t: number) => 30 + ((t - t0) / Math.max(1, t1 - t0)) * (W - 50)
   const Y = (v: number) => 20 + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - 50)
-  const col = (s: string) => (s === 'ANOMALY_DETECTED' ? '#f97316' : s === 'NO_ANOMALY_DETECTED' ? '#10b981' : '#94a3b8')
+  const col = (s: string) => (s === 'ANOMALY_DETECTED' ? '#f97316' : s === 'MODEL_ANOMALY_NO_ENHANCEMENT' ? '#38bdf8' : s === 'NO_ANOMALY_DETECTED' ? '#10b981' : '#94a3b8')
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" data-testid="timeline-chart">
       <line x1={30} x2={W - 20} y1={H - 26} y2={H - 26} stroke="#cbd5e1" />
@@ -81,9 +81,8 @@ export default function TimelinePage() {
       <div className="mb-3">
         <Link to="/workspace" className="text-[11px] text-muted hover:text-ink">← Workspace</Link>
         <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-ink">Area timeline</h1>
-        <p className="mt-0.5 max-w-[760px] text-[11px] text-muted">
-          Every stored investigation within the radius, ordered by satellite observation date (live: newest overpass; historical: end of
-          the archive window). Repeated coarse satellite anomalies do not establish a continuous emission source.
+        <p className="mt-1 max-w-[760px] text-[12.5px] text-muted">
+          Stored investigations within the radius, by observation date.
         </p>
       </div>
       <div className="card mb-3 flex flex-wrap items-end gap-2 p-3 text-[11px]">

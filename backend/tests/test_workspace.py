@@ -82,7 +82,8 @@ def test_dashboard_counts_match_database(client):
     hist, live = _counts()
     t = d["totals"]
     assert (t["historical"], t["live"], t["investigations"]) == (hist, live, hist + live)
-    assert sum(t[s] for s in ("anomaly_detected", "no_anomaly_detected", "insufficient_evidence", "live_data_unavailable")) == t["investigations"]
+    assert sum(t.get(s, 0) for s in ("anomaly_detected", "model_anomaly_no_enhancement", "no_anomaly_detected", "insufficient_evidence",
+                                      "live_data_unavailable")) == t["investigations"]
     assert "EXPERIMENTAL" in d["models"]["primary"]["status"]
     assert d["data_sources"]["historical_archive"]["rows"] > 70000
 

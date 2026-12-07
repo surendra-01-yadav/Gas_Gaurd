@@ -1,0 +1,99 @@
+{
+ "dataset_version": "plume-ds-fa8c817322e1",
+ "source": "development_v4.csv",
+ "rows": 13295,
+ "quantiles": [
+  0.005,
+  0.995
+ ],
+ "features": {
+  "xch4_ppb": [
+   1878.53626,
+   2013.10827
+  ],
+  "uncertainty_ppb": [
+   1.15947,
+   4.58995
+  ],
+  "aod": [
+   0.018847,
+   0.1945
+  ],
+  "quality_limited": [
+   0.0,
+   0.0
+  ],
+  "spatial_deviation_ppb": [
+   -64.75973,
+   59.68773
+  ],
+  "local_enhancement_ppb": [
+   -36.423075,
+   31.663817
+  ],
+  "neighbour_std_ppb": [
+   0.924047,
+   30.478901
+  ],
+  "neighbour_count": [
+   1.0,
+   8.0
+  ],
+  "temporal_z": [
+   -20.504524,
+   18.123979
+  ],
+  "temporal_delta_ppb": [
+   -44.248142,
+   79.786692
+  ],
+  "wind_speed_ms": [
+   0.064052,
+   4.699405
+  ],
+  "wind_u_ms": [
+   -2.527822,
+   4.05965
+  ],
+  "wind_v_ms": [
+   -2.437289,
+   3.855933
+  ],
+  "temperature_2m_k": [
+   279.79409,
+   308.824606
+  ],
+  "precipitation_m": [
+   1e-06,
+   0.018385
+  ],
+  "n_valid_retrievals": [
+   1.0,
+   27.0
+  ],
+  "solar_zenith_deg": [
+   13.650886,
+   54.263585
+  ],
+  "relative_humidity_pct": [
+   20.173947,
+   87.409854
+  ],
+  "pressure_anomaly_pa": [
+   -1080.016494,
+   855.541084
+  ],
+  "hist12_deviation_ppb": [
+   -42.782178,
+   76.901292
+  ],
+  "wind_dir_sin": [
+   -0.999972,
+   0.999963
+  ],
+  "wind_dir_cos": [
+   -0.99986,
+   0.99983
+  ]
+ }
+}

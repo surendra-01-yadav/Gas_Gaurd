@@ -1,0 +1,39 @@
+{
+  "built_at": "2026-12-07T18:49:44Z",
+  "base_dataset": "plume-ds-fa8c817322e1.csv",
+  "base_sha256": "ab68fbc669da0c516e80c9d1cc6f9486f5fea62ebfc9e8f26eeb367d17be6d33",
+  "rows": 16178,
+  "label_v2_counts": {
+    "0": 15933,
+    "1": 245
+  },
+  "label_v4_counts": {
+    "0": 15231,
+    "-1": 702,
+    "1": 245
+  },
+  "v2_negatives_now_unknown": 702,
+  "v2_positives_not_v4_positive": 0,
+  "positives_outside_emit_survey": 101,
+  "emit_coverage_source": "EMITL2BCH4ENH 13469 granules retrieved 2026-12-07T18:36:17Z",
+  "new_features": {
+    "n_valid_retrievals": "Number of valid TROPOMI CH4 retrievals in the month at the cell (cloud / albedo screening proxy: the L3 product only keeps cloud-free, quality-filtered retrievals).",
+    "solar_zenith_deg": "Median solar zenith angle of the retrievals (observation geometry; high angles degrade SWIR retrievals).",
+    "relative_humidity_pct": "ERA5-Land 2 m relative humidity from temperature and dew point (Magnus), month mean.",
+    "pressure_anomaly_pa": "ERA5-Land surface pressure minus the same point's mean over the previous 12 months (synoptic anomaly with the elevation / location signal removed).",
+    "hist12_deviation_ppb": "XCH4 minus the cell's mean over the previous 12 monthly composites (>= 6 required); historical-baseline deviation, causal.",
+    "wind_dir_sin": "sin of the window-mean wind direction (from u, v).",
+    "wind_dir_cos": "cos of the window-mean wind direction (from u, v)."
+  },
+  "missing_fraction_new": {
+    "n_valid_retrievals": 0.0,
+    "solar_zenith_deg": 0.0,
+    "relative_humidity_pct": 0.0037,
+    "pressure_anomaly_pa": 0.0037,
+    "hist12_deviation_ppb": 0.0285,
+    "wind_dir_sin": 0.0037,
+    "wind_dir_cos": 0.0037
+  },
+  "synthetic_rows": 0,
+  "hist12_min_prior_months": 1
+}

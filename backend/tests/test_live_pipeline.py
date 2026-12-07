@@ -40,7 +40,7 @@ def test_A_gujarat_retrieves_new_observations(gujarat):
 # ---------------------------------------------------------------- TEST B
 def test_B_himachal_coverage_and_freshness(client):
     r = client.post("/api/live/investigations", json={"location": {"kind": "state", "state": "Himachal Pradesh"}}).json()
-    assert r["status"] in {"ENHANCEMENT_DETECTED", "NO_ENHANCEMENT_DETECTED", "INSUFFICIENT_EVIDENCE"}
+    assert r["status"] in {"ENHANCEMENT_DETECTED", "MODEL_ANOMALY_NO_ENHANCEMENT", "NO_ENHANCEMENT_DETECTED", "INSUFFICIENT_EVIDENCE"}
     cov = r["coverage"]
     assert cov["cells_sampled"] >= cov["cells_with_valid_retrieval"] >= 0
     assert 0 <= cov["coverage_fraction"] <= 1
@@ -178,7 +178,11 @@ def test_F_finding_geometry_uses_real_coordinates(client):
             assert (f["source"]["lat"], f["source"]["lon"]) == (f["lat"], f["lon"])
         else:
             assert fp[0][0] <= f["source"]["lon"] <= fp[2][0] and fp[0][1] <= f["source"]["lat"] <= fp[2][1]
-        assert f["visual"]["plume"] == "ILLUSTRATIVE"
+        if f["finding_type"] == "ENHANCEMENT":
+            assert f["visual"]["plume"] == "ILLUSTRATIVE"
+        else:  # a model flag without a measured enhancement gets no plume (it would show gas that was not measured)
+            assert f["visual"]["plume"] == "NONE" and f["visual"]["plume_suppressed"] == "ILLUSTRATIVE"
+            continue
         if not f["wind"]["available"]:
             assert f["visual"]["drift"].startswith("none")
 

@@ -77,7 +77,7 @@ export default function MlLabPage() {
         <PageHeader
           eyebrow="ML research lab"
           title="Infrastructure trend baseline"
-          subtitle="Descriptive trend baseline over genuine monthly history; not a leak or accident predictor."
+          subtitle="Trend baseline on monthly history. Not a leak predictor."
           actions={
             <Link to="/data" className="btn btn-primary">
               Evidence base
@@ -123,8 +123,7 @@ export default function MlLabPage() {
         title="Monthly PNG additions baseline"
         subtitle={
           <>
-            A straight-line trend fitted to genuine month-on-month changes in reported PNG domestic connections. It is
-            a research baseline with a six-month holdout, not a safety, leak, accident or demand model.
+            Straight-line trend on PNG domestic connections, with a six-month holdout. Research baseline only.
           </>
         }
         actions={
@@ -298,7 +297,7 @@ export default function MlLabPage() {
               ['Not causal', 'The slope describes association over 29 monthly observations. It does not identify why additions changed.'],
               ['Not a commissioning plan', 'Pipeline and GA commissioning schedules are not represented in the feature set.'],
             ].map(([title, body]) => (
-              <div key={title} className="rounded-lg border border-line bg-[#f3f6fa] px-4 py-3">
+              <div key={title} className="rounded-lg border border-line bg-mist/60 px-4 py-3">
                 <div className="text-[11.5px] font-semibold text-ink">{title}</div>
                 <div className="mt-1 text-[11px] leading-relaxed text-muted">{body}</div>
               </div>

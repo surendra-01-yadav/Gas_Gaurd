@@ -4,6 +4,7 @@ import { originHeaders } from '../api'
 
 export type LiveStatus =
   | 'ENHANCEMENT_DETECTED'
+  | 'MODEL_ANOMALY_NO_ENHANCEMENT'
   | 'NO_ENHANCEMENT_DETECTED'
   | 'INSUFFICIENT_EVIDENCE'
   | 'LIVE_DATA_UNAVAILABLE'
@@ -24,6 +25,22 @@ export interface LiveLocationRequest {
   label?: string
 }
 
+/** OpenStreetMap place name at a coordinate (reverse geocoding). Levels OSM does not return stay null. */
+export interface Place {
+  found: boolean
+  lat: number
+  lon: number
+  area?: string | null
+  district?: string | null
+  state?: string | null
+  country?: string | null
+  name?: string | null
+  display_name?: string | null
+  basis?: string
+  reason?: string
+  retrieved_at?: string
+}
+
 export interface LiveLocation {
   kind: string
   label: string
@@ -33,6 +50,7 @@ export interface LiveLocation {
   centroid: { lat: number; lon: number }
   bounds: [number, number, number, number]
   area_km2: number
+  place?: Place
 }
 
 export interface LiveCell {
@@ -73,8 +91,32 @@ export interface InfraFeature {
   distance_km: number
 }
 
+/** Measured signal of a finding (backend verification.signal_for), separate from the model flag. */
+export type SignalCode = 'ENHANCED' | 'WITHIN_UNCERTAINTY' | 'NOT_ELEVATED' | 'NO_BASELINE'
+export interface FindingSignal {
+  code: SignalCode
+  label: string
+  enhanced: boolean
+  deviation: number | null
+  uncertainty: number | null
+  rule: string
+}
+
 export interface LiveFinding {
+  place?: Place
+  signal?: FindingSignal
+  finding_type?: 'ENHANCEMENT' | 'MODEL_ANOMALY'
   verification?: FindingVerification
+  /** Four-state methane screening outcome (backend verification.screening_outcome, screening-v1) */
+  screening?: {
+    code: 'INDEPENDENTLY_CORROBORATED_PLUME' | 'POTENTIAL_PLUME' | 'ATMOSPHERIC_ANOMALY' | 'INSUFFICIENT_EVIDENCE'
+    label: string
+    meaning: string
+    why: string[]
+    outside_validated_conditions: string[]
+    never: string
+    rules_version: string
+  }
   baseline_years?: number | null
   ref: string
   grid_cell: string
@@ -128,7 +170,16 @@ export interface LiveFinding {
     kind?: 'supervised' | 'unsupervised' | 'baseline'
     algorithm?: string
     status?: string
-    predicted_class?: 'METHANE PLUME DETECTED' | 'NO VERIFIED PLUME DETECTED'
+    predicted_class?: 'METHANE PLUME DETECTED' | 'NO VERIFIED PLUME DETECTED' | 'INSUFFICIENT EVIDENCE'
+    /** guard-v1 input validation (backend inference_guard): never positive when inputs are inadequate */
+    input_validation?: {
+      input_status: 'VALID' | 'INSUFFICIENT EVIDENCE'
+      insufficient_reasons: string[]
+      physically_invalid: string[]
+      outside_validated_conditions: string[]
+      validated_conditions: string
+    }
+    operating_modes?: Record<string, string>
     plume_probability?: number
     threshold?: number
     probability_meaning?: string
@@ -208,6 +259,8 @@ export interface LiveResult {
   pollutant?: string
   unit?: string
   status: LiveStatus
+  status_as_stored?: LiveStatus
+  classification?: { status: LiveStatus; label: string; enhanced_findings: number; model_only_findings: number; rule: string; rules_version: string; assessed_on_read?: boolean }
   freshness: Freshness
   headline: string
   location: LiveLocation

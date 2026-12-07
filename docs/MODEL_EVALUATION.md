@@ -153,3 +153,36 @@ LightGBM and CatBoost are not installed. HistGradientBoosting is the same histog
   - its region-blocked skill is near chance;
   - its score is a ranking, not a verified probability.
 - No new model was trained or promoted.
+
+## 7. Methane v4 study and independent 2026 validation (2026-12-08)
+
+Full material: [ml_v4/](ml_v4/README.md).
+
+**Setup:**
+- A new external set was built: 2026-01 → 2026-10, 6,513 labelled cell-months, 134 verified plumes in 56 cells. No earlier model had ever read it.
+- Labels now have three categories (verified positive / verified negative under ≥ 50% EMIT coverage / unknown).
+- Seven algorithms, four imbalance strategies (including focal loss), feature ablation and a hyper-parameter search were compared on spatially blocked CV only.
+- A frozen candidate and the active model were each scored once on 2026.
+
+**Results on 2026:**
+
+| Model | PR-AUC | ROC-AUC | Precision / recall at its threshold |
+|---|---:|---:|---|
+| v2.0.1 (active) | 0.043 [0.024, 0.081] | 0.613 [0.552, 0.672] | 3.6% / 43.3% |
+| v4 candidate (focal-loss XGBoost, 14 features) | 0.044 [0.020, 0.073] | 0.623 [0.576, 0.669] | 2.2% / 2.2% |
+| Local enhancement alone | 0.034 | 0.619 | — |
+| Coordinates only (diagnostic) | 0.700 | 0.927 | — |
+
+**Decision:** the paired PR-AUC difference is [−0.018, +0.016], so the gate fails. **v2.0.1 stays ACTIVE.** v4.0.0 is EXPERIMENTAL (registry id 65).
+
+**Why the targets cannot be met:**
+- The median 2026 plume is 777 kg/h.
+- At a positive cell, the median local excess is 2.3 ppb, against 1.9 ppb retrieval uncertainty.
+- Precision tops out at about 6% at any threshold.
+
+**Production changes made instead:**
+- input validation (INSUFFICIENT EVIDENCE);
+- validated-conditions reporting;
+- high-confidence and high-sensitivity modes;
+- a four-state screening outcome;
+- 8–26× faster feature computation.

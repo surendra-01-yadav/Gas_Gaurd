@@ -100,9 +100,11 @@ def _engineer_features(frame: Any) -> Any:
     month = frame["date"].dt.month.astype(float)
     frame["month_sin"] = np.sin(2 * np.pi * month / 12)
     frame["month_cos"] = np.cos(2 * np.pi * month / 12)
-    group = frame.groupby("grid_cell", sort=False)["xch4_ppb"]
-    frame["prev_mean_3"] = group.transform(lambda s: s.shift(1).rolling(3, min_periods=1).mean())
-    frame["prev_std_3"] = group.transform(lambda s: s.shift(1).rolling(3, min_periods=2).std())
+    # Vectorised grouped rolling (2026-12-08); identical to the former per-group lambda (tests/test_perf_equivalence.py).
+    shifted = frame.groupby("grid_cell", sort=False)["xch4_ppb"].shift(1)
+    roll = shifted.groupby(frame["grid_cell"], sort=False)
+    frame["prev_mean_3"] = roll.rolling(3, min_periods=1).mean().reset_index(level=0, drop=True).reindex(frame.index)
+    frame["prev_std_3"] = roll.rolling(3, min_periods=2).std().reset_index(level=0, drop=True).reindex(frame.index)
     frame["temporal_z"] = (frame["xch4_ppb"] - frame["prev_mean_3"]) / frame["prev_std_3"]
     frame["temporal_z"] = frame["temporal_z"].replace([np.inf, -np.inf], np.nan)
     frame["period_median"] = frame.groupby("period")["xch4_ppb"].transform("median")

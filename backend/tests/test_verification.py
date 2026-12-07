@@ -124,7 +124,15 @@ def test_reprocessed_acquisition_does_not_count_as_persistence(monkeypatch):
          "observation_window_start": _iso(now - timedelta(days=33)), "observation_window_end": _iso(now - timedelta(days=3))})},
         {"id": "C", "observation_time": _iso(now - timedelta(days=40)), "result_json": json.dumps({"findings": [{"grid_cell": "23.00:72.50"}],
          "observation_window_start": _iso(now - timedelta(days=70)), "observation_window_end": _iso(now - timedelta(days=40))})},
+        # independent earlier window, but the earlier flag was below its baseline: a model anomaly, not an earlier enhancement
+        {"id": "D", "observation_time": _iso(now - timedelta(days=80)), "result_json": json.dumps({"findings": [{"grid_cell": "23.00:72.50",
+         "baselines": {"seasonal_deviation_ppb": -1.2}}],
+         "observation_window_start": _iso(now - timedelta(days=110)), "observation_window_end": _iso(now - timedelta(days=80))})},
     ]
+    for s in stored[:3]:  # earlier flags with a measured enhancement
+        d = json.loads(s["result_json"])
+        d["findings"][0]["baselines"] = {"seasonal_deviation_ppb": 2.5}
+        s["result_json"] = json.dumps(d)
     monkeypatch.setattr(v, "rows", lambda conn, sql, params=(): stored)
     rep = v.repeat_detections("NO2", "23.00:72.50", obs, "LIVE-NEW", window=win)
     assert rep["same_acquisition_reprocessed"] == 1 and rep["overlapping_windows"] == 1 and len(rep["distinct_acquisitions"]) == 1

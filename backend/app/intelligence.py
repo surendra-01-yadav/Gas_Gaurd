@@ -30,12 +30,13 @@ from pathlib import Path
 from typing import Any
 
 from .db import connect, one, rows
+from .verification import signal_for
 
 ROOT = Path(__file__).resolve().parents[1]
 EMIT_COVERAGE = ROOT / "data/external/labels/emit_ch4enh_coverage_india_2024_2025.json"
 
 FUSION_RULES = "fusion-v1"
-EVENT_RULES = "events-v1"
+EVENT_RULES = "events-v2"  # v2: only findings with a measured methane enhancement (verification.signal_for) form events
 # Spatial unit of an event: one 0.25 deg Sentinel-5P composite cell (~27.75 km). It is the resolution of the analysis,
 # so a finer grouping is impossible, and merging neighbouring cells would merge sources that the data can separate.
 # Temporal linkage: consecutive independent acquisitions of the same cell belong to one event when they are at most
@@ -354,7 +355,8 @@ def evidence_fusion(inv_id: str, ref: str) -> dict:
     # primary: the Sentinel-5P finding itself
     sources.append({
         "source": "Sentinel-5P TROPOMI", "role": "primary observation", "independent": False, "kind": "direct measurement",
-        "observed": True, "supports": True, "observed_at": o.get("latest_overpass_utc"),
+        "observed": True, "supports": signal_for(f, "CH4")["enhanced"], "signal": signal_for(f, "CH4"),
+        "observed_at": o.get("latest_overpass_utc"),
         "window": [o.get("window_start"), o.get("window_end")], "n_overpass": o.get("n_overpass"),
         "measurement": {"xch4_30d_median_ppb": (f.get("measured") or {}).get("xch4_30d_median_ppb"),
                         "seasonal_deviation_ppb": (f.get("baselines") or {}).get("seasonal_deviation_ppb")},
@@ -527,6 +529,8 @@ def build_events(force: bool = False) -> dict:
             ws, we = _parse(o.get("window_start")), _parse(o.get("window_end"))
             if not (f.get("grid_cell") and ws and we):
                 continue
+            if not signal_for(f, "CH4")["enhanced"]:
+                continue  # a model flag without a measured enhancement is not a methane event (kept in its investigation)
             m = f.get("model") or {}
             obs_by_cell.setdefault(f["grid_cell"], []).append({
                 "inv": r["id"], "ref": f["ref"], "state": r["state"], "lat": f["lat"], "lon": f["lon"], "ws": ws, "we": we,

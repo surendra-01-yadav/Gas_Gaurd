@@ -201,7 +201,7 @@ function ModelPanel({ model }: { model: ModelMeta }) {
           { label: 'KS drift (2024 vs 2025)', value: ks !== null ? ks.toFixed(4) : 'n/a' },
           { label: 'Created', value: formatWhen(model.created_at) },
         ].map((cell) => (
-          <div key={cell.label} className="rounded-lg border border-line bg-[#f3f6fa] px-2.5 py-2">
+          <div key={cell.label} className="rounded-lg border border-line bg-mist/60 px-2.5 py-2">
             <div className="eyebrow">{cell.label}</div>
             <div className="mt-0.5 text-[12px] font-semibold tabular-nums text-ink">{cell.value}</div>
           </div>
@@ -436,7 +436,7 @@ export default function SourcesPage() {
       <PageHeader
         eyebrow="Data observatory"
         title="Data sources"
-        subtitle="Real datasets, demonstration data and planned integrations kept strictly separate. Configured credentials never count as a working integration."
+        subtitle="Live datasets, demo data and planned integrations, kept separate."
         actions={
           <div className="flex items-center gap-2">
             <span className="chip border-line bg-white text-muted">
@@ -596,7 +596,7 @@ export default function SourcesPage() {
             <span className="text-[10.5px] text-muted">Raw responses retained under backend data</span>
           </div>
           <div className="card overflow-hidden">
-            <div className="hidden grid-cols-[1fr_0.7fr_0.7fr_0.7fr_0.7fr_1.6fr] gap-3 border-b border-line bg-[#f3f6fa] px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted lg:grid">
+            <div className="hidden grid-cols-[1fr_0.7fr_0.7fr_0.7fr_0.7fr_1.6fr] gap-3 border-b border-line bg-mist/60 px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted lg:grid">
               <span>Provider</span>
               <span>Started</span>
               <span>Status</span>
@@ -662,7 +662,7 @@ export default function SourcesPage() {
           <span className="text-[10.5px] text-muted">No observations, no implied availability</span>
         </div>
         <div className="card overflow-hidden">
-          <div className="hidden grid-cols-[1.1fr_1.2fr_1fr_1.1fr_0.8fr] gap-3 border-b border-line bg-[#f3f6fa] px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted lg:grid">
+          <div className="hidden grid-cols-[1.1fr_1.2fr_1fr_1.1fr_0.8fr] gap-3 border-b border-line bg-mist/60 px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted lg:grid">
             <span>Source</span>
             <span>Provider</span>
             <span>Category</span>

@@ -208,8 +208,8 @@ CATALOG: list[dict] = [
     {
         "code": "nominatim",
         "name": "OpenStreetMap Nominatim geocoder",
-        "role": "Place-name search (location only, no evidence)",
-        "dataset": "nominatim.openstreetmap.org /search",
+        "role": "Place-name search and naming of finding locations (location only, no evidence)",
+        "dataset": "nominatim.openstreetmap.org /search and /reverse",
         "api": "Public REST API, proxied by the backend",
         "auth": "None (identifying User-Agent)",
         "coverage": "Global place names",
@@ -828,3 +828,52 @@ def geocode(query: str) -> dict:
         return {"places": places}
 
     return cached_call("nominatim", {"q": query.strip().lower(), "v": 2}, fetch)
+
+
+# Address keys from Nominatim, most local first. Only names OpenStreetMap actually returns are used.
+_AREA_KEYS = ("neighbourhood", "quarter", "suburb", "hamlet", "village", "town", "city_district", "city", "municipality")
+_DISTRICT_KEYS = ("state_district", "county", "district", "region")
+_LAST_REVERSE_CALL = [0.0]
+_REVERSE_LOCK = threading.Lock()
+
+
+def reverse_geocode(lat: float, lon: float, *, force: bool = False) -> dict:
+    """Name of the place at a coordinate from OpenStreetMap Nominatim /reverse.
+
+    Returns only what OSM returns; a missing level stays None (nothing is guessed). Rounded to ~100 m for caching.
+    Raises ProviderUnavailable when Nominatim cannot be reached.
+    """
+    lat, lon = round(float(lat), 3), round(float(lon), 3)
+
+    def fetch():
+        # Nominatim usage policy: at most 1 request per second
+        with _REVERSE_LOCK:
+            wait = 1.05 - (time.time() - _LAST_REVERSE_CALL[0])
+            if wait > 0:
+                time.sleep(wait)
+            _LAST_REVERSE_CALL[0] = time.time()
+        try:
+            response = _http_get("https://nominatim.openstreetmap.org/reverse", params={
+                "lat": lat, "lon": lon, "format": "jsonv2", "zoom": 14, "addressdetails": 1, "accept-language": "en",
+            }, timeout=20)
+        except requests.RequestException as exc:
+            raise ProviderUnavailable(f"Nominatim reverse geocoding unavailable: {type(exc).__name__}") from exc
+        item = response.json() or {}
+        if item.get("error"):
+            return {"found": False, "lat": lat, "lon": lon, "reason": str(item["error"])}
+        addr = item.get("address") or {}
+        area = next((addr[k] for k in _AREA_KEYS if addr.get(k)), None)
+        district = next((addr[k] for k in _DISTRICT_KEYS if addr.get(k)), None)
+        state, country = addr.get("state"), addr.get("country")
+        parts: list[str] = []
+        for p in (area, district, state, country):
+            if p and p not in parts:
+                parts.append(p)
+        return {
+            "found": bool(parts), "lat": lat, "lon": lon, "area": area, "district": district, "state": state, "country": country,
+            "name": ", ".join(parts) or None, "display_name": item.get("display_name"),
+            "osm_type": item.get("osm_type"), "osm_id": item.get("osm_id"),
+            "source": "OpenStreetMap Nominatim (reverse geocoding)", "licence": "ODbL",
+        }
+
+    return cached_call("nominatim", {"reverse": [lat, lon], "v": 1}, fetch, force=force)

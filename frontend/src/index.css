@@ -66,6 +66,10 @@
   .btn-primary {
     @apply border-forest-600 bg-forest-600 text-white shadow-[0_1px_2px_rgba(36,89,232,0.25)] hover:border-forest-700 hover:bg-forest-700;
   }
+  /* Disabled primary: solid grey instead of a washed-out translucent blue. */
+  .btn-primary:disabled {
+    @apply border-slate-200 bg-slate-200 text-slate-500 opacity-100 shadow-none hover:border-slate-200 hover:bg-slate-200;
+  }
   .btn-ghost {
     @apply border-transparent bg-transparent hover:border-line hover:bg-white;
   }
@@ -165,6 +169,9 @@
 .cesium-widget-credits {
   opacity: 0.85;
 }
+/* Globe credits are hidden until the user opens them with the "Credits" button. */
+.gg-globe .cesium-viewer-bottom { display: none; }
+.gg-globe.gg-credits-on .cesium-viewer-bottom { display: block; }
 
 /* ---------------------------------------------------------------------------
    Dark scientific map workspace (Explore, Investigations map, 3D anomaly view).
@@ -242,3 +249,16 @@
 .gg-dark .border-sky-200 { border-color: rgba(56, 189, 248, 0.35); }
 .gg-dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.35); }
 .gg-dark .border-slate-300 { border-color: rgba(148, 163, 184, 0.3); }
+
+/* Globe pages sit on black space: keep the light panels solid so they stay white, not grey. */
+.gg-onblack .glass { background-color: rgba(255, 255, 255, 0.95); }
+.gg-onblack .glass-strong { background-color: rgba(255, 255, 255, 0.98); }
+/* Attribute selectors (not .bg-white\/90) so Tailwind does not copy this onto classes that @apply it, e.g. .btn */
+.gg-onblack [class~='bg-white/70'], .gg-onblack [class~='bg-white/75'], .gg-onblack [class~='bg-white/80'],
+.gg-onblack [class~='bg-white/85'], .gg-onblack [class~='bg-white/90'] { background-color: rgba(255, 255, 255, 0.95); }
+
+/* Performance: on the globe pages the panels are already opaque, so the backdrop blur adds nothing but
+   costs a full re-blur of the WebGL canvas on every frame. Switch it off there. */
+.gg-onblack [class*='backdrop-blur'],
+.gg-onblack .glass,
+.gg-onblack .glass-strong { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

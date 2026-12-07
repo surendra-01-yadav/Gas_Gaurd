@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowUpRight, Loader2, X as XIcon, ChevronLeft, ChevronRight, Info, Layers as LayersIcon, MapPin, PanelLeftClose, PanelRightClose, Pause, Play, Radar, History as HistoryIcon } from 'lucide-react'
+import { ArrowUpRight, X as XIcon, ChevronLeft, ChevronRight, Info, Layers as LayersIcon, MapPin, PanelLeftClose, PanelRightClose, Pause, Play, Radar, History as HistoryIcon } from 'lucide-react'
 import { api, postApi, useApi } from '../api'
 import type {
   GeoJsonGeometry,
@@ -16,6 +16,7 @@ import type { AnomalyRecord } from '../components/AnomalyAnalysis'
 import { useNavigate } from 'react-router-dom'
 import VisualResults from '../components/VisualResults'
 import ErrorBoundary from '../components/ErrorBoundary'
+import { BusyOverlay } from '../components/ui'
 import { rampCss } from '../live/pollutantRamps'
 
 const CesiumGlobe = lazy(() => import('../components/CesiumGlobe'))
@@ -217,14 +218,14 @@ export interface RasterResponse {
 }
 
 const UI_STATE: Record<LayerUiState, { label: string; cls: string; dot: string }> = {
-  AVAILABLE: { label: 'Available', cls: 'text-emerald-300', dot: 'bg-emerald-400' },
-  PARTIALLY_AVAILABLE: { label: 'Partial', cls: 'text-sky-300', dot: 'bg-sky-400' },
-  LOADING: { label: 'Loading', cls: 'text-slate-300', dot: 'bg-slate-300 animate-pulse' },
-  UNAVAILABLE: { label: 'Unavailable', cls: 'text-slate-400', dot: 'bg-slate-500' },
-  PROVIDER_ERROR: { label: 'Provider error', cls: 'text-rose-300', dot: 'bg-rose-400' },
-  NO_DATA_IN_AOI: { label: 'No data in AOI', cls: 'text-amber-300', dot: 'bg-amber-400' },
-  STALE_DATA: { label: 'Stale', cls: 'text-amber-300', dot: 'bg-amber-400' },
-  SELECT_AREA: { label: 'Select an area', cls: 'text-slate-300', dot: 'bg-slate-400' },
+  AVAILABLE: { label: 'Available', cls: 'text-emerald-700', dot: 'bg-emerald-400' },
+  PARTIALLY_AVAILABLE: { label: 'Partial', cls: 'text-sky-700', dot: 'bg-sky-400' },
+  LOADING: { label: 'Loading', cls: 'text-slate-500', dot: 'bg-slate-300 animate-pulse' },
+  UNAVAILABLE: { label: 'Unavailable', cls: 'text-slate-500', dot: 'bg-slate-500' },
+  PROVIDER_ERROR: { label: 'Provider error', cls: 'text-rose-700', dot: 'bg-rose-400' },
+  NO_DATA_IN_AOI: { label: 'No data in AOI', cls: 'text-amber-700', dot: 'bg-amber-400' },
+  STALE_DATA: { label: 'Stale', cls: 'text-amber-700', dot: 'bg-amber-400' },
+  SELECT_AREA: { label: 'Select an area', cls: 'text-slate-500', dot: 'bg-slate-400' },
 }
 
 const KIND_SHORT = (k?: string) =>
@@ -258,16 +259,16 @@ function LayerRow({
   const cov = layer.date_coverage
   const meta = (raster?.metadata ?? {}) as Record<string, string>
   return (
-    <div className={`border-b border-white/[0.06] last:border-b-0 ${disabled ? 'opacity-50' : ''}`} data-layer-row={layer.code} data-layer-state={state}>
+    <div className={`border-b border-line/70 last:border-b-0 ${disabled ? 'opacity-50' : ''}`} data-layer-row={layer.code} data-layer-state={state}>
       <div className="flex items-center gap-2.5 px-4 py-2">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${st.dot}`} aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12.5px] font-medium text-white/90" title={layer.name}>{layer.name}</div>
+          <div className="truncate text-[12.5px] font-medium text-ink" title={layer.name}>{layer.name}</div>
           <div className="flex items-center gap-1.5 text-[10.5px]">
             <span className={st.cls} data-testid={`layer-state-${layer.code}`}>{st.label}</span>
-            <span className="text-white/30">·</span>
-            <span className="truncate text-white/45">{KIND_SHORT(layer.data_kind)}</span>
-            {active && matched != null && matched > 0 && <span className="text-white/45">· {matched.toLocaleString('en-IN')}</span>}
+            <span className="text-muted">·</span>
+            <span className="truncate text-muted">{KIND_SHORT(layer.data_kind)}</span>
+            {active && matched != null && matched > 0 && <span className="text-muted">· {matched.toLocaleString('en-IN')}</span>}
           </div>
         </div>
         <button
@@ -275,7 +276,7 @@ function LayerRow({
           onClick={onExpand}
           aria-label={`About ${layer.name}`}
           aria-expanded={expanded}
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition ${expanded ? 'bg-white/10 text-white' : 'text-white/40 hover:bg-white/10 hover:text-white/80'}`}
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition ${expanded ? 'bg-mist text-ink' : 'text-muted hover:bg-mist hover:text-ink'}`}
         >
           <Info size={14} aria-hidden />
         </button>
@@ -288,14 +289,14 @@ function LayerRow({
             aria-checked={active}
             aria-label={`Toggle ${layer.name}`}
             onClick={onToggle}
-            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${active ? 'bg-sky-500' : 'bg-white/15 hover:bg-white/25'}`}
+            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${active ? 'bg-sky-500' : 'bg-slate-300 hover:bg-slate-400'}`}
           >
             <span className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-white shadow-sm transition-all duration-200 ${active ? 'left-[18px]' : 'left-[2px]'}`} />
           </button>
         )}
       </div>
       {active && raster?.legend?.kind === 'categorical' && (
-        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-4 pb-2 text-[10.5px] text-white/60">
+        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 px-4 pb-2 text-[10.5px] text-ink/70">
           {raster.legend.classes.map((c) => (
             <span key={c.value} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm" style={{ background: c.color }} />{c.label}</span>
           ))}
@@ -304,31 +305,31 @@ function LayerRow({
       {active && raster?.legend?.kind === 'continuous' && (
         <div className="px-4 pb-2">
           <div className="h-1.5 rounded-full" style={{ background: `linear-gradient(90deg, ${raster.legend.colors.join(',')})` }} />
-          <div className="mt-0.5 flex justify-between text-[10px] text-white/50"><span>{raster.legend.min} {raster.legend.unit}</span><span>land-surface temperature</span><span>{raster.legend.max} {raster.legend.unit}</span></div>
+          <div className="mt-0.5 flex justify-between text-[10px] text-muted"><span>{raster.legend.min} {raster.legend.unit}</span><span>land-surface temperature</span><span>{raster.legend.max} {raster.legend.unit}</span></div>
         </div>
       )}
       {active && layer.code === 'wind_fields' && state === 'AVAILABLE' && (
         <div className="px-4 pb-2">
           <div className="h-1.5 rounded-full" style={{ background: 'linear-gradient(90deg,#bae6fd,#38bdf8,#2563eb,#7c3aed,#c026d3)' }} />
-          <div className="mt-0.5 flex justify-between text-[10px] text-white/50"><span>0 m/s</span><span>arrows point downwind · model data</span><span>12+ m/s</span></div>
+          <div className="mt-0.5 flex justify-between text-[10px] text-muted"><span>0 m/s</span><span>arrows point downwind · model data</span><span>12+ m/s</span></div>
         </div>
       )}
       {expanded && (
-        <div className="mx-3 mb-2.5 space-y-1.5 rounded-lg bg-white/[0.05] p-2.5 text-[11.5px] leading-relaxed text-white/70">
-          <p className="text-white/85">{layer.description}</p>
+        <div className="mx-3 mb-2.5 space-y-1.5 rounded-lg bg-mist/70 p-2.5 text-[11.5px] leading-relaxed text-ink/70">
+          <p className="text-ink">{layer.description}</p>
           <dl className="grid grid-cols-[92px_1fr] gap-x-2 gap-y-0.5 text-[11px]">
-            <dt className="text-white/40">Provider</dt><dd>{layer.provider}</dd>
-            <dt className="text-white/40">Dataset</dt><dd>{layer.dataset}</dd>
-            <dt className="text-white/40">Data type</dt><dd>{layer.data_kind ?? '—'}</dd>
-            <dt className="text-white/40">Temporal</dt><dd>{cov?.first_period ? `${cov.first_period} → ${cov.last_period}` : (meta.composite ?? meta.valid_for ?? (layer.on_demand ? 'retrieved when switched on' : '—'))}</dd>
-            <dt className="text-white/40">Geographic</dt><dd>{layer.geographic_coverage ?? '—'}</dd>
-            <dt className="text-white/40">Resolution</dt><dd>{layer.resolution ?? '—'}</dd>
-            <dt className="text-white/40">Last retrieval</dt><dd>{(raster?.retrieved_at ?? layer.last_success)?.replace('T', ' ').slice(0, 16) ?? '—'}</dd>
-            {layer.observation_count > 0 && (<><dt className="text-white/40">Records</dt><dd>{layer.observation_count.toLocaleString('en-IN')}{active && matched != null ? ` · ${matched.toLocaleString('en-IN')} in AOI` : ''}</dd></>)}
+            <dt className="text-muted">Provider</dt><dd>{layer.provider}</dd>
+            <dt className="text-muted">Dataset</dt><dd>{layer.dataset}</dd>
+            <dt className="text-muted">Data type</dt><dd>{layer.data_kind ?? '—'}</dd>
+            <dt className="text-muted">Temporal</dt><dd>{cov?.first_period ? `${cov.first_period} → ${cov.last_period}` : (meta.composite ?? meta.valid_for ?? (layer.on_demand ? 'retrieved when switched on' : '—'))}</dd>
+            <dt className="text-muted">Geographic</dt><dd>{layer.geographic_coverage ?? '—'}</dd>
+            <dt className="text-muted">Resolution</dt><dd>{layer.resolution ?? '—'}</dd>
+            <dt className="text-muted">Last retrieval</dt><dd>{(raster?.retrieved_at ?? layer.last_success)?.replace('T', ' ').slice(0, 16) ?? '—'}</dd>
+            {layer.observation_count > 0 && (<><dt className="text-muted">Records</dt><dd>{layer.observation_count.toLocaleString('en-IN')}{active && matched != null ? ` · ${matched.toLocaleString('en-IN')} in AOI` : ''}</dd></>)}
           </dl>
-          {layer.stale_note && <p className="text-amber-300/90">{layer.stale_note}</p>}
-          {(error || layer.last_error) && <p className="text-rose-300/90">Provider error: {error ?? layer.last_error}</p>}
-          <p className="text-white/50">{layer.limitations}</p>
+          {layer.stale_note && <p className="text-amber-700">{layer.stale_note}</p>}
+          {(error || layer.last_error) && <p className="text-rose-700">Provider error: {error ?? layer.last_error}</p>}
+          <p className="text-muted">{layer.limitations}</p>
         </div>
       )}
     </div>
@@ -404,7 +405,7 @@ function Timeline({
           </button>
         </div>
         <div className="text-[11px] font-medium text-muted">
-          {data ? `${months.length} months` : pending ? 'Loading…' : 'No area selected'}
+          {data ? `${months.length} months` : pending ? 'Loading…' : ''}
           {flagged > 0 && <span className="text-amber-700"> · {flagged.toLocaleString('en-IN')} flagged</span>}
         </div>
       </div>
@@ -444,7 +445,7 @@ function Timeline({
           })}
           {!months.length && (
             <div className="flex h-full w-full items-center justify-center text-[11px] text-muted/80">
-              {data ? 'No monthly records for this AOI.' : 'Choose an area to see its monthly record counts.'}
+              {data ? 'No records for this area' : 'Pick an area to see monthly records'}
             </div>
           )}
         </div>
@@ -812,7 +813,7 @@ export default function ExplorePage() {
     if (mode === 'ga' && selectedGa) return `${selectedGa.name} · ${gaState || 'state'} scope`
     if (mode === 'point' && point) return `Point ${point.lat.toFixed(4)}, ${point.lon.toFixed(4)} · ${point.radius} km`
     if (mode === 'state' && stateName) return selectedCity ? `${selectedCity.name} · ${stateName}` : stateName
-    return 'No AOI selected'
+    return 'No area selected'
   }, [mode, drawn, selectedGa, gaState, point, stateName, selectedCity])
 
   // The India view is a camera-only request; any new AOI choice supersedes it.
@@ -1123,12 +1124,12 @@ export default function ExplorePage() {
 
   return (
     <div
-      className="gg-explore gg-dark relative h-[100dvh] min-h-[560px] w-full overflow-hidden"
+      className="gg-explore relative bg-paper h-[100dvh] min-h-[560px] w-full overflow-hidden"
       style={{
         '--map-top': '68px',
         '--map-left': areaOpen && wide ? '324px' : '12px',
         '--map-right': layersOpen && wide ? '324px' : '12px',
-        '--map-bottom': '132px',
+        '--map-bottom': hasArea ? '132px' : '12px',
       } as CSSProperties}
     >
       <aside
@@ -1226,7 +1227,7 @@ export default function ExplorePage() {
         <div className="space-y-3.5 px-4 py-4">
           {mode === 'state' && (
             <label className="block">
-              <span className="text-[11px] font-medium text-muted">State boundary</span>
+              <span className="text-[11px] font-medium text-muted">State</span>
               <select
                 value={stateName}
                 onChange={(event) => {
@@ -1250,7 +1251,7 @@ export default function ExplorePage() {
             <div className="space-y-1.5">
             {(districtApi.data?.districts.length ?? 0) > 1 && (
               <label className="block">
-                <span className="text-[11px] font-medium text-muted">District · filters the city list</span>
+                <span className="text-[11px] font-medium text-muted">District</span>
                 <select
                   value={district}
                   onChange={(event) => setDistrict(event.target.value)}
@@ -1266,9 +1267,9 @@ export default function ExplorePage() {
               </label>
             )}
             <label className="block">
-              <span className="text-[11px] font-medium text-muted">City · zoom only</span>
+              <span className="text-[11px] font-medium text-muted">City</span>
               <span className="ml-1 font-mono text-[10px] text-muted/80" data-testid="city-count">
-                {citiesForState.length.toLocaleString('en-IN')} {cityApi.data?.cities.length ? 'cities & towns (GeoNames)' : 'capital only (city list unavailable)'}
+                {citiesForState.length.toLocaleString('en-IN')}
               </span>
               {citiesForState.length > 12 && (
                 <input
@@ -1301,7 +1302,7 @@ export default function ExplorePage() {
 
           {mode === 'ga' && (
             <label className="block">
-              <span className="text-[11px] font-medium text-muted">Geographical area</span>
+              <span className="text-[11px] font-medium text-muted">GA</span>
               <select
                 value={gaId}
                 onChange={(event) => {
@@ -1356,7 +1357,6 @@ export default function ExplorePage() {
 
           {mode === 'draw' && (
             <div className="space-y-2">
-              <div className="text-[11px] font-medium text-muted">Draw on the globe</div>
               {(Object.keys(DRAWN_LABELS) as DrawMode[]).map((item) => (
                 <button
                   key={item}
@@ -1404,7 +1404,7 @@ export default function ExplorePage() {
 
           <div className="border-t border-line pt-3">
             <label className="block">
-              <span className="text-[11px] font-medium text-muted">Layer month</span>
+              <span className="text-[11px] font-medium text-muted">Month</span>
               <select
                 value={month}
                 onChange={(event) => {
@@ -1414,7 +1414,7 @@ export default function ExplorePage() {
                 }}
                 className="mt-1 h-8 w-full rounded-md border border-line bg-white px-2 text-[12px] text-ink outline-none focus:border-forest-300"
               >
-                <option value="">All integrated months</option>
+                <option value="">All months</option>
                 {[...months].reverse().map((item) => (
                   <option key={item} value={item}>
                     {monthLabel(item)}
@@ -1446,11 +1446,9 @@ export default function ExplorePage() {
             </div>
           </div>
 
-          
-
           <div className="flex items-center gap-1.5">
             <div className="min-w-0 flex-1 rounded-md border border-line bg-mist/60 px-2 py-1.5">
-              <div className="text-[11px] font-medium text-muted">Selected area</div>
+              <div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-muted">Selected</div>
               <div className="truncate text-[11.5px] font-medium text-ink" title={aoiLabel}>
                 {aoiLabel}
               </div>
@@ -1493,22 +1491,22 @@ export default function ExplorePage() {
                 } else if (mode === 'ga' && gaId) q.set('ga', gaId)
                 else if (selectedCity) { q.set('lat', String(selectedCity.lat)); q.set('lon', String(selectedCity.lon)); q.set('r', '30') }
                 else if (stateName) q.set('state', stateName)
+                q.set('run', '1')
                 navigate(`/live?${q.toString()}`)
             }}
               disabled={!hasArea || (source === 'archive' && running)}
               title={source === 'live' ? 'Fetch the newest Sentinel-5P observations for this area and run the trained model (Pipeline B)' : 'Score the stored 2024–2025 archive (HISTORICAL)'}
               className="btn btn-primary h-10 w-full text-[13px] font-semibold"
             >
-              {running && source === 'archive' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : source === 'live' ? <Radar size={16} aria-hidden /> : <HistoryIcon size={16} aria-hidden />}
-              {running && source === 'archive' ? 'Running…' : 'Investigate'}
+              {source === 'live' ? <Radar size={16} aria-hidden /> : <HistoryIcon size={16} aria-hidden />}
+              Investigate
             </button>
-            <p className="mt-1.5 text-center text-[11px] text-muted">
-              {source === 'live' ? 'Opens the live workstation with the newest observations.' : 'Historical archive — results are labelled HISTORICAL.'}
-            </p>
-            {!hasArea && <p className="mt-0.5 text-center text-[11px] text-muted/80">Choose an area first.</p>}
+            {!hasArea && <p className="mt-1.5 text-center text-[11px] text-muted/80">Pick an area to start</p>}
           </div>
         </div>
       </aside>
+
+      {running && <BusyOverlay title="Investigating…" detail="Scoring the 2024–25 archive for this area" />}
 
       <section className="absolute inset-0 z-0" aria-label="Map">
         <Suspense
@@ -1711,7 +1709,7 @@ export default function ExplorePage() {
                   {['2026', '2025', '2024', '2023'].map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </label>
-              <p className="mt-1 text-[10.5px] text-muted/80">White points are external TROPOMI detections (SRON/CAMS), not GasGuard predictions. Click one to fly to it.</p>
+              <p className="mt-1 text-[10.5px] text-muted/80">White dots: external TROPOMI detections.</p>
             </div>
           )}
           {catalog.loading && <div className="px-4 py-6 text-center text-[11px] text-muted/80">Loading layers…</div>}
@@ -1720,8 +1718,8 @@ export default function ExplorePage() {
             .filter(([, fc]) => fc.metadata?.truncated)
             .map(([code, fc]) => (
               <div key={`trunc-${code}`} className="border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-700" data-testid="layer-truncated">
-                {catalog.data?.layers.find((l) => l.code === code)?.name ?? code}: showing {fc.metadata.returned.toLocaleString('en-IN')} of{' '}
-                {fc.metadata.matched.toLocaleString('en-IN')} records. Select a month or a smaller area to see all of them.
+                {catalog.data?.layers.find((l) => l.code === code)?.name ?? code}: {fc.metadata.returned.toLocaleString('en-IN')} of{' '}
+                {fc.metadata.matched.toLocaleString('en-IN')} shown. Pick a month to see all.
               </div>
             ))}
           {Object.entries(featureErrors).map(([code, error]) => (
@@ -1732,6 +1730,7 @@ export default function ExplorePage() {
         </div>
       </aside>
 
+      {hasArea && (
       <div className="glass absolute inset-x-3 bottom-3 z-20 overflow-hidden rounded-2xl">
         <Timeline
           data={timeline.data}
@@ -1759,6 +1758,7 @@ export default function ExplorePage() {
           pending={timeline.loading}
         />
       </div>
+      )}
 
       {resultsOpen && visualResult && (
         <ErrorBoundary label="Visual results" resetKey={visualResult.investigation.id}>

@@ -61,3 +61,12 @@
   stored for 2024–2025 only; later findings report independent coverage as unknown, never as "not covered".
 - **Events cover only windows that investigations retrieved.** No event is PERSISTENT yet: the live archive spans
   Oct–Dec 2026 (about two independent 30-day windows per cell).
+
+## Update 2026-12-08 (methane v4 study)
+
+- **No supervised model reaches useful precision.** On the independent 2026 set, the best precision at any threshold is about 6%, and PR-AUC is 0.04. Both operating modes are screening aids for prioritising verification, not detections (`docs/ml_v4/04_MODEL_AND_VALIDATION_REPORT.md`).
+- **Label geography dominates.** Coordinates alone rank 2026 plumes at ROC-AUC 0.93. Targeted Tanager positives (60% of 2026 positives) have no published coverage, so they have no matching negatives.
+- **The validated-conditions check uses development-data ranges** (`data/models/validated_ranges_plume-ds-fa8c817322e1.json`). It flags unusual inputs; it is not a full out-of-distribution detector.
+- **The four-state screening outcome (`screening-v1`) uses evidence already on each finding.** A POTENTIAL PLUME still has roughly the model's precision. The tier reduces false alarms by requiring a measured enhancement (−71% false positives on 2026), not by making positives more reliable.
+- **EMIT coverage for evidence fusion is still the 2024–2025 file** (`intelligence.EMIT_COVERAGE`). The 2026 coverage file (`emitl2bch4enh_india_2026.json`) is used by the study only. Wiring it into fusion is a separate change.
+- **v2.0.1's operating-mode thresholds come from its own 2025-Q2 validation split** (the split its registered threshold already used). On 2026, high-confidence improves precision only from 3.6% to 3.8%.

@@ -9,7 +9,7 @@ export interface WorkspaceItem {
   kind: 'live' | 'historical'
   id: string
   created_at: string
-  status: 'ANOMALY_DETECTED' | 'NO_ANOMALY_DETECTED' | 'INSUFFICIENT_EVIDENCE' | 'LIVE_DATA_UNAVAILABLE'
+  status: 'ANOMALY_DETECTED' | 'MODEL_ANOMALY_NO_ENHANCEMENT' | 'NO_ANOMALY_DETECTED' | 'INSUFFICIENT_EVIDENCE' | 'LIVE_DATA_UNAVAILABLE'
   freshness: string | null
   label: string | null
   state: string | null
@@ -39,13 +39,15 @@ interface SearchResponse {
 }
 
 export const STATUS_LABEL: Record<WorkspaceItem['status'], string> = {
-  ANOMALY_DETECTED: 'Anomaly detected',
+  ANOMALY_DETECTED: 'Enhancement detected',
+  MODEL_ANOMALY_NO_ENHANCEMENT: 'Model anomaly · no enhancement',
   NO_ANOMALY_DETECTED: 'No anomaly (not a clearance)',
   INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
   LIVE_DATA_UNAVAILABLE: 'Live data unavailable',
 }
 export const STATUS_TONE: Record<WorkspaceItem['status'], string> = {
   ANOMALY_DETECTED: 'border-amber-300 bg-amber-50 text-amber-900',
+  MODEL_ANOMALY_NO_ENHANCEMENT: 'border-sky-300 bg-sky-50 text-sky-800',
   NO_ANOMALY_DETECTED: 'border-forest-300 bg-emerald-50 text-emerald-900',
   INSUFFICIENT_EVIDENCE: 'border-slate-300 bg-slate-50 text-slate-700',
   LIVE_DATA_UNAVAILABLE: 'border-rose-300 bg-rose-50 text-rose-800',
@@ -153,16 +155,15 @@ export default function WorkspacePage() {
     setNoteFor(null)
   }
 
-  const field = 'h-8 rounded-md border border-line bg-white/80 px-2 text-[11px] text-ink'
+  const field = 'h-9 rounded-lg border border-line bg-white px-2.5 text-[12px] text-ink focus:border-forest-300 focus:outline-none'
   return (
     <div data-testid="workspace-page">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <div className="eyebrow mb-1">Investigation workspace</div>
           <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">All investigations</h1>
-          <p className="mt-1 max-w-[760px] text-[11px] text-muted">
-            Live (Pipeline B) and historical archive (Pipeline A) investigations in one searchable list. The pipelines stay separate;
-            each row is labelled. Archiving hides a record and is reversible — nothing is ever deleted here.
+          <p className="mt-1 max-w-[760px] text-[12.5px] text-muted">
+            Live and archive investigations in one list. Archiving is reversible.
           </p>
         </div>
         <div className="flex gap-2">
@@ -171,7 +172,7 @@ export default function WorkspacePage() {
         </div>
       </div>
 
-      <div className="card mb-3 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-6" data-testid="workspace-filters">
+      <div className="card mb-4 grid items-center gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-6" data-testid="workspace-filters">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ID, place, state, note or 'lat, lon'" className={`${field} lg:col-span-2`} data-testid="workspace-search" />
         <select value={kind} onChange={(e) => setKind(e.target.value)} className={field} aria-label="Pipeline">
           <option value="">Live + historical</option><option value="live">Live only</option><option value="historical">Historical only</option>
@@ -188,12 +189,12 @@ export default function WorkspacePage() {
           <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
           <option value="score">Highest model plume score</option><option value="location">Location</option>
         </select>
-        <label className="flex items-center gap-1 text-[11.5px] text-muted">From <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={field} /></label>
-        <label className="flex items-center gap-1 text-[11.5px] text-muted">To <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={field} /></label>
+        <label className="flex items-center gap-2 text-[12px] text-muted"><span className="w-9 shrink-0">From</span><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={`${field} min-w-0 flex-1`} /></label>
+        <label className="flex items-center gap-2 text-[12px] text-muted"><span className="w-9 shrink-0">To</span><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={`${field} min-w-0 flex-1`} /></label>
         <select value={quality} onChange={(e) => setQuality(e.target.value)} className={field} aria-label="Evidence quality">
           <option value="">Any evidence quality</option><option>Strong</option><option>Moderate</option><option>Limited</option>
         </select>
-        <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-muted lg:col-span-3">
+        <div className="flex flex-wrap items-center gap-4 text-[12px] text-muted lg:col-span-3">
           <label className="flex items-center gap-1"><input type="checkbox" checked={bookmarked} onChange={(e) => setBookmarked(e.target.checked)} /> Bookmarked</label>
           <label className="flex items-center gap-1"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} data-testid="workspace-show-archived" /> Show archived</label>
           <label className="flex items-center gap-1" title="Hide runs tagged as automated QA (X-GasGuard-Origin: qa)"><input type="checkbox" checked={hideQa} onChange={(e) => setHideQa(e.target.checked)} /> Hide QA-tagged runs</label>

@@ -1,0 +1,248 @@
+{
+  "name": "s5p_ch4_plume_xgb",
+  "version": "v4.0.0",
+  "pipeline": "satellite_methane_supervised",
+  "algorithm": "xgboost",
+  "protocol": "v4",
+  "status": "EXPERIMENTAL",
+  "features": [
+    "xch4_ppb",
+    "uncertainty_ppb",
+    "aod",
+    "spatial_deviation_ppb",
+    "local_enhancement_ppb",
+    "neighbour_std_ppb",
+    "neighbour_count",
+    "temporal_z",
+    "temporal_delta_ppb",
+    "wind_speed_ms",
+    "wind_u_ms",
+    "wind_v_ms",
+    "temperature_2m_k",
+    "precipitation_m"
+  ],
+  "feature_definitions": {
+    "xch4_ppb": "Sentinel-5P OFFL L3 XCH4 bias-corrected, median of the window composite, 27.75 km sample (ppb)",
+    "uncertainty_ppb": "Median retrieval uncertainty (ppb)",
+    "aod": "Median aerosol optical depth from the S5P CH4 product",
+    "spatial_deviation_ppb": "xch4 minus India-wide median of the same window",
+    "local_enhancement_ppb": "xch4 minus mean of valid cells within 0.4 deg in the same window",
+    "neighbour_std_ppb": "Standard deviation of those neighbouring cells",
+    "neighbour_count": "Number of valid neighbouring cells (0-8)",
+    "temporal_z": "(xch4 - mean of previous 3 windows) / std of previous 3 windows",
+    "temporal_delta_ppb": "xch4 minus mean of previous 3 windows",
+    "wind_speed_ms": "ERA5-Land 10 m wind speed of the window-mean (u, v) vector (m/s)",
+    "wind_u_ms": "ERA5-Land 10 m eastward wind, window mean of daily means (m/s)",
+    "wind_v_ms": "ERA5-Land 10 m northward wind, window mean of daily means (m/s)",
+    "temperature_2m_k": "ERA5-Land 2 m temperature, window mean (K)",
+    "precipitation_m": "ERA5-Land daily total precipitation, window mean (m/day)"
+  },
+  "label_policy": "v4_adequate",
+  "label_definition": "Positive as v2; negative only with >= 50% EMIT coverage of the cell box and no plume in the 8 neighbours that month or in the same cell +-1 month; everything else UNKNOWN (excluded, never flipped).",
+  "params": {
+    "n_estimators": 100,
+    "max_depth": 2,
+    "learning_rate": 0.02,
+    "min_child_weight": 1,
+    "subsample": 0.9,
+    "colsample_bytree": 0.6,
+    "reg_lambda": 1.0
+  },
+  "imbalance_strategy": "focal_loss",
+  "calibration": "platt on out-of-fold spatial-CV predictions",
+  "threshold": 0.0338819943055581,
+  "thresholds": {
+    "balanced_max_f1": 0.0338819943055581,
+    "high_confidence": 0.01593855571327,
+    "high_sensitivity": 0.010492847944196367
+  },
+  "promotion_gate": {
+    "checks": {
+      "external_pr_auc_gain_ci_above_zero": false,
+      "external_roc_auc_ge_0.65": false,
+      "external_precision_and_recall_improved": false,
+      "spatial_cv_meets_v2_criteria": false,
+      "temporal_generalisation_improved": false,
+      "calibration_reliable": true,
+      "sufficient_independent_positives": true,
+      "features_computable_live": true
+    },
+    "all_passed": false,
+    "eligible_for_promotion": false,
+    "decision": "Gate NOT passed: v2.0.1 stays ACTIVE; the v4 model is registered as EXPERIMENTAL for the record.",
+    "failed": [
+      "external_pr_auc_gain_ci_above_zero",
+      "external_roc_auc_ge_0.65",
+      "external_precision_and_recall_improved",
+      "spatial_cv_meets_v2_criteria",
+      "temporal_generalisation_improved"
+    ]
+  },
+  "split": {
+    "development": [
+      "2024-01",
+      "2025-06"
+    ],
+    "holdout_2025h2": [
+      "2025-07",
+      "2025-12"
+    ],
+    "external": [
+      "2026-01",
+      "2026-10"
+    ]
+  },
+  "dataset": {
+    "dataset_version": "plume-ds-fa8c817322e1+v4",
+    "external": "external_2026",
+    "synthetic_rows": 0,
+    "labelled_rows": 6513,
+    "positives": 134,
+    "verified_negatives": 6379
+  },
+  "results": {
+    "test": {
+      "accuracy": 0.9598,
+      "precision": 0.0224,
+      "recall": 0.0224,
+      "f1": 0.0224,
+      "roc_auc": 0.6233,
+      "average_precision": 0.0436,
+      "brier": 0.02011,
+      "confusion_matrix": {
+        "tn": 6248,
+        "fp": 131,
+        "fn": 131,
+        "tp": 3
+      },
+      "prevalence": 0.02057,
+      "threshold": 0.03388,
+      "n": 6513,
+      "positives": 134,
+      "specificity": 0.9795,
+      "balanced_accuracy": 0.5009,
+      "mcc": 0.0019,
+      "ece": 0.00865,
+      "evaluated_on": "external_2026 (untouched, 2026-01..10)"
+    },
+    "test_on_v2_original_labels": {
+      "accuracy": 0.9546,
+      "precision": 0.0755,
+      "recall": 0.0465,
+      "f1": 0.0576,
+      "roc_auc": 0.6347,
+      "average_precision": 0.0703,
+      "brier": 0.02894,
+      "confusion_matrix": {
+        "tn": 2748,
+        "fp": 49,
+        "fn": 82,
+        "tp": 4
+      },
+      "prevalence": 0.02983,
+      "threshold": 0.03388,
+      "n": 2883,
+      "positives": 86,
+      "specificity": 0.9825,
+      "balanced_accuracy": 0.5145,
+      "mcc": 0.0367,
+      "ece": 0.01655,
+      "evaluated_on": "holdout 2025-07..12, v2 labels (previously read by other models)"
+    },
+    "spatial_cv": {
+      "ap_mean": 0.0528,
+      "ap_sd": 0.0548,
+      "auc_mean": 0.5846,
+      "auc_sd": 0.1409,
+      "prevalence": 0.01249,
+      "ap_lift": 4.225,
+      "folds": 15,
+      "seeds": [
+        11,
+        23,
+        57
+      ],
+      "pooled": {
+        "ap": 0.0243,
+        "auc": 0.5657,
+        "n": 12732,
+        "pos": 159,
+        "prevalence": 0.01249
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "aod",
+        "native_share": 0.1175
+      },
+      {
+        "feature": "temperature_2m_k",
+        "native_share": 0.1164
+      },
+      {
+        "feature": "xch4_ppb",
+        "native_share": 0.103
+      },
+      {
+        "feature": "wind_u_ms",
+        "native_share": 0.1003
+      },
+      {
+        "feature": "precipitation_m",
+        "native_share": 0.0892
+      },
+      {
+        "feature": "neighbour_std_ppb",
+        "native_share": 0.0867
+      },
+      {
+        "feature": "wind_v_ms",
+        "native_share": 0.084
+      },
+      {
+        "feature": "local_enhancement_ppb",
+        "native_share": 0.0825
+      },
+      {
+        "feature": "spatial_deviation_ppb",
+        "native_share": 0.0626
+      },
+      {
+        "feature": "temporal_delta_ppb",
+        "native_share": 0.0616
+      },
+      {
+        "feature": "wind_speed_ms",
+        "native_share": 0.0378
+      },
+      {
+        "feature": "temporal_z",
+        "native_share": 0.0358
+      },
+      {
+        "feature": "uncertainty_ppb",
+        "native_share": 0.0226
+      },
+      {
+        "feature": "neighbour_count",
+        "native_share": 0.0
+      }
+    ],
+    "training_time_s": 0.13,
+    "inference_ms_per_cell": 0.00117,
+    "meets_promotion_criteria": false
+  },
+  "limitations": "Labels are verified high-resolution plume detections and adequately observed no-plume scenes, not leaks. Positives are few and geographically clustered. Scores rank cell-months; calibrated values describe the labelled population only.",
+  "code_sha256": "9cf464664e3f2c2e",
+  "libraries": {
+    "python": "3.13.15",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "created_at": "2026-12-07T18:56:33Z",
+  "artifact_sha256": "c143c701e3bce94073794ff36d3ea90a2d68f927a7ebb702096c4964299adb81"
+}

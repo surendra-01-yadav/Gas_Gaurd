@@ -219,7 +219,7 @@ export default function ObservatoryPage() {
       <PageHeader
         eyebrow="Data observatory"
         title="Sources, validation and known gaps"
-        subtitle={`Full provenance: ${data.documents.length} documents, ${data.parse_summary.length} extraction runs, ${data.validation.length} reconciliation checks and every unresolved discrepancy. Nothing imputed.`}
+        subtitle={`${data.documents.length} documents · ${data.parse_summary.length} extraction runs · ${data.validation.length} checks`}
         actions={
           <>
             <button className="btn" onClick={exportValidation}>
@@ -275,10 +275,10 @@ export default function ObservatoryPage() {
             </p>
             {ngpl && (
               <div className="mt-3 grid gap-2 text-[11.5px] text-muted sm:grid-cols-2">
-                <div className="rounded-md border border-line bg-[#f3f6fa] px-3 py-2">
+                <div className="rounded-md border border-line bg-mist/60 px-3 py-2">
                   Register common carrier <span className="font-medium text-ink">{fmtInt(ngpl.register_authorised_km)} km</span>
                 </div>
-                <div className="rounded-md border border-line bg-[#f3f6fa] px-3 py-2">
+                <div className="rounded-md border border-line bg-mist/60 px-3 py-2">
                   Tie-in <span className="font-medium text-ink">{fmtInt(ngpl.tiein_km)} km</span> + dedicated{' '}
                   <span className="font-medium text-ink">{fmtInt(ngpl.dedicated_km)} km</span>
                 </div>
@@ -457,7 +457,7 @@ export default function ObservatoryPage() {
               </div>
             ))}
           </div>
-          <div className="border-t border-line bg-[#f3f6fa] px-4 py-3 text-[10.5px] leading-relaxed text-muted">
+          <div className="border-t border-line bg-mist/60 px-4 py-3 text-[10.5px] leading-relaxed text-muted">
             Counts describe source omissions or attribution characteristics, not errors introduced by extraction. Where a
             target is not printed, the dashboard shows “unavailable”.
           </div>

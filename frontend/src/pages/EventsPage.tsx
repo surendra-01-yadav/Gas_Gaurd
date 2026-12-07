@@ -96,7 +96,7 @@ function EventMap({ events, selected, onSelect }: { events: MethaneEvent[]; sele
         <button className={`btn h-7 px-2 text-[11px] ${imagery ? 'btn-primary' : ''}`} onClick={() => setImagery(true)} data-testid="events-imagery">Satellite</button>
       </div>
       <div className="pointer-events-none absolute bottom-2 left-2 z-[500] max-w-[300px] rounded-lg border border-line bg-white/90 p-2 text-[10.5px] leading-snug text-ink/80">
-        Each square is one 0.25° analysis cell (~28 km). It marks where the satellite saw the anomaly, not a source or a pipeline.
+        Each square is a ~28 km analysis cell, not a source.
       </div>
     </div>
   )
@@ -166,7 +166,7 @@ export default function EventsPage() {
   return (
     <div data-testid="events-page">
       <PageHeader eyebrow="Event intelligence" title="Methane events"
-        subtitle={<>Repeated Sentinel-5P methane anomalies grouped by analysis cell and time (rules {data?.rules ?? 'events-v1'}). {data?.disclaimer}</>} />
+        subtitle="Repeated methane anomalies grouped by cell and time. Not confirmed leaks." />
       {loading && <div className="grid gap-3 lg:grid-cols-[1fr_380px]"><Skeleton className="h-[480px] w-full" /><Skeleton className="h-[480px] w-full" /></div>}
       {error && <ErrorState message={error} onRetry={reload} />}
       {data && (

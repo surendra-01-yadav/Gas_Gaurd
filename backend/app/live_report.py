@@ -192,18 +192,24 @@ def generate_live_report(inv_id: str, force: bool = False) -> Path:
     acq_s = result.get("observation_time")
     fresh_now = freshness_state((result.get("pollutant") or "CH4"), datetime.fromisoformat(acq_s.replace("Z", "+00:00")) if acq_s else None)
     story += [Paragraph(f"<b>{_safe(DISCLAIMER)}</b>", ParagraphStyle("disc", parent=body, textColor=colors.HexColor("#7a2e0e"))), Spacer(1, 4)]
-    status_label = {"ENHANCEMENT_DETECTED": ("ANOMALY DETECTED (atmospheric methane enhancement — not a confirmed leak)" if methane else
+    cls = result.get("classification") or {}
+    status_label = {"ENHANCEMENT_DETECTED": (f"METHANE ENHANCEMENT DETECTED in {cls.get('enhanced_findings', '?')} of {len(result.get('findings') or [])} "
+                                            "flagged cell(s) (atmospheric enhancement — not a confirmed leak)" if methane else
                                             "ABOVE SEASONAL BASELINE (statistical deviation of the column — not an attributed emission)"),
+                    "MODEL_ANOMALY_NO_ENHANCEMENT": ("MODEL ANOMALY WITHOUT METHANE ENHANCEMENT (the model flagged cells, but no cell is above its "
+                                                     "usual level beyond the measurement uncertainty)"),
                     "NO_ENHANCEMENT_DETECTED": "NO ANOMALY DETECTED (not a clearance)",
                     "INSUFFICIENT_EVIDENCE": "INSUFFICIENT EVIDENCE",
-                    "LIVE_DATA_UNAVAILABLE": "LIVE DATA UNAVAILABLE — no historical data substituted"}[result["status"]]
+                    "LIVE_DATA_UNAVAILABLE": "INSUFFICIENT EVIDENCE — live data unavailable, no historical data substituted"}.get(result["status"], str(result["status"]))
     summ = result.get("summary") or {}
     rows = [
         ["Status", status_label], ["Freshness", result.get("freshness")],
         ["Investigation time", _t(result["created_at"])], ["Observation acquisition (newest pass)", _t(result.get("acquisition_time") or result.get("observation_time"))],
         ["Satellite L2 processing date", _t(result.get("processing_time"))], ["Retrieved from provider", _t(result.get("retrieval_at")) + (" (cache)" if result.get("cache_hit") else "")],
         ["Observation window", f"{_t(result.get('observation_window_start'))[:10]} to {_t(result.get('observation_window_end'))[:10]} (30-day median)"],
-        ["Area", result["location"]["label"]], ["Area centre", f"{result['location']['centroid']['lat']:.4f}, {result['location']['centroid']['lon']:.4f}"],
+        ["Area", result["location"]["label"]], ["Area centre", f"{result['location']['centroid']['lat']:.4f}, {result['location']['centroid']['lon']:.4f}"
+                                                  + (f" ({result['location']['place']['name']}, OpenStreetMap)" if (result["location"].get("place") or {}).get("name") else "")],
+        ["Classification rule", cls.get("rule") or "n/a"],
         ["Gas", (result.get("gas") or "Methane (CH4)").replace("₄", "4")], ["Provider / dataset", f"{result['provider']} · {result['dataset']}"],
         ["Coverage", (lambda c: f"{c['cells_with_valid_retrieval']}/{c['cells_sampled']} cells ({c['coverage_fraction']:.0%})")(result["coverage"]) if result.get("coverage") else "not available"],
         ["Primary model", (lambda m: f"{m.get('name', '—')} {m.get('version', '')} · {m.get('algorithm', '')} · "
@@ -231,9 +237,13 @@ def generate_live_report(inv_id: str, force: bool = False) -> Path:
         story += [Paragraph("Why no result", h2), Paragraph(result.get("unavailable_reason") or result.get("insufficient_reason"), body)]
     for f in result.get("findings", []):
         e = f["explanation"]
-        story += [Paragraph(f"Finding {f['ref']} · severity {f['severity'].upper()} · evidence {f['evidence_quality']}", h2)]
+        sig = f.get("signal") or {}
+        kind = ("Methane enhancement" if methane else "Enhancement") if f.get("finding_type") == "ENHANCEMENT" else "Model anomaly without enhancement"
+        story += [Paragraph(f"Finding {f['ref']} · {kind} · model severity {f['severity'].upper()} · evidence {f['evidence_quality']}", h2)]
         frows = [
+            ["Place (OpenStreetMap)", (f.get("place") or {}).get("name") or "no named place returned"],
             ["Coordinates (cell centre)", f"{f['lat']:.5f}, {f['lon']:.5f}"],
+            ["Measured signal", f"{sig.get('label', 'n/a')} — rule: {sig.get('rule', 'n/a')}"],
             ["Emission origin shown", f"{f['source']['label']} ({f['source']['lat']:.5f}, {f['source']['lon']:.5f})"],
             ["Acquisition (newest pass)", _t(f["observation"].get("latest_overpass_utc"))],
             ["Processing date", _t(f["observation"].get("processing_utc"))],
@@ -244,7 +254,7 @@ def generate_live_report(inv_id: str, force: bool = False) -> Path:
                ["Seasonal baseline", f"{_qty(f['baselines']['seasonal_ppb'], unit)} ({f['baselines']['seasonal_kind'] or 'n/a'})"],
                ["Deviation", _qty(f["baselines"]["seasonal_deviation_ppb"], unit)],
                ["Robust z / method", f"{f['model']['score']} · {f['model']['name']} {f['model']['version']} (statistical; not a probability)"]]),
-            *([["Predicted class", f"{f['model']['predicted_class']} ({f['model']['name']} {f['model']['version']})"],
+            *([["Model output class", f"{f['model']['predicted_class']} ({f['model']['name']} {f['model']['version']}; a model pattern, not a measurement)"],
                ["Model plume score (experimental)", f"{f['model']['plume_probability']:.3f} vs threshold {f['model']['threshold']:.3f} on a 0–1 scale "
                                                   "(ranking score from an experimental model; not a calibrated plume or leak probability)"],
                ["Main contributing features", ", ".join(f"{c['feature']} ({'+' if c['contribution_log_odds'] > 0 else '-'})" for c in f['model'].get('contributions') or []) or "n/a"]]

@@ -26,7 +26,7 @@ export function normaliseSeverity(value: string | null | undefined): Severity {
 }
 
 export const PLUME_DISCLAIMER =
-  'Illustrative 3D representation — vertical structure and dispersion are not directly measured by Sentinel-5P. The geometry shows atmospheric anomaly intensity; it does not represent directly measured plume height, shape or emission rate.'
+  'Illustrative 3D shape. Sentinel-5P does not measure plume height, shape or emission rate.'
 
 export interface PlumeWind {
   speedMs: number

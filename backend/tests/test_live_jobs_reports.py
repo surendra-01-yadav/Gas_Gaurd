@@ -82,7 +82,7 @@ def test_live_pdf_report(client):
     stored = client.get(f"/api/live/investigations/{inv['id']}").json()
     if (stored.get("model") or {}).get("kind") == "supervised":
         # supervised primary: class + calibrated probability per finding; Isolation Forest reported as supplementary
-        for needle in ("Predicted class", "Model plume score (experimental)", "not a leak", "Supplementary anomaly score"):
+        for needle in ("Model output class", "a model pattern, not", "Model plume score (experimental)", "not a leak", "Supplementary anomaly score"):
             assert needle in text, needle
         if not stored["model"].get("meets_promotion_criteria"):
             assert "EXPERIMENTAL" in text

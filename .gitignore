@@ -13,6 +13,10 @@ backend/data/models/*.joblib
 backend/data/models/*.pkl
 backend/data/reports/*.pdf
 backend/data/raw/*.pdf
+# Local safety copies made before ML experiments (restorable; checksums in SHA256SUMS)
+backend/data/backups/
+backend/data/processed/supervised/v4/_build.*
+backend/data/processed/supervised/experiments/*_scores.npz
 
 # Python
 __pycache__/

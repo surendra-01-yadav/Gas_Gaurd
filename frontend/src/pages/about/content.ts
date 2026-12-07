@@ -244,7 +244,7 @@ export const LIMITATIONS = [
 ]
 
 export const DISCLAIMER =
-  'GasGuard AI is a satellite-based atmospheric methane investigation and screening platform. It identifies unusual methane observation patterns and organizes supporting evidence. It does not independently confirm pipeline leaks, identify emission sources or replace field measurements.'
+  'A screening tool for unusual methane patterns. It does not confirm leaks, identify sources or replace field measurements.'
 
 export interface Milestone { date: string; title: string; text: string }
 

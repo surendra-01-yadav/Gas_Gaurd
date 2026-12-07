@@ -38,9 +38,9 @@ export default function TransectChart({ p, refLabel }: { p: SectionProfile; refL
   return (
     <div className="glass-strong rounded-xl px-3 pb-1.5 pt-2" data-testid="transect-chart" data-segments={p.segments.length}>
       <div className="flex items-baseline justify-between gap-3 text-[11px]">
-        <span className="font-semibold text-slate-100">
+        <span className="font-semibold text-ink">
           Transect {AZ[p.azimuthDeg] ?? `${p.azimuthDeg}°`}{p.offsetKm ? ` · offset ${p.offsetKm > 0 ? '+' : ''}${p.offsetKm} km` : ''}
-          <span className="ml-2 font-normal text-slate-400">measured seasonal deviation of each crossed 27.75 km cell (ppb)</span>
+          <span className="ml-2 font-normal text-muted">measured seasonal deviation of each crossed 27.75 km cell (ppb)</span>
         </span>
         <span className="shrink-0 text-slate-500">{p.segments.length} measured cells · {gaps.length ? `${gaps.length} gap${gaps.length > 1 ? 's' : ''} without observation` : 'no gaps'}</span>
       </div>
@@ -52,7 +52,7 @@ export default function TransectChart({ p, refLabel }: { p: SectionProfile; refL
         </defs>
         {yticks.map((v) => (
           <g key={v}>
-            <line x1={pad.l} x2={W - pad.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? 'rgba(226,232,240,0.6)' : 'rgba(148,163,184,0.14)'} strokeDasharray={v === 0 ? '5 4' : undefined} />
+            <line x1={pad.l} x2={W - pad.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? 'rgba(71,85,105,0.55)' : 'rgba(148,163,184,0.3)'} strokeDasharray={v === 0 ? '5 4' : undefined} />
             <text x={pad.l - 6} y={Y(v) + 3} textAnchor="end" fontSize="10" fill="#94a3b8">{v > 0 ? '+' : ''}{v}</text>
           </g>
         ))}
@@ -70,7 +70,7 @@ export default function TransectChart({ p, refLabel }: { p: SectionProfile; refL
           return (
             <g key={i} data-seg={i}>
               <rect x={X(s.fromKm) + 1} y={top} width={Math.max(1, X(s.toKm) - X(s.fromKm) - 2)} height={Math.max(1.5, Math.abs(y1 - y0))}
-                fill={cssDev(s.v, p.scaleMax)} stroke={s.own ? '#f87171' : 'rgba(2,6,23,0.6)'} strokeWidth={s.own ? 2 : 1} rx="2" />
+                fill={cssDev(s.v, p.scaleMax)} stroke={s.own ? '#f87171' : 'rgba(255,255,255,0.9)'} strokeWidth={s.own ? 2 : 1} rx="2" />
               <text x={(X(s.fromKm) + X(s.toKm)) / 2} y={s.v >= 0 ? top - 4 : top + Math.abs(y1 - y0) + 11} textAnchor="middle" fontSize="10.5" fontWeight={s.own ? 700 : 500} fill="#f1f5f9">
                 {s.v > 0 ? '+' : ''}{s.v.toFixed(1)}
               </text>

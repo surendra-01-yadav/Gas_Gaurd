@@ -197,7 +197,6 @@ export function mountGroundPlume(viewer: Cesium.Viewer, opts: GroundPlumeOptions
     const enu = Cesium.Transforms.eastNorthUpToFixedFrame(origin)
     const east = Cesium.Matrix4.multiplyByPointAsVector(enu, Cesium.Cartesian3.UNIT_X, new Cesium.Cartesian3())
     const north = Cesium.Matrix4.multiplyByPointAsVector(enu, Cesium.Cartesian3.UNIT_Y, new Cesium.Cartesian3())
-    const up = Cesium.Matrix4.multiplyByPointAsVector(enu, Cesium.Cartesian3.UNIT_Z, new Cesium.Cartesian3())
     const wind = opts.showWind !== false ? opts.wind ?? null : null
     const toDeg = wind ? (wind.directionFromDeg + 180) % 360 : 90
     const toRad = Cesium.Math.toRadians(toDeg)
@@ -268,14 +267,10 @@ export function mountGroundPlume(viewer: Cesium.Viewer, opts: GroundPlumeOptions
 
       // ---- subtle particle motion (three systems: low haze, mid column, upper drift) ------------------------
       const image = puffTexture()
-      const scratch = new Cesium.Cartesian3()
-      const drift = wind
-        ? Cesium.Cartesian3.add(
-            Cesium.Cartesian3.multiplyByScalar(east, dirE * Math.min(wind.speedMs, 12) * 8, new Cesium.Cartesian3()),
-            Cesium.Cartesian3.multiplyByScalar(north, dirN * Math.min(wind.speedMs, 12) * 8, new Cesium.Cartesian3()),
-            new Cesium.Cartesian3(),
-          )
-        : null
+      // Particles live in the local east-north-up frame (modelMatrix = enu): x = east, y = north, z = up.
+      // Their velocities must therefore be expressed in those local axes, not in world (ECEF) vectors.
+      const windSpeed = wind ? Math.min(wind.speedMs, 12) : 0 // m/s carried downwind by the wind
+      const windLocal = new Cesium.Cartesian3(dirE * windSpeed, dirN * windSpeed, 0)
       const make = (o: { rate: number; life: [number, number]; speed: [number, number]; size: [number, number]; radius: number; alpha: number; tint: number; lift: number }) => {
         const start = Cesium.Color.fromCssColorString(rampAt('anomaly', Math.max(0, t - o.tint)))
         const ps = new Cesium.ParticleSystem({
@@ -296,10 +291,13 @@ export function mountGroundPlume(viewer: Cesium.Viewer, opts: GroundPlumeOptions
           endColor: Cesium.Color.WHITE.withAlpha(0),
           lifetime: 30,
           loop: true,
+          // each particle relaxes its velocity towards the wind (horizontal) and a gentle rise (vertical),
+          // so the initial burst fades and the haze is carried downwind, rising slowly
           updateCallback: (p: Cesium.Particle, dt: number) => {
-            Cesium.Cartesian3.multiplyByScalar(p.velocity, 1 - 0.05 * dt, p.velocity)
-            Cesium.Cartesian3.add(p.velocity, Cesium.Cartesian3.multiplyByScalar(up, o.lift * dt, scratch), p.velocity)
-            if (drift) Cesium.Cartesian3.add(p.velocity, Cesium.Cartesian3.multiplyByScalar(drift, dt * 0.08, scratch), p.velocity)
+            const k = Math.min(1, dt * 0.5)
+            p.velocity.x += (windLocal.x - p.velocity.x) * k
+            p.velocity.y += (windLocal.y - p.velocity.y) * k
+            p.velocity.z += (o.lift - p.velocity.z) * k
           },
         })
         scene.primitives.add(ps)

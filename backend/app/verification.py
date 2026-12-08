@@ -50,20 +50,20 @@ CREATE TABLE IF NOT EXISTS emission_confirmation (
 """
 RULES_VERSION = "verify-v7"  # v7: measured signal separated from the model flag (signal-v1): below-baseline cells are labelled model anomalies, earlier model-only flags are not counted as persistence; v6: independent plume evidence counted per independent acquisition (cross-source duplicates collapsed; provenance.py), surface monitors validated (surface_validation.py); v5: surface monitors (OpenAQ/CPCB) as independent measurements; v4: coincident plumes also from ground-truth connectors; v3: summary separates assessed findings from flagged cells; v2: regional-pattern rule, weak-signal cap, window-overlap persistence, non-modelled support
 LABELS = {
-    "CONFIRMED_EMISSION": "Confirmed emission",
-    "HIGH_CONFIDENCE_SUSPECTED": "High-confidence suspected emission",
-    "POSSIBLE_EMISSION": "Possible emission",
-    "UNVERIFIED_ANOMALY": "Unverified anomaly",
-    "LIKELY_FALSE_POSITIVE": "Likely false positive",
-    "INSUFFICIENT_DATA": "Insufficient data",
+    "CONFIRMED_EMISSION": "Confirmed release",
+    "HIGH_CONFIDENCE_SUSPECTED": "Very likely a real release",
+    "POSSIBLE_EMISSION": "Possibly a real release",
+    "UNVERIFIED_ANOMALY": "Unusual reading, not confirmed",
+    "LIKELY_FALSE_POSITIVE": "Probably a false alarm",
+    "INSUFFICIENT_DATA": "Not enough data to tell",
 }
 MEANING = {
-    "CONFIRMED_EMISSION": "An authoritative, independent record confirms an emission at this place and time.",
-    "HIGH_CONFIDENCE_SUSPECTED": "Several independent lines of evidence support a real emission event, but nothing confirms it.",
-    "POSSIBLE_EMISSION": "The reading is unusual and some evidence supports a real source, but important evidence is missing.",
-    "UNVERIFIED_ANOMALY": "The reading is unusual, but the available evidence cannot tell a real source from noise.",
-    "LIKELY_FALSE_POSITIVE": "The evidence points to a measurement or processing artefact rather than a real emission.",
-    "INSUFFICIENT_DATA": "There is not enough reliable data to assess this reading.",
+    "CONFIRMED_EMISSION": "An official record (a ground measurement, inspection or incident report) confirms gas was released here at this time.",
+    "HIGH_CONFIDENCE_SUSPECTED": "Several separate checks agree that gas is really being released here, but nobody has confirmed it on the ground.",
+    "POSSIBLE_EMISSION": "The reading is unusual and some checks support a real source, but important checks are missing.",
+    "UNVERIFIED_ANOMALY": "The reading is unusual, but we cannot tell whether it is a real source or just noise in the data.",
+    "LIKELY_FALSE_POSITIVE": "The checks point to a problem with the satellite data rather than a real release.",
+    "INSUFFICIENT_DATA": "There is not enough good satellite data to judge this reading.",
 }
 # which independent context is physically relevant for which pollutant
 FIRE_RELEVANT = {"CH4", "NO2", "CO", "HCHO", "AER_AI"}
@@ -109,17 +109,17 @@ def init_verification_schema() -> None:
 SIGNAL_RULES = "signal-v1"
 ENHANCEMENT_UNCERTAINTY_FACTOR = 2.0
 SIGNAL_LABELS = {
-    "ENHANCED": "Above its usual level",
-    "WITHIN_UNCERTAINTY": "Within measurement uncertainty of its usual level",
-    "NOT_ELEVATED": "Not above its usual level",
-    "NO_BASELINE": "No seasonal baseline to compare with",
+    "ENHANCED": "Higher than normal",
+    "WITHIN_UNCERTAINTY": "Slightly higher, but too small to be sure",
+    "NOT_ELEVATED": "Not higher than normal",
+    "NO_BASELINE": "No normal level to compare with",
 }
 INVESTIGATION_STATUS_LABELS = {
-    "ENHANCEMENT_DETECTED": "Enhancement detected",
-    "MODEL_ANOMALY_NO_ENHANCEMENT": "Model anomaly without enhancement",
-    "NO_ENHANCEMENT_DETECTED": "No anomaly detected",
-    "INSUFFICIENT_EVIDENCE": "Insufficient evidence",
-    "LIVE_DATA_UNAVAILABLE": "Insufficient evidence (satellite data unavailable)",
+    "ENHANCEMENT_DETECTED": "Higher-than-normal gas found",
+    "MODEL_ANOMALY_NO_ENHANCEMENT": "Flagged by the computer, but gas is not higher than normal",
+    "NO_ENHANCEMENT_DETECTED": "Nothing unusual found",
+    "INSUFFICIENT_EVIDENCE": "Not enough data to tell",
+    "LIVE_DATA_UNAVAILABLE": "No new satellite data available",
 }
 
 
@@ -185,7 +185,7 @@ def classify_result(result: dict) -> dict:
 def term(pollutant: str) -> dict:
     """Pollutant-appropriate wording (no leak language outside methane; aerosol index is never PM)."""
     if pollutant == "CH4":
-        return {"event": "methane emission", "anomaly": "methane anomaly"}
+        return {"event": "methane release", "anomaly": "methane anomaly"}
     if pollutant == "AER_AI":
         return {"event": "aerosol event (smoke or dust; not PM2.5/PM10)", "anomaly": "absorbing-aerosol anomaly"}
     return {"event": f"{pollutant} emission event", "anomaly": f"{pollutant} enhancement"}
@@ -193,9 +193,9 @@ def term(pollutant: str) -> dict:
 
 def label(code: str, pollutant: str) -> str:
     t = term(pollutant)["event"]
-    return {"CONFIRMED_EMISSION": f"Confirmed {t}", "HIGH_CONFIDENCE_SUSPECTED": f"High-confidence suspected {t}",
-            "POSSIBLE_EMISSION": f"Possible {t}", "UNVERIFIED_ANOMALY": f"Unverified {term(pollutant)['anomaly']}",
-            "LIKELY_FALSE_POSITIVE": "Likely false positive", "INSUFFICIENT_DATA": "Insufficient data"}[code]
+    return {"CONFIRMED_EMISSION": f"Confirmed {t}", "HIGH_CONFIDENCE_SUSPECTED": f"Very likely a real {t}",
+            "POSSIBLE_EMISSION": f"Possibly a real {t}", "UNVERIFIED_ANOMALY": "Unusual reading, not confirmed",
+            "LIKELY_FALSE_POSITIVE": "Probably a false alarm", "INSUFFICIENT_DATA": "Not enough data to tell"}[code]
 
 
 # ---------------------------------------------------------------- evidence sources
@@ -570,9 +570,9 @@ def assess_finding(f: dict, result: dict, ctx: dict) -> dict:
     lab, meaning = label(code, pol), MEANING[code]
     if methane and weak_signal and code == "UNVERIFIED_ANOMALY":
         # the model flagged it, but methane itself is not above its usual level: never call it a methane anomaly
-        lab = "Unverified model anomaly (no methane enhancement)"
-        meaning = ("The model flagged this cell, but the measured methane is not above its usual level beyond the measurement "
-                   "uncertainty. It is a model anomaly, not evidence of elevated methane.")
+        lab = "Flagged by the computer, but methane is not higher than normal"
+        meaning = ("The computer model picked out this area, but the methane the satellite measured is not clearly higher than "
+                   "usual here. This is not evidence of extra methane.")
     return {"classification": code, "label": lab, "meaning": meaning, "why": why, "quality": quality,
             "signal": signal_for(f, pol),
             "freshness": fresh, "evidence": items, "artefact_indicators": artefacts,
@@ -586,18 +586,19 @@ def assess_finding(f: dict, result: dict, ctx: dict) -> dict:
 
 SCREENING_RULES = "screening-v1"
 SCREENING_LABELS = {
-    "INDEPENDENTLY_CORROBORATED_PLUME": "Independently corroborated methane plume",
-    "POTENTIAL_PLUME": "Potential methane plume",
-    "ATMOSPHERIC_ANOMALY": "Atmospheric methane anomaly",
-    "INSUFFICIENT_EVIDENCE": "Insufficient evidence",
+    "INDEPENDENTLY_CORROBORATED_PLUME": "Methane plume confirmed by a second satellite",
+    "POTENTIAL_PLUME": "Possible methane plume",
+    "ATMOSPHERIC_ANOMALY": "More methane than normal, but no clear plume",
+    "INSUFFICIENT_EVIDENCE": "Not enough data to tell",
 }
 SCREENING_MEANING = {
-    "INDEPENDENTLY_CORROBORATED_PLUME": "Measured methane enhancement, model plume class, and an independent instrument (Carbon Mapper / "
-                                        "NASA EMIT) or an authoritative record saw a plume here. Still not a leak: the source is unknown.",
-    "POTENTIAL_PLUME": "Measured methane enhancement and model plume class, but no independent instrument has confirmed a plume.",
-    "ATMOSPHERIC_ANOMALY": "Methane is measurably above its usual level, but the evidence does not support a plume (model below its "
-                           "threshold, or artefact indicators). Not a source detection.",
-    "INSUFFICIENT_EVIDENCE": "The inputs or the observation are not adequate to call a plume either way. This is not a negative result.",
+    "INDEPENDENTLY_CORROBORATED_PLUME": "Methane here is higher than normal, the computer model thinks it looks like a plume, and a "
+                                        "sharper satellite (Tanager or NASA EMIT) also photographed a plume here. The exact source is still unknown.",
+    "POTENTIAL_PLUME": "Methane here is higher than normal and the computer model thinks it looks like a plume, but no sharper satellite "
+                       "has photographed a plume here yet.",
+    "ATMOSPHERIC_ANOMALY": "Methane here is higher than normal, but it does not look like a plume from one source. It may be spread-out "
+                           "gas or a data problem.",
+    "INSUFFICIENT_EVIDENCE": "The satellite data here is too thin or too poor to say either way. This does not mean there is no gas.",
 }
 
 
@@ -616,27 +617,74 @@ def screening_outcome(f: dict) -> dict:
     reasons = []
     if m.get("predicted_class") == "INSUFFICIENT EVIDENCE":
         code = "INSUFFICIENT_EVIDENCE"
-        reasons.append("model inputs failed validation: " + "; ".join((m.get("input_validation") or {}).get("insufficient_reasons") or []))
+        reasons.append("some of the satellite measurements the model needs are missing or impossible: " + "; ".join((m.get("input_validation") or {}).get("insufficient_reasons") or []))
     elif v.get("classification") == "INSUFFICIENT_DATA":
         code = "INSUFFICIENT_EVIDENCE"
-        reasons.append(v.get("why") or "observation quality is inadequate")
+        reasons.append(v.get("why") or "the satellite data quality is too poor")
     elif not sig.get("enhanced"):
         code = "INSUFFICIENT_EVIDENCE"
-        reasons.append(f"no measured methane enhancement ({sig.get('label', '').lower()}); a model flag alone is not evidence of a plume")
+        reasons.append(f"the measured methane is not clearly higher than normal ({sig.get('label', '').lower()}); the computer flag alone is not proof of a plume")
     elif v.get("classification") == "CONFIRMED_EMISSION" or (model_pos and indep and v.get("classification") != "LIKELY_FALSE_POSITIVE"):
         code = "INDEPENDENTLY_CORROBORATED_PLUME"
-        reasons.append("measured enhancement + model plume class + independent observation of a plume")
+        reasons.append("methane is higher than normal, the model sees a plume pattern, and a sharper satellite photographed a plume here")
     elif model_pos and v.get("classification") != "LIKELY_FALSE_POSITIVE":
         code = "POTENTIAL_PLUME"
-        reasons.append("measured enhancement + model plume class; no independent instrument confirms it")
+        reasons.append("methane is higher than normal and the model sees a plume pattern, but no sharper satellite has confirmed it")
     else:
         code = "ATMOSPHERIC_ANOMALY"
-        reasons.append("measured enhancement, but " + ("artefact indicators outweigh it" if v.get("classification") == "LIKELY_FALSE_POSITIVE"
-                                                       else "the model does not place it in the plume class"))
+        reasons.append("methane is higher than normal, but " + ("signs of a data problem outweigh it" if v.get("classification") == "LIKELY_FALSE_POSITIVE"
+                                                       else "it does not look like a plume to the model"))
     ood = (m.get("input_validation") or {}).get("outside_validated_conditions") or []
     return {"code": code, "label": SCREENING_LABELS[code], "meaning": SCREENING_MEANING[code], "why": reasons,
             "outside_validated_conditions": ood,
-            "never": "This outcome never identifies a pipeline leak or a specific emitter.", "rules_version": SCREENING_RULES}
+            "never": "This does not tell you whether a pipeline is leaking or who is responsible.", "rules_version": SCREENING_RULES}
+
+
+def refresh_wording(result: dict) -> None:
+    """Re-apply the current plain-language labels to a stored result by code (no re-assessment, no new data).
+
+    Verdicts are unchanged; only the words used to describe them follow the current dictionaries."""
+    pol = (result.get("pollutant") or "CH4").upper()
+    for f in result.get("findings") or []:
+        sig = f.get("signal")
+        if isinstance(sig, dict) and sig.get("code") in SIGNAL_LABELS:
+            sig["label"] = SIGNAL_LABELS[sig["code"]]
+        v = f.get("verification")
+        if isinstance(v, dict) and v.get("classification") in LABELS:
+            code = v["classification"]
+            weak_methane = (pol == "CH4" and code == "UNVERIFIED_ANOMALY" and isinstance(v.get("signal"), dict)
+                            and not v["signal"].get("enhanced"))
+            if weak_methane:
+                v["label"] = "Flagged by the computer, but methane is not higher than normal"
+                v["meaning"] = ("The computer model picked out this area, but the methane the satellite measured is not clearly higher than "
+                                "usual here. This is not evidence of extra methane.")
+            else:
+                v["label"], v["meaning"] = label(code, pol), MEANING[code]
+            if isinstance(v.get("signal"), dict) and v["signal"].get("code") in SIGNAL_LABELS:
+                v["signal"]["label"] = SIGNAL_LABELS[v["signal"]["code"]]
+        sc = f.get("screening")
+        if isinstance(sc, dict) and sc.get("code") in SCREENING_LABELS:
+            sc["label"], sc["meaning"] = SCREENING_LABELS[sc["code"]], SCREENING_MEANING[sc["code"]]
+            sc["never"] = "This does not tell you whether a pipeline is leaking or who is responsible."
+    ov = result.get("verification")
+    if isinstance(ov, dict) and ov.get("classification") in LABELS:
+        lead = next((f["verification"] for f in result.get("findings") or []
+                     if (f.get("verification") or {}).get("classification") == ov["classification"]), None)
+        ov["label"] = lead["label"] if lead else LABELS[ov["classification"]]
+        ov["meaning"] = lead["meaning"] if lead else MEANING[ov["classification"]]
+        fs = [f for f in result.get("findings") or [] if isinstance(f.get("verification"), dict)]
+        if fs and ov.get("flagged_cells"):
+            order = list(LABELS)
+            by_label: dict[str, int] = {}
+            for f in sorted(fs, key=lambda f: order.index(f["verification"]["classification"]) if f["verification"].get("classification") in order else 99):
+                by_label[f["verification"]["label"]] = by_label.get(f["verification"]["label"], 0) + 1
+            rest = ov["flagged_cells"] - len(fs)
+            ov["summary"] = (f"{len(fs)} of {ov['flagged_cells']} flagged area(s) checked in detail: "
+                             + ", ".join(f"{k} ({n})" for k, n in by_label.items())
+                             + (f"; the other {rest} flagged area(s) were not checked one by one" if rest > 0 else ""))
+    cls = result.get("classification")
+    if isinstance(cls, dict) and cls.get("status") in INVESTIGATION_STATUS_LABELS:
+        cls["label"] = INVESTIGATION_STATUS_LABELS[cls["status"]]
 
 
 def assess_result(result: dict, live_queries: bool = True) -> dict:
@@ -672,11 +720,11 @@ def assess_result(result: dict, live_queries: bool = True) -> dict:
     order = list(LABELS)
     top = min(counts, key=order.index) if counts else None
     if status in ("LIVE_DATA_UNAVAILABLE", "INSUFFICIENT_EVIDENCE"):
-        overall = {"classification": "INSUFFICIENT_DATA", "label": "Insufficient data", "meaning": MEANING["INSUFFICIENT_DATA"],
-                   "summary": result.get("unavailable_reason") or result.get("insufficient_reason") or "No assessable observation."}
+        overall = {"classification": "INSUFFICIENT_DATA", "label": LABELS["INSUFFICIENT_DATA"], "meaning": MEANING["INSUFFICIENT_DATA"],
+                   "summary": result.get("unavailable_reason") or result.get("insufficient_reason") or "There was no usable satellite reading."}
     elif not findings:
-        overall = {"classification": None, "label": "No anomaly to verify", "meaning": "No cell was flagged in the newest observations.",
-                   "summary": "Nothing was flagged in the newest observations. This is not a clearance: emissions below the detection limit or under cloud are not visible."}
+        overall = {"classification": None, "label": "Nothing to check", "meaning": "No area was flagged in the newest satellite data.",
+                   "summary": "Nothing was flagged in the newest satellite data. This is not an all-clear: small releases, or ones under cloud, cannot be seen."}
     else:
         flagged = sum(1 for c in result.get("cells", []) if c.get("flagged")) or len(findings)
         by_label: dict[str, int] = {}
@@ -688,8 +736,8 @@ def assess_result(result: dict, live_queries: bool = True) -> dict:
         lead = next((v for v in tops if v["signal"]["enhanced"]), tops[0])  # a measured enhancement names the class when present
         overall = {"classification": top, "label": lead["label"], "meaning": lead["meaning"], "counts": counts,
                    "assessed_findings": len(findings), "flagged_cells": flagged,
-                   "summary": (f"{len(findings)} assessed finding(s) of {flagged} flagged cell(s): {breakdown}"
-                               + (f"; the other {rest} flagged cell(s) were not individually verified" if rest > 0 else ""))}
+                   "summary": (f"{len(findings)} of {flagged} flagged area(s) checked in detail: {breakdown}"
+                               + (f"; the other {rest} flagged area(s) were not checked one by one" if rest > 0 else ""))}
     overall["fires"] = ctx.get("fires")
     overall["rules_version"] = RULES_VERSION
     overall["disclaimer"] = DISCLAIMER

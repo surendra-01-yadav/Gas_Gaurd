@@ -5,6 +5,14 @@ import 'cesium/Build/Cesium/Widgets/widgets.css'
 import type { GeoPolygon, LiveCell } from '../live/types'
 import { compass, rampColor } from '../live/types'
 import { SEVERITY_HEX, flyToGround, mountGroundPlume, normaliseSeverity, type GroundPlumeHandle } from '../live/groundPlume'
+
+import { VIEWER_PERFORMANCE_OPTIONS, applyRenderQuality } from '../live/renderSettings'
+
+/** Short plain words for the map labels (same verdict codes as the backend). */
+const VERDICT_SHORT: Record<string, string> = {
+  CONFIRMED_EMISSION: 'confirmed release', HIGH_CONFIDENCE_SUSPECTED: 'very likely real', POSSIBLE_EMISSION: 'possibly real',
+  UNVERIFIED_ANOMALY: 'not confirmed', LIKELY_FALSE_POSITIVE: 'probably false alarm', INSUFFICIENT_DATA: 'not enough data',
+}
 import { DEFAULT_DISPLAY, mountAnomalyScene, type AnomalyDisplay, type AnomalyField, type AnomalySceneHandle, type AnomalySceneInfo, type SectionProfile, type SectionSpec } from '../live/anomalyScene'
 
 // Ground-anchored investigation scene on the real Cesium Earth (Esri World
@@ -50,8 +58,8 @@ function measuredLabel(f: SceneFinding): string | undefined {
   if (f.measured_label) return f.measured_label
   const m = f.measured
   const d = f.baselines?.seasonal_deviation_ppb
-  if (m?.xch4_30d_median_ppb != null) return `XCH₄ ${m.xch4_30d_median_ppb.toFixed(1)} ppb${d != null ? ` · ${d > 0 ? '+' : ''}${d.toFixed(1)} ppb vs baseline` : ''} · measured 30-day median`
-  if (m?.value != null) return `${f.pollutant ?? ''} ${m.value.toPrecision(4)} ${m.unit ?? ''} · measured 30-day median`.trim()
+  if (m?.xch4_30d_median_ppb != null) return `Methane ${m.xch4_30d_median_ppb.toFixed(1)} ppb${d != null ? ` · ${d > 0 ? '+' : ''}${d.toFixed(1)} vs usual` : ''} · last 30 days`
+  if (m?.value != null) return `${f.pollutant ?? ''} ${m.value.toPrecision(4)} ${m.unit ?? ''} · last 30 days`.trim()
   return undefined
 }
 
@@ -307,7 +315,9 @@ export default function LiveEarth(props: Props) {
       baseLayerPicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
       shouldAnimate: true,
       showRenderLoopErrors: false,
+      ...VIEWER_PERFORMANCE_OPTIONS,
     })
+    applyRenderQuality(viewer)
     viewerRef.current = viewer
     currentViewer = viewer
     // Cesium stops its render loop after any render exception, leaving a frozen globe. Hide the optional
@@ -629,7 +639,7 @@ export default function LiveEarth(props: Props) {
         position: Cesium.Cartesian3.fromDegrees(f.lon, f.lat),
         point: { pixelSize: isSel ? 8 : 6, color, outlineColor: Cesium.Color.WHITE, outlineWidth: 1, heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(20_000, Number.POSITIVE_INFINITY) },
         label: {
-          text: `${f.ref} · ${f.finding_type === 'MODEL_ANOMALY' ? 'model anomaly · no enhancement' : code ? code.replace(/_/g, ' ').toLowerCase() : normaliseSeverity(f.severity)}`,
+          text: `${f.ref} · ${f.finding_type === 'MODEL_ANOMALY' ? 'computer flag only' : code ? (VERDICT_SHORT[code] ?? code.replace(/_/g, ' ').toLowerCase()) : normaliseSeverity(f.severity)}`,
           font: '600 12px Inter, system-ui, sans-serif',
           fillColor: Cesium.Color.WHITE,
           showBackground: true,
@@ -766,8 +776,8 @@ export default function LiveEarth(props: Props) {
       // Only methane has an (illustrative) plume; other pollutants are shown as measured concentration cells only.
       showPlume: props.layers.plume && f.visual.plume !== 'NONE' && ['scientific', 'cutaway'].includes(props.viewMode ?? 'scientific'),
       originLabel: independent
-        ? 'CARBON MAPPER DETECTION · independent observation'
-        : `ILLUSTRATIVE ORIGIN · cell centre, source unknown${props.result?.historical ? ' · HISTORICAL' : ''}`,
+        ? 'PLUME PHOTOGRAPHED HERE · by a sharper satellite (Carbon Mapper)'
+        : `DRAWN FOR ILLUSTRATION · square centre, real source unknown${props.result?.historical ? ' · PAST DATA' : ''}`,
     })
     plumeRef.current = handle
     handle.ready.then((info) => {
@@ -807,12 +817,14 @@ export default function LiveEarth(props: Props) {
       return
     }
     if (props.cameraTarget === 'footprint') {
+      // Orbit the cell centre (a Rectangle destination plus a tilt put the cell, and its plume, below the screen).
       const fp = f.footprint
-      viewer.camera.flyTo({
-        destination: Cesium.Rectangle.fromDegrees(fp[0][0] - 0.05, fp[0][1] - 0.12, fp[2][0] + 0.05, fp[2][1] + 0.03),
-        orientation: { heading: 0, pitch: Cesium.Math.toRadians(-55), roll: 0 },
-        duration: 1.8,
-      })
+      const ring = fp.slice(0, -1)
+      const cLon = ring.reduce((a, p) => a + p[0], 0) / ring.length
+      const cLat = ring.reduce((a, p) => a + p[1], 0) / ring.length
+      const halfDiagM = Math.hypot((fp[2][0] - fp[0][0]) * 111_320 * Math.cos((cLat * Math.PI) / 180), (fp[2][1] - fp[0][1]) * 111_320) / 2
+      const sphere = new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(cLon, cLat, (heightAtOrigin ?? 0) + 2500), halfDiagM)
+      viewer.camera.flyToBoundingSphere(sphere, { offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-38), halfDiagM * 3.4), duration: 1.8 })
       return
     }
     if (anomalyRef.current && isAnomalyView(props.viewMode ?? 'scientific', props.anomalyThermal)) {

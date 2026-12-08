@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Viewer } from 'resium'
 import * as Cesium from 'cesium'
+import { VIEWER_PERFORMANCE_OPTIONS, applyRenderQuality } from '../live/renderSettings'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import type { GeoData } from './InvestigationMap'
 import type { GeoJsonGeometry, LayerFeature, LayerFeatureCollection } from '../api'
@@ -231,6 +232,7 @@ function canPick(viewer: Cesium.Viewer): boolean {
 }
 
 function configureScene(viewer: Cesium.Viewer) {
+  applyRenderQuality(viewer)
   // Black space background, no star field (keeps the globe and overlays the focus).
   viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#0b1626')
   viewer.scene.globe.showGroundAtmosphere = true
@@ -1719,6 +1721,8 @@ export default function CesiumGlobe({
             infoBox={false}
             selectionIndicator={false}
             showRenderLoopErrors={false}
+            msaaSamples={VIEWER_PERFORMANCE_OPTIONS.msaaSamples}
+            contextOptions={VIEWER_PERFORMANCE_OPTIONS.contextOptions}
           />
         </ErrorBoundary>
       </div>

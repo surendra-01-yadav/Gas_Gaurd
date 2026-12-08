@@ -5,6 +5,7 @@ import Shell from './components/Shell'
 import ExplorePage from './pages/ExplorePage'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage'))
 const InvestigatePage = lazy(() => import('./pages/InvestigatePage'))
 const AnalysisPage = lazy(() => import('./pages/AnalysisPage'))
 const WorkspacePage = lazy(() => import('./pages/WorkspacePage'))
@@ -88,6 +89,7 @@ export default function App() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="events" element={<EventsPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="glossary" element={<GlossaryPage />} />
         <Route path="about/technical" element={<AboutTechnicalPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="sources" element={<SourcesPage />} />

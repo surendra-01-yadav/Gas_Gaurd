@@ -248,7 +248,40 @@ export interface LiveStep {
   duration_ms: number
 }
 
+/** Plumes photographed by high-resolution satellites inside the investigated area (backend plume_catalogue.py). */
+export interface DetectedPlumeSite {
+  lat: number
+  lon: number
+  place: string
+  source_type: string
+  times_seen: number
+  first_seen: string
+  last_seen: string
+  largest_emission_kg_h: number | null
+  sentence: string
+  instruments: string[]
+  plumes: { id: string; date: string; lat: number; lon: number; instrument: string | null; emission_kg_h: number | null; emission_text: string; source_type: string }[]
+}
+
+export interface DetectedPlumes {
+  rules_version?: string
+  area?: string
+  period?: { start: string; end: string; days: number }
+  headline?: string
+  points?: string[]
+  absence_note?: string
+  how_to_read?: string
+  counts?: { plumes: number; sites: number; sites_seen_more_than_once: number }
+  sites?: DetectedPlumeSite[]
+  coverage?: { emit: { known: boolean; fraction?: number; scenes?: number; reason?: string } }
+  catalogue_latest?: string | null
+  sources?: string[]
+  computed_on_read?: boolean
+  error?: string
+}
+
 export interface LiveResult {
+  detected_plumes?: DetectedPlumes
   id: string
   created_at: string
   parent_id: string | null

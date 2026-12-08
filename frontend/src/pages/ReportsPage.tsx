@@ -8,11 +8,11 @@ import { Modal, SearchField, Segmented, Skeleton, StatusPill, type StatusTone } 
 import { fmtUtc, type LiveListItem } from '../live/types'
 
 const STATUS: Record<string, { label: string; tone: StatusTone }> = {
-  ENHANCEMENT_DETECTED: { label: 'Enhancement detected', tone: 'warn' },
-  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'Model anomaly · no enhancement', tone: 'info' },
-  NO_ENHANCEMENT_DETECTED: { label: 'No anomaly', tone: 'ok' },
-  INSUFFICIENT_EVIDENCE: { label: 'Insufficient evidence', tone: 'idle' },
-  LIVE_DATA_UNAVAILABLE: { label: 'Live data unavailable', tone: 'error' },
+  ENHANCEMENT_DETECTED: { label: 'Higher-than-normal gas found', tone: 'warn' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'Computer flag only · gas not higher', tone: 'info' },
+  NO_ENHANCEMENT_DETECTED: { label: 'Nothing unusual found', tone: 'ok' },
+  INSUFFICIENT_EVIDENCE: { label: 'Not enough data to tell', tone: 'idle' },
+  LIVE_DATA_UNAVAILABLE: { label: 'No new satellite data', tone: 'error' },
 }
 
 type Preview = { title: string; url: string } | null

@@ -1021,6 +1021,15 @@ def _store(result: dict, location: dict, evidence_rows: list[dict], t0: float) -
     from .verification import classify_result
     classify_result(result)  # measured signal per finding + status (idempotent; insufficient/unavailable results are unchanged)
     name_places(result, location)
+    if (result.get("pollutant") or "CH4").upper() == "CH4":
+        # plumes photographed by high-resolution satellites inside the area: shown first, also when Sentinel-5P is unavailable
+        try:
+            from .plume_catalogue import area_plume_report
+            result["detected_plumes"] = area_plume_report(location["geometry"], location.get("label") or "this area",
+                                                          datetime.fromisoformat(result["created_at"].replace("Z", "+00:00")).date()
+                                                          if result.get("created_at") else None)
+        except Exception as exc:  # noqa: BLE001 - never block storing the observation
+            result["detected_plumes"] = {"error": f"Plume records could not be read ({type(exc).__name__})."}
     try:  # evidence-based verification of every finding (never blocks storing the observation)
         from .verification import assess_result
         assess_result(result, live_queries=True)
@@ -1112,13 +1121,12 @@ def methane_headline(result: dict) -> str:
     n = len(findings)
     e = sum(1 for f in findings if f.get("finding_type") == "ENHANCEMENT")
     if status == "ENHANCEMENT_DETECTED":
-        return (f"Methane enhancement detected in {e} of {n} model-flagged cell(s)."
-                + (f" The other {n - e} were flagged by the model but their methane is not above its usual level beyond the "
-                   "measurement uncertainty." if n > e else ""))
+        return (f"More methane than normal found in {e} of the {n} area(s) the computer flagged."
+                + (f" In the other {n - e}, methane is not clearly higher than normal." if n > e else ""))
     if status == "MODEL_ANOMALY_NO_ENHANCEMENT":
-        return (f"The model flagged {n} cell(s), but none shows methane above its usual level beyond the measurement uncertainty. "
-                "These are model anomalies, not methane enhancements.")
-    return "No anomaly in the newest observations: no cell was flagged by the model. This is not a clearance."
+        return (f"The computer flagged {n} area(s), but in none of them is methane clearly higher than normal. "
+                "These are computer flags only, not signs of extra methane.")
+    return "Nothing unusual in the newest satellite data. This is not an all-clear: small or cloud-hidden releases can be missed."
 
 
 def explain_finding(f: dict, location: dict) -> dict:
@@ -1225,52 +1233,52 @@ def explain_investigation(result: dict, location: dict) -> dict:
         lk = result.get("latest_known") or {}
         return {
             "headline": "LIVE DATA UNAVAILABLE",
-            "what_it_means": f"The Sentinel-5P provider could not be reached for {location['label']}: {result.get('unavailable_reason')}",
-            "why": "No live observation was retrieved, so no detection was made. Historical observations were not substituted.",
+            "what_it_means": f"We could not get new satellite data for {location['label']}: {result.get('unavailable_reason')}",
+            "why": "Without new data nothing was checked. Older data was not used in its place.",
             "latest_available": (f"Latest live observation on record: {lk.get('latest_live_observation_on_record') or 'none'}; "
                                  f"latest historical archive month: {lk.get('latest_historical_archive_observation') or 'none'} "
                                  "(shown for context only)."),
-            "scientific_limitation": "Unavailable data is not a negative detection.",
+            "scientific_limitation": "Missing data does not mean there is no gas.",
         }
     if status == "INSUFFICIENT_EVIDENCE":
         return {
             "headline": "INSUFFICIENT EVIDENCE",
             "what_it_means": result.get("insufficient_reason"),
-            "why": "Without a valid recent observation the model cannot evaluate this area.",
-            "scientific_limitation": "Missing satellite coverage is not evidence that methane is absent.",
+            "why": "Without a good recent satellite reading, this area cannot be checked.",
+            "scientific_limitation": "Missing satellite data does not mean there is no methane.",
         }
     s = result["summary"]
     if status == "NO_ENHANCEMENT_DETECTED" and s.get("model_kind") == "supervised":
         m = result.get("model") or {}
         return {
-            "headline": "NO VERIFIED PLUME DETECTED pattern",
-            "what_it_means": (f"{s['cells_scored']} grid cells in {location['label']} were classified from observations up to {obs}. "
-                              f"The highest model plume score was {(s.get('plume_probability') or 0):.3f} (0–1 ranking score), below the "
-                              f"{(m.get('threshold') or 0):.3f} decision threshold."),
-            "why": "No cell resembled the cells where a methane plume had been verified.",
-            "scientific_limitation": "The classifier misses many verified plumes (limited recall); this is not a clearance.",
+            "headline": "Nothing that looks like a plume",
+            "what_it_means": (f"{s['cells_scored']} satellite squares in {location['label']} were checked, using data up to {obs}. "
+                              f"The highest computer score was {(s.get('plume_probability') or 0):.3f}, below the {(m.get('threshold') or 0):.3f} "
+                              "needed to flag a square."),
+            "why": "No square looked like the places where plumes have been photographed before.",
+            "scientific_limitation": "The computer misses many real plumes, so this is not an all-clear.",
         }
     if status == "NO_ENHANCEMENT_DETECTED":
         return {
-            "headline": "No methane enhancement above the model threshold",
-            "what_it_means": (f"{s['cells_scored']} grid cells in {location['label']} were scored from observations up to {obs}. "
-                              f"The most unusual cell sits at the {s['model_percentile']:.1f}th score percentile, above the 5th-percentile flag."),
-            "why": "No cell combined a low anomaly score with a positive deviation from the India-wide median.",
-            "scientific_limitation": "A satellite column average can miss small or intermittent leaks; this is not a clearance.",
+            "headline": "No extra methane found",
+            "what_it_means": (f"{s['cells_scored']} satellite squares in {location['label']} were checked, using data up to {obs}. "
+                              "None was unusual enough to flag."),
+            "why": "No square was both unusual and above the India-wide average.",
+            "scientific_limitation": "The satellite can miss small or on-and-off leaks, so this is not an all-clear.",
         }
     if status == "MODEL_ANOMALY_NO_ENHANCEMENT":
         lead = result["findings"][0]
         return {
-            "headline": "Model anomaly without methane enhancement",
-            "what_it_means": (f"The model flagged {len(result['findings'])} cell(s) in {location['label']}, but in none of them is the measured "
-                              "methane above its usual level for the place and month beyond the measurement uncertainty."),
+            "headline": "Flagged by the computer, but methane is not higher than normal",
+            "what_it_means": (f"The computer flagged {len(result['findings'])} area(s) in {location['label']}, but in none of them is the "
+                              "measured methane clearly higher than usual for that place and month."),
             "why": lead["explanation"]["why_flagged"],
-            "scientific_limitation": ("A model flag without a measured enhancement is not evidence of elevated methane or of a leak. "
-                                      "The findings are kept for transparency and for comparison with later observations."),
+            "scientific_limitation": ("A computer flag without extra measured methane is not evidence of a leak. "
+                                      "The flags are kept so they can be compared with later satellite passes."),
         }
     lead = next((f for f in result["findings"] if f.get("finding_type") == "ENHANCEMENT"), result["findings"][0])
     return {
-        "headline": "Methane enhancement detected",
+        "headline": "More methane than normal found",
         "what_it_means": lead["explanation"]["what_was_observed"],
         "why": f"{s['cells_flagged']} of {s['cells_scored']} cells were flagged. " + lead["explanation"]["why_flagged"],
         "scientific_limitation": lead["explanation"]["limitations"],
@@ -1304,6 +1312,15 @@ def get_live(inv_id: str) -> dict | None:
                                                 WHERE investigation_id=? ORDER BY id""", (inv_id,))
     result["stored_observations"] = one(conn, "SELECT COUNT(*) AS n FROM live_observation WHERE investigation_id=?", (inv_id,))["n"]
     conn.close()
+    if (result.get("pollutant") or "CH4").upper() == "CH4" and not result.get("detected_plumes") and result.get("location"):
+        try:  # investigations stored before the plume catalogue was added: computed on read from stored records only
+            from .plume_catalogue import report_for_location
+            created = result.get("created_at")
+            rep = report_for_location(result["location"], datetime.fromisoformat(created.replace("Z", "+00:00")).date() if created else None)
+            if rep:
+                result["detected_plumes"] = {**rep, "computed_on_read": True}
+        except Exception:  # noqa: BLE001
+            pass
     try:
         from .verification import assess_result, freshness_state
         acq = result.get("observation_time")
@@ -1314,6 +1331,11 @@ def get_live(inv_id: str) -> dict | None:
         if stored_rules != RULES_VERSION:  # stored before (or under older) verification rules: re-assess from stored evidence only
             assess_result(result, live_queries=False)
             result["verification"]["assessed_on_read"] = True
+        from .verification import refresh_wording
+        refresh_wording(result)  # current plain-language labels for stored verdicts (words only, same verdicts)
+        if (result.get("pollutant") or "CH4").upper() == "CH4" and result.get("status") in (
+                "ENHANCEMENT_DETECTED", "MODEL_ANOMALY_NO_ENHANCEMENT", "NO_ENHANCEMENT_DETECTED"):
+            result["headline"] = methane_headline(result)  # derived text only: same status, current wording
             result["verification"]["stored_rules_version"] = stored_rules
     except Exception:  # noqa: BLE001
         pass

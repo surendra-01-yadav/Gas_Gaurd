@@ -7,7 +7,8 @@ backend/.secrets/
 **/credentials
 
 # External data and caches
-backend/data/external/
+backend/data/external/*
+!backend/data/external/labels/
 backend/data/cache/
 backend/data/models/*.joblib
 backend/data/models/*.pkl

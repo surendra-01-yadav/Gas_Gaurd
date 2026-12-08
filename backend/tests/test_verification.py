@@ -265,4 +265,4 @@ def test_summary_separates_flagged_from_assessed(no_db_history):
     res["cells"] += [{"grid_cell": f"z{i}", "lat": 20 + i * 0.1, "lon": 85.0, "flagged": True, "footprint": []} for i in range(3)]  # 5 flagged, 2 assessed
     ov = no_db_history.assess_result(res)["verification"]
     assert ov["assessed_findings"] == 2 and ov["flagged_cells"] == 5
-    assert ov["summary"].startswith("2 assessed finding(s) of 5 flagged cell(s)") and "3 flagged cell(s) were not individually verified" in ov["summary"]
+    assert ov["summary"].startswith("2 of 5 flagged area(s) checked in detail") and "other 3 flagged area(s) were not checked one by one" in ov["summary"]

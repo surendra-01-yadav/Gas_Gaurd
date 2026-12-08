@@ -64,11 +64,11 @@ const num = (v: number | null | undefined, d = 1, unit = '') => (v == null ? 'â€
 
 /** Evidence level for the archive result, derived only from what the record contains (rules shown to the user). */
 function evidenceLevel(insufficient: boolean, flagged: number, corroborated: number) {
-  if (insufficient) return { label: 'Insufficient evidence', tone: 'bg-slate-100 text-slate-700', basis: 'No scored observation dataset covers this selection.' }
-  if (flagged === 0) return { label: 'No anomaly flagged', tone: 'bg-sky-50 text-sky-800', basis: 'Observations were scored; none crossed the anomaly threshold. This is not a clearance.' }
+  if (insufficient) return { label: 'Not enough data to tell', tone: 'bg-slate-100 text-slate-700', basis: 'There is no satellite data for this area and time.' }
+  if (flagged === 0) return { label: 'Nothing unusual found', tone: 'bg-sky-50 text-sky-800', basis: 'The satellite readings were checked and none stood out. This is not an all-clear.' }
   if (corroborated > 0)
     return {
-      label: 'Moderate atmospheric anomaly evidence',
+      label: 'Some evidence of extra methane',
       tone: 'bg-amber-50 text-amber-800',
       basis: `${flagged} model-flagged cell-month(s); ${corroborated} with an independent Carbon Mapper plume nearby. Still not source attribution.`,
     }

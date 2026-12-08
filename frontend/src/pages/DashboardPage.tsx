@@ -88,11 +88,11 @@ export default function DashboardPage() {
         <Stat label="Investigations" value={t.investigations} />
         <Stat label="Live" value={t.live} />
         <Stat label="Historical" value={t.historical} />
-        <Stat label="Enhancement detected" value={t.anomaly_detected} tone="text-orange-700" />
-        <Stat label="Model anomaly · no enhancement" value={t.model_anomaly_no_enhancement ?? 0} tone="text-sky-700" />
-        <Stat label="No anomaly" value={t.no_anomaly_detected} tone="text-emerald-700" />
-        <Stat label="Insufficient evidence" value={t.insufficient_evidence} tone="text-slate-600" />
-        <Stat label="Live data unavailable" value={t.live_data_unavailable} tone="text-rose-700" />
+        <Stat label="Higher-than-normal gas found" value={t.anomaly_detected} tone="text-orange-700" />
+        <Stat label="Computer flag only · gas not higher" value={t.model_anomaly_no_enhancement ?? 0} tone="text-sky-700" />
+        <Stat label="Nothing unusual found" value={t.no_anomaly_detected} tone="text-emerald-700" />
+        <Stat label="Not enough data to tell" value={t.insufficient_evidence} tone="text-slate-600" />
+        <Stat label="No new satellite data" value={t.live_data_unavailable} tone="text-rose-700" />
       </div>
 
       <div className="mb-3 grid gap-3 lg:grid-cols-3">

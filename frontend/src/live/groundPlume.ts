@@ -372,7 +372,7 @@ export function mountGroundPlume(viewer: Cesium.Viewer, opts: GroundPlumeOptions
         ),
         new Cesium.Cartesian3(),
       )
-      add({ polyline: { positions: [b0, tip], width: 18, material: new Cesium.PolylineArrowMaterialProperty(Cesium.Color.fromCssColorString('#e0f2fe').withAlpha(0.95)) } })
+      add({ polyline: { positions: [b0, tip], width: 24, material: new Cesium.PolylineArrowMaterialProperty(Cesium.Color.fromCssColorString('#22d3ee').withAlpha(1)) } })
       add({
         position: tip,
         label: {

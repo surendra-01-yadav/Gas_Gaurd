@@ -19,7 +19,7 @@ import {
   Microscope,
   Radar,
   ShieldCheck,
-  X, Layers, Info } from 'lucide-react'
+  X, Layers, Info, BookOpen } from 'lucide-react'
 import { type Meta } from '../api'
 import ErrorBoundary from './ErrorBoundary'
 import { NotificationProvider, Popover, useMotion } from './glass'
@@ -47,6 +47,7 @@ const PRIMARY = [
   { to: '/events', label: 'Events', icon: Layers, match: (p: string) => p.startsWith('/events') },
   { to: '/reports', label: 'Reports', icon: FileText, match: (p: string) => p.startsWith('/reports') },
   { to: '/about', label: 'About', icon: Info, match: (p: string) => p.startsWith('/about') },
+  { to: '/glossary', label: 'Help', icon: BookOpen, match: (p: string) => p.startsWith('/glossary'), compact: true },
 ]
 
 /** Secondary tabs inside the Investigations module (consolidates Workspace / Dashboard / Compare / Timeline). */
@@ -63,25 +64,25 @@ const CONTEXT = [
   {
     group: 'Analysis',
     items: [
-      { to: '/pollutants', label: 'Pollutant analysis', hint: 'Seven-gas archives, detectors, validation', icon: FlaskConical },
-      { to: '/investigate', label: 'Archive investigation', hint: 'Historical area study', icon: Microscope },
+      { to: '/pollutants', label: 'Pollutant analysis', hint: 'Seven gases: past records and checks', icon: FlaskConical },
+      { to: '/investigate', label: 'Past-data study', hint: 'Look at an area over past years', icon: Microscope },
     ],
   },
   {
     group: 'Data & models',
     items: [
-      { to: '/sources', label: 'Data sources', hint: 'Provenance and freshness', icon: Database },
-      { to: '/mlops', label: 'Model governance', hint: 'Registry, drift, jobs', icon: ShieldCheck },
-      { to: '/ml', label: 'ML research lab', hint: 'Experiments and evaluation', icon: BrainCircuit },
-      { to: '/data', label: 'Data observatory', hint: 'Coverage and QC', icon: Activity },
+      { to: '/sources', label: 'Data sources', hint: 'Where the data comes from and how old it is', icon: Database },
+      { to: '/mlops', label: 'Models in use', hint: 'Which computer models run, and their checks', icon: ShieldCheck },
+      { to: '/ml', label: 'Model testing lab', hint: 'How well each model performed', icon: BrainCircuit },
+      { to: '/data', label: 'Data coverage', hint: 'Which areas have data, and data checks', icon: Activity },
     ],
   },
   {
     group: 'Infrastructure',
     items: [
-      { to: '/national', label: 'National overview', hint: 'PNGRB reporting', icon: MapIcon },
-      { to: '/analytics', label: 'Infrastructure analytics', hint: 'CGD / NGPL', icon: BarChart3 },
-      { to: '/overview', label: 'Platform overview', hint: 'Summary of the evidence base', icon: LayoutDashboard },
+      { to: '/national', label: 'National overview', hint: 'Gas network figures from the regulator (PNGRB)', icon: MapIcon },
+      { to: '/analytics', label: 'Infrastructure analytics', hint: 'City gas networks and pipelines', icon: BarChart3 },
+      { to: '/overview', label: 'Platform overview', hint: 'Summary of all data in GasGuard', icon: LayoutDashboard },
     ],
   },
 ]
@@ -121,6 +122,7 @@ function PrimaryNav({ path }: { path: string }) {
             to={item.to}
             end={item.to === '/'}
             aria-current={active ? 'page' : undefined}
+            title={'compact' in item ? 'Help: words explained' : item.label}
             className={`relative flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium no-underline transition-colors duration-150 hover:no-underline ${
               active ? 'text-forest-700' : 'text-muted hover:text-ink'
             }`}
@@ -133,7 +135,7 @@ function PrimaryNav({ path }: { path: string }) {
               />
             )}
             <I size={16} className="relative" aria-hidden />
-            <span className="relative hidden sm:inline">{item.label}</span>
+            <span className={`relative hidden ${'compact' in item ? 'xl:inline' : 'lg:inline'}`}>{item.label}</span>
           </NavLink>
         )
       })}

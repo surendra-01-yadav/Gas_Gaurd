@@ -39,11 +39,11 @@ interface SearchResponse {
 }
 
 export const STATUS_LABEL: Record<WorkspaceItem['status'], string> = {
-  ANOMALY_DETECTED: 'Enhancement detected',
-  MODEL_ANOMALY_NO_ENHANCEMENT: 'Model anomaly · no enhancement',
-  NO_ANOMALY_DETECTED: 'No anomaly (not a clearance)',
-  INSUFFICIENT_EVIDENCE: 'Insufficient evidence',
-  LIVE_DATA_UNAVAILABLE: 'Live data unavailable',
+  ANOMALY_DETECTED: 'Higher-than-normal gas found',
+  MODEL_ANOMALY_NO_ENHANCEMENT: 'Computer flag only · gas not higher',
+  NO_ANOMALY_DETECTED: 'Nothing unusual found (not an all-clear)',
+  INSUFFICIENT_EVIDENCE: 'Not enough data to tell',
+  LIVE_DATA_UNAVAILABLE: 'No new satellite data',
 }
 export const STATUS_TONE: Record<WorkspaceItem['status'], string> = {
   ANOMALY_DETECTED: 'border-amber-300 bg-amber-50 text-amber-900',

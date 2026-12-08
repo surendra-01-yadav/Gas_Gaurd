@@ -85,10 +85,10 @@ def test_headline_never_calls_below_baseline_elevated():
     r = {"status": None, "findings": [_f("LF-01", -2.637, 1.819), _f("LF-02", -0.223, 1.875)]}
     V.classify_result(r)
     h = methane_headline(r).lower()
-    assert "none shows methane above its usual level" in h and "model anomalies" in h
+    assert "in none of them is methane clearly higher than normal" in h and "computer flags only" in h
     r = {"status": None, "findings": [_f("LF-01", 5.8, 1.6), _f("LF-02", -0.2, 1.9)]}
     V.classify_result(r)
-    assert methane_headline(r).startswith("Methane enhancement detected in 1 of 2")
+    assert methane_headline(r).startswith("More methane than normal found in 1 of the 2")
 
 
 # ------------------------------------------------------------------ stored data (skipped when the DB has no such rows)
@@ -119,7 +119,7 @@ def test_old_model_only_investigation_reads_consistently(client):
         assert d["status"] == "MODEL_ANOMALY_NO_ENHANCEMENT"
         assert d["findings"], "findings must be preserved"
         assert all(not f["signal"]["enhanced"] for f in d["findings"])
-        assert "enhancement detected" not in d["headline"].lower()
+        assert "enhancement detected" not in d["headline"].lower() and "more methane than normal found" not in d["headline"].lower()
         assert all("methane anomaly" not in f["verification"]["label"].lower() or "model anomaly" in f["verification"]["label"].lower()
                    for f in d["findings"])
 

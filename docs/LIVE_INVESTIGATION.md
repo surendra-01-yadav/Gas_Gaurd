@@ -68,3 +68,34 @@ A failed retrieval is never replaced by historical data. Historical investigatio
   2. `interrupted` with the stage reached;
   3. Retry;
   4. a real `NO_ENHANCEMENT_DETECTED` result on the new job.
+
+## Plumes photographed in the area (added 2026-12-08)
+
+Every methane investigation now **opens with the plumes that high-resolution satellites actually photographed inside the searched area** over the previous 12 months. Code: `backend/app/plume_catalogue.py` (`plume-catalogue-v1`). Result field: `detected_plumes`.
+
+**Why this comes first:** Sentinel-5P (28 km cells) cannot reliably pick out single plumes. On independent 2026 data, its classifier reached about 4% precision. Tanager (about 30 m) and NASA EMIT (60 m) photograph plumes directly, so their records are the reliable detections. The Sentinel-5P screening below stays as a pointer to where to look next.
+
+**What the panel contains:**
+- **Sites:** each one is described in one plain-English sentence. Plumes within 2 km count as one site.
+- **Details per sighting:** date, emission rate, instrument and coordinates.
+- **Coverage:** the share of the area NASA EMIT photographed in the period.
+- **Coverage gaps, said explicitly:**
+  - Tanager coverage is unknown;
+  - the stored plume records end on a given date;
+  - "no plume listed" is **not** "no leak".
+
+**Sources:**
+
+| What | Source |
+|---|---|
+| Plumes | Carbon Mapper catalogue (`ground_truth_observation`) |
+| Plumes | NASA EMIT CH4PLM records and granule files |
+| Coverage | NASA EMIT CH4ENH scene footprints |
+
+**Duplicates:** Carbon Mapper republishes EMIT plumes. An EMIT record within 2 km and 1 day of a Carbon Mapper EMIT record is counted once.
+
+**Older investigations:** investigations stored before this change get the panel when opened, computed from stored records only.
+
+**Limits:**
+- These are plumes, not confirmed leaks.
+- Only places and times the instruments imaged can appear.

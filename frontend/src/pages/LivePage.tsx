@@ -31,6 +31,7 @@ import {
   type LiveStatus,
   type Place as OsmPlace,
 } from '../live/types'
+import { plainClass, plainFreshness } from '../plain'
 
 interface JobStage { name: string; state: 'pending' | 'running' | 'done' | 'failed' | 'no_data' | 'skipped' | 'interrupted'; detail: string; started_at: string | null; finished_at: string | null }
 interface Job { job_id: string; status: 'running' | 'completed' | 'failed' | 'cancelled' | 'timed_out' | 'interrupted'; stages: JobStage[]; result_id: string | null; error: string | null; deduplicated?: boolean; retry_of?: string | null }
@@ -42,11 +43,11 @@ const rememberedJob = () => { try { return sessionStorage.getItem(JOB_KEY) } cat
 const RETRYABLE = new Set(['interrupted', 'failed', 'timed_out'])
 
 const STATUS_STYLE: Record<LiveStatus, { label: string; cls: string }> = {
-  ENHANCEMENT_DETECTED: { label: 'ENHANCEMENT DETECTED · measured above the usual level', cls: 'border-amber-300 bg-amber-50 text-amber-700' },
-  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'MODEL ANOMALY · no measured enhancement', cls: 'border-slate-300 bg-mist/70 text-ink' },
-  NO_ENHANCEMENT_DETECTED: { label: 'NO ANOMALY DETECTED · not a clearance', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
-  INSUFFICIENT_EVIDENCE: { label: 'INSUFFICIENT EVIDENCE', cls: 'border-slate-300 bg-mist/70 text-ink' },
-  LIVE_DATA_UNAVAILABLE: { label: 'LIVE DATA UNAVAILABLE · insufficient live evidence', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
+  ENHANCEMENT_DETECTED: { label: 'Higher-than-normal gas found', cls: 'border-amber-300 bg-amber-50 text-amber-700' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { label: 'Flagged by the computer, but gas is not higher than normal', cls: 'border-slate-300 bg-mist/70 text-ink' },
+  NO_ENHANCEMENT_DETECTED: { label: 'Nothing unusual found (this is not an all-clear)', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
+  INSUFFICIENT_EVIDENCE: { label: 'Not enough data to tell', cls: 'border-slate-300 bg-mist/70 text-ink' },
+  LIVE_DATA_UNAVAILABLE: { label: 'No new satellite data available', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
 }
 
 const FRESH_STYLE: Record<Freshness, string> = {
@@ -699,9 +700,9 @@ export default function LivePage() {
         {result && range && legendOpen && !anomalyMode && (
           <div className="glass absolute bottom-[60px] right-3 z-10 w-[250px] max-w-[calc(100%-24px)] rounded-xl p-3 text-[11px] max-lg:bottom-3 max-lg:top-[68px] max-lg:bottom-auto" data-testid="legend">
             <button className="float-right -mt-0.5 text-muted/80 hover:text-ink sm:hidden" onClick={() => setLegendOpen(false)} aria-label="Hide legend"><XIcon size={14} /></button>
-            <div className="mb-1.5 text-[11.5px] font-semibold text-ink">{viewMode === 'thermal' ? (isMethane(result) ? 'XCH₄ above its seasonal baseline · thermal-inspired palette' : 'Anomaly magnitude · robust z · thermal-inspired palette') : isMethane(result) ? 'XCH4 · 30-day median · ppb' : `${result.pollutant} · 30-day median · ${result.unit ?? ''}`}</div>
+            <div className="mb-1.5 text-[11.5px] font-semibold text-ink">{viewMode === 'thermal' ? (isMethane(result) ? 'Extra methane compared with usual (parts per billion)' : 'How unusual each square is') : isMethane(result) ? 'Methane in the air, last 30 days (parts per billion)' : `${result.pollutant}, last 30 days (${result.unit ?? ''})`}</div>
             {viewMode === 'context'
-              ? <div className="rounded border border-sky-200 px-1.5 py-1 text-ink/80">Blue outlines = Sentinel-5P cell footprints (27.75 km); fills hidden so roads and settlements stay visible.</div>
+              ? <div className="rounded border border-sky-200 px-1.5 py-1 text-ink/80">Blue outlines = the satellite's measuring squares (about 28 km). Colours are hidden so roads and towns stay visible.</div>
               : <div className="h-2.5 rounded" style={{ background: `linear-gradient(90deg, ${(viewMode === 'thermal' ? IRONBOW : RAMP).join(',')})` }} />}
             {viewMode === 'context' ? null : viewMode === 'thermal' ? (
               <div className="mt-0.5 flex justify-between font-mono text-ink/80">{(() => { const d = (result.cells ?? []).filter((c) => c.value_ppb != null && c.seasonal_baseline_ppb != null).map((c) => c.value_ppb! - c.seasonal_baseline_ppb!).sort((x, y) => x - y); const q = (p: number) => d.length ? d[Math.min(d.length - 1, Math.floor(p * d.length))] : null; const lo = q(0.02); const hi = q(0.98); return isMethane(result) && lo != null && hi != null ? <><span>{lo > 0 ? '+' : ''}{lo.toFixed(1)} ppb</span><span>0 = usual</span><span>+{hi.toFixed(1)} ppb</span></> : <><span>below</span><span>0 = usual</span><span>above</span></> })()}</div>
@@ -713,18 +714,18 @@ export default function LivePage() {
             </div>
             )}
             <div className="mt-1.5 space-y-0.5 text-ink/80">
-              <div><span className="text-forest-700">MEASURED</span> · cell values & footprints (Sentinel-5P)</div>
+              <div><span className="text-forest-700">Measured</span> · coloured squares, from the Sentinel-5P satellite</div>
               {isMethane(result)
-                ? <div><span className="text-amber-700">ILLUSTRATIVE</span> · plume particles, height, spread</div>
-                : <div><span className="text-ink/80">NO PLUME</span> · {result.pollutant} is shown as measured cells only</div>}
-              {selected && <div><span className="text-sky-700">{selected.wind.available ? 'MODELLED' : 'NO WIND'}</span> · {selected.wind.available ? 'wind at overpass hour' : 'illustrative radial dispersion'}</div>}
+                ? <div><span className="text-amber-700">Drawn for illustration</span> · the moving plume, its height and spread</div>
+                : <div><span className="text-ink/80">No plume drawn</span> · {result.pollutant} is shown as measured squares only</div>}
+              {selected && <div><span className="text-sky-700">{selected.wind.available ? 'Weather model' : 'No wind data'}</span> · {selected.wind.available ? 'wind when the satellite passed' : 'plume drawn spreading evenly'}</div>}
               <div className="flex flex-wrap gap-x-2 pt-0.5" data-testid="severity-legend">
-                {([['POSSIBLE_EMISSION', 'possible'], ['HIGH_CONFIDENCE_SUSPECTED', 'high-confidence'], ['UNVERIFIED_ANOMALY', 'unverified'], ['LIKELY_FALSE_POSITIVE', 'likely false'], ['INSUFFICIENT_DATA', 'insufficient']] as const).map(([k, l]) => (
+                {([['HIGH_CONFIDENCE_SUSPECTED', 'very likely real'], ['POSSIBLE_EMISSION', 'possibly real'], ['UNVERIFIED_ANOMALY', 'not confirmed'], ['LIKELY_FALSE_POSITIVE', 'probably false alarm'], ['INSUFFICIENT_DATA', 'not enough data']] as const).map(([k, l]) => (
                   <span key={k} className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border" style={{ borderColor: CLASS_COLORS[k] }} />{l}</span>
                 ))}
               </div>
-              <div className="text-muted">Outline colour = verification class of the footprint. White = selected.</div>
-              <div className="text-muted">{result?.model?.kind === 'baseline' ? 'Severity = robust z above the cell\'s own seasonal baseline (3 / 4.5 / 6); a statistical deviation, not an emission' : result?.model?.kind === 'supervised' ? 'Severity = model plume-score band (experimental supervised model), not a leak probability' : 'Severity = anomaly-score percentile band, not leak probability'}</div>
+              <div className="text-muted">Outline colour = result of the evidence checks. White = the square you selected.</div>
+              <div className="text-muted">{result?.model?.kind === 'baseline' ? 'Flag strength = how far above its usual level the square is. It is not a measured release.' : result?.model?.kind === 'supervised' ? 'Flag strength = how strongly the computer model picked the square out. It is not the chance of a leak.' : 'Flag strength = how unusual the square is. It is not the chance of a leak.'}</div>
             </div>
           </div>
         )}
@@ -1112,6 +1113,7 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         </div>
       )}
 
+      {result.detected_plumes && <DetectedPlumesCard dp={result.detected_plumes} />}
       <ResultHeadline result={result} />
       <AnomalyLocations result={result} selected={selected} onSelect={onSelect} />
       <PlainSummaryCard result={result} />
@@ -1119,10 +1121,10 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
       <details className="group rounded-xl border border-line/70 bg-white/60 p-3" data-testid="live-full-details">
         <summary className="cursor-pointer text-[12.5px] font-semibold text-ink">Full evidence &amp; technical details</summary>
         <div className="mt-2 space-y-2">
-      <Question n={1} title="What was detected?">
+      <Question n={1} title="What did we find?">
         <div className={`mb-2 rounded-lg border p-2.5 ${st.cls}`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge cls={FRESH_STYLE[(fn?.state as keyof typeof FRESH_STYLE) ?? result.freshness] ?? FRESH_STYLE.DELAYED} title={fn ? `${fn.rule.product}: LIVE ≤ ${fn.rule.live_days} d, RECENT ≤ ${fn.rule.recent_days} d, DELAYED ≤ ${fn.rule.delayed_days} d, STALE after (age of the newest observation, recomputed now)` : 'freshness at creation'}>{fn?.state ?? result.freshness}</Badge>
+            <Badge cls={FRESH_STYLE[(fn?.state as keyof typeof FRESH_STYLE) ?? result.freshness] ?? FRESH_STYLE.DELAYED} title={fn ? `${fn.rule.product}: LIVE ≤ ${fn.rule.live_days} d, RECENT ≤ ${fn.rule.recent_days} d, DELAYED ≤ ${fn.rule.delayed_days} d, STALE after (age of the newest observation, recomputed now)` : 'freshness at creation'}>{plainFreshness(fn?.state ?? result.freshness)}</Badge>
             <span className="text-[11.5px] font-semibold uppercase tracking-[0.04em]">{st.label}</span>
           </div>
           <p className="mt-1 text-[13px] font-medium">{result.headline}</p>
@@ -1136,16 +1138,16 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         )}
       </Question>
 
-      <Question n={2} title="Where was it observed?">
+      <Question n={2} title="Where did we look?">
         <Row k="Area" v={<span className="text-[12px]">{result.location.label}</span>} />
         {result.coverage && (
-          <Row k="Coverage" v={`${result.coverage.cells_with_valid_retrieval}/${result.coverage.cells_sampled} cells (${Math.round(result.coverage.coverage_fraction * 100)}%)`} hint="Cells with a valid satellite retrieval in the window" />
+          <Row k="Squares with a good reading" v={`${result.coverage.cells_with_valid_retrieval}/${result.coverage.cells_sampled} cells (${Math.round(result.coverage.coverage_fraction * 100)}%)`} hint="Cells with a valid satellite retrieval in the window" />
         )}
-        {result.spatial_resolution && <Row k="Resolution" v={<span className="text-[11.5px]">{isMethane(result) ? '5.5 × 7 km native · 27.75 km cells' : result.spatial_resolution}</span>} hint={result.spatial_resolution} />}
-        <Row k="Observation window" v={result.observation_window_start ? `${result.observation_window_start.slice(0, 10)} → ${result.observation_window_end?.slice(0, 10)}` : '—'} hint="30-day median composite, the same aggregation as the training data" />
+        {result.spatial_resolution && <Row k="Detail of the satellite" v={<span className="text-[11.5px]">{isMethane(result) ? '5.5 × 7 km native · 27.75 km cells' : result.spatial_resolution}</span>} hint={result.spatial_resolution} />}
+        <Row k="Dates covered" v={result.observation_window_start ? `${result.observation_window_start.slice(0, 10)} → ${result.observation_window_end?.slice(0, 10)}` : '—'} hint="30-day median composite, the same aggregation as the training data" />
       </Question>
 
-      <Question n={3} title="How strong is the evidence?">
+      <Question n={3} title="How sure are we?">
         {v && (
           <p className="mb-2 text-[12px] leading-relaxed text-ink">
             <span className="font-semibold">{v.label}.</span> {v.summary}
@@ -1154,25 +1156,25 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         {result.model && <ModelRows result={result} />}
         {result.status === 'NO_ENHANCEMENT_DETECTED' && !isMethane(result) && (
           <>
-            <Row k="Most unusual cell" v={qty(result.summary.value, result.unit)} />
-            <Row k="Its seasonal baseline" v={qty(result.summary.baseline_value, result.unit)} hint="Same cell, same calendar month, 2024–2025 archive" />
-            <Row k="Robust z" v={result.summary.seasonal_z?.toFixed(2) ?? '—'} hint="Flag threshold z ≥ 3 and above neighbouring cells" />
+            <Row k="Most unusual square" v={qty(result.summary.value, result.unit)} />
+            <Row k="Its usual level" v={qty(result.summary.baseline_value, result.unit)} hint="Same cell, same calendar month, 2024–2025 archive" />
+            <Row k="How unusual (score)" v={result.summary.seasonal_z?.toFixed(2) ?? '—'} hint="How many times bigger than its normal ups and downs; 3 or more counts as unusual" />
           </>
         )}
         {result.status === 'NO_ENHANCEMENT_DETECTED' && isMethane(result) && (
           <>
-            <Row k="Most unusual cell" v={ppb(result.summary.methane_ppb)} />
-            <Row k="Its baseline" v={ppb(result.summary.baseline_ppb)} hint={result.summary.baseline_kind ?? ''} />
-            <Row k="Deviation" v={signed(result.summary.deviation_ppb)} />
+            <Row k="Most unusual square" v={ppb(result.summary.methane_ppb)} />
+            <Row k="Its usual level" v={ppb(result.summary.baseline_ppb)} hint={result.summary.baseline_kind ?? ''} />
+            <Row k="Difference from usual" v={signed(result.summary.deviation_ppb)} />
             {result.summary.model_kind === 'supervised'
-              ? <Row k="Highest model plume score" v={fmtScore(result.summary.plume_probability)} hint={`Ranking score (0–1), not a probability. Decision threshold ${fmtScore(result.model?.threshold)}`} />
-              : <Row k="Score percentile" v={result.summary.model_percentile?.toFixed(2) ?? '—'} />}
+              ? <Row k="Highest computer score (0–1)" v={fmtScore(result.summary.plume_probability)} hint={`Ranking score (0–1), not a probability. Decision threshold ${fmtScore(result.model?.threshold)}`} />
+              : <Row k="How unusual (rank)" v={result.summary.model_percentile?.toFixed(2) ?? '—'} />}
           </>
         )}
         {isMethane(result) && (cm || emit) && (
           <div className="mt-1">
-            {cm && <Row k="Carbon Mapper plumes" v={cm.available ? `${cm.plumes_in_search} in search area` : 'unavailable'} hint={`Independent airborne/satellite plume catalogue · ${cm.classification}${cm.latest_plume_in_search ? ` · latest ${cm.latest_plume_in_search}` : ''}`} />}
-            {emit && <Row k="NASA EMIT granules" v={emit.available ? `${emit.granules_last_2_years ?? 0} in 2 years${emit.in_observation_window ? ' · in window' : ''}` : 'unavailable'} hint={`Imaging-spectrometer coverage · ${emit.classification}`} />}
+            {cm && <Row k="Plumes photographed (Carbon Mapper)" v={cm.available ? `${cm.plumes_in_search} in search area` : 'unavailable'} hint={`Independent airborne/satellite plume catalogue · ${cm.classification}${cm.latest_plume_in_search ? ` · latest ${cm.latest_plume_in_search}` : ''}`} />}
+            {emit && <Row k="NASA EMIT pictures" v={emit.available ? `${emit.granules_last_2_years ?? 0} in 2 years${emit.in_observation_window ? ' · in window' : ''}` : 'unavailable'} hint={`Imaging-spectrometer coverage · ${emit.classification}`} />}
           </div>
         )}
         {result.missing.length > 0 && (
@@ -1183,16 +1185,16 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         )}
       </Question>
 
-      <Question n={4} title="Environmental conditions">
+      <Question n={4} title="Weather at the time">
         {selected ? (
           <div>
             {selected.wind.available
-              ? <Row k="Wind (modelled)" v={`${selected.wind.speed_ms?.toFixed(1)} m/s from ${compass(selected.wind.direction_from_deg)}`} hint={`${selected.wind.source} · ${selected.wind.valid_time_utc}`} />
+              ? <Row k="Wind (weather model)" v={`${selected.wind.speed_ms?.toFixed(1)} m/s from ${compass(selected.wind.direction_from_deg)}`} hint={`${selected.wind.source} · ${selected.wind.valid_time_utc}`} />
               : <Row k="Wind" v="not available" hint="No modelled wind for this overpass" />}
-            {selected.wind.temperature_c != null && <Row k="Temperature (modelled)" v={`${selected.wind.temperature_c.toFixed(1)} °C`} />}
-            {selected.wind.cloud_cover_pct != null && <Row k="Cloud cover (modelled)" v={`${Math.round(selected.wind.cloud_cover_pct)}%`} hint="Cloud reduces valid Sentinel-5P retrievals" />}
+            {selected.wind.temperature_c != null && <Row k="Temperature (weather model)" v={`${selected.wind.temperature_c.toFixed(1)} °C`} />}
+            {selected.wind.cloud_cover_pct != null && <Row k="Cloud cover (weather model)" v={`${Math.round(selected.wind.cloud_cover_pct)}%`} hint="Cloud reduces valid Sentinel-5P retrievals" />}
             {selected.metar && <Row k={`Measured · ${selected.metar.station}`} v={selected.metar.wind_variable ? 'variable wind' : selected.metar.wind_speed_ms === 0 ? 'calm' : `${selected.metar.wind_speed_ms ?? '—'} m/s · ${selected.metar.wind_direction_deg ?? '—'}°`} hint={`${selected.metar.station_name} · ${selected.metar.distance_km} km`} />}
-            {isMethane(selected) && selected.cams.record && <Row k="CAMS (HISTORICAL model)" v={`${selected.cams.record.value} ppb · ${selected.cams.record.period}`} hint={selected.cams.note} />}
+            {isMethane(selected) && selected.cams.record && <Row k="Forecast model (CAMS, past data)" v={`${selected.cams.record.value} ppb · ${selected.cams.record.period}`} hint={selected.cams.note} />}
             {(selected.explanation.environmental_conditions ?? selected.explanation.environmental_context) && <p className="mt-1.5 text-[12px] leading-relaxed text-ink">{selected.explanation.environmental_conditions ?? selected.explanation.environmental_context}</p>}
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">Wind spreads and dilutes enhancements; cloud and aerosol reduce valid retrievals.</p>
           </div>
@@ -1201,7 +1203,7 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
         )}
       </Question>
 
-      <Question n={5} title="What does it mean?">
+      <Question n={5} title="What does this mean?">
         {result.explanation.what_it_means && result.status !== 'LIVE_DATA_UNAVAILABLE' && <p className="text-[12px] leading-relaxed text-ink">{result.explanation.what_it_means}</p>}
         {result.explanation.why && result.status !== 'LIVE_DATA_UNAVAILABLE' && <p className="mt-1 text-[12px] leading-relaxed text-ink">{result.explanation.why}</p>}
         {v?.meaning && <p className="mt-1 text-[12px] leading-relaxed text-ink">{v.meaning}</p>}
@@ -1221,13 +1223,13 @@ function ResultPanel({ result, selected, onSelect, onThermal }: { result: LiveRe
           <Row k="Investigation ID" v={<span data-testid="live-id">{result.id}</span>} />
           <Row k="Investigation time" v={fmtUtc(result.created_at)} hint="When this investigation was generated" />
           <Row k="Gas" v={result.gas ?? 'Methane (CH₄)'} />
-          <Row k="Acquired (newest pass)" v={<span data-testid="live-obs-time">{fmtUtc(result.observation_time)}</span>} hint="Newest valid satellite overpass in the area" />
-          <Row k="Product identifier" v={<span className="text-[11px]" data-testid="live-product-id">{result.product_id ?? '—'}</span>} hint={result.processor_version ? `processor ${result.processor_version}` : 'newest product used'} />
+          <Row k="Newest satellite pass" v={<span data-testid="live-obs-time">{fmtUtc(result.observation_time)}</span>} hint="Newest valid satellite overpass in the area" />
+          <Row k="Satellite file name" v={<span className="text-[11px]" data-testid="live-product-id">{result.product_id ?? '—'}</span>} hint={result.processor_version ? `processor ${result.processor_version}` : 'newest product used'} />
           <Row k="Satellite processing date" v={<span data-testid="live-processing">{fmtUtc(result.processing_time ?? null)}</span>} hint={`L2 processing timestamp from the product ID${result.product_id ? ` (${result.product_id})` : ''}; Earth Engine ingestion ${fmtUtc(result.ee_ingestion_time ?? null)}`} />
-          {result.coverage?.observation_age_days != null && <Row k="Observation age" v={`${result.coverage.observation_age_days.toFixed(1)} days`} />}
-          <Row k="Retrieved from provider" v={<span data-testid="live-retrieved">{fmtUtc(result.retrieval_at)}{result.cache_hit ? ' (cache)' : ''}</span>} hint="When the provider returned these data; a cache hit keeps the original retrieval time" />
-          <Row k="Provider" v={<span className="text-[11px]">{result.provider}</span>} />
-          <Row k="Dataset" v={<span className="text-[11px]">{result.dataset}</span>} />
+          {result.coverage?.observation_age_days != null && <Row k="How old the data is" v={`${result.coverage.observation_age_days.toFixed(1)} days`} />}
+          <Row k="Downloaded at" v={<span data-testid="live-retrieved">{fmtUtc(result.retrieval_at)}{result.cache_hit ? ' (cache)' : ''}</span>} hint="When the provider returned these data; a cache hit keeps the original retrieval time" />
+          <Row k="Data from" v={<span className="text-[11px]">{result.provider}</span>} />
+          <Row k="Data product" v={<span className="text-[11px]">{result.dataset}</span>} />
         </div>
       </details>
         </div>
@@ -1256,17 +1258,17 @@ function ModelRows({ result }: { result: LiveResult }) {
     return (
       <div data-testid="live-model">
         <Row k="Method" v={<span className="text-[11px]">{m.name} {m.version} · robust seasonal baseline</span>} hint={m.role ?? ''} />
-        <Row k="Supervised model" v={<span className="text-[11px]">not justified · no independent labels</span>} hint={m.labels} />
+        <Row k="Learning model" v={<span className="text-[11px]">not used · no confirmed examples to learn from</span>} hint={m.labels} />
       </div>
     )
   if (m.kind !== 'supervised') return <Row k="Model" v={`${m.name} ${m.version} · no refit`} />
   const t = m.test_metrics ?? {}
   return (
     <div data-testid="live-model">
-      <Row k="ML model" v={<span className="text-[11px]">{m.name} {m.version} · {m.algorithm}</span>} hint={`Supervised plume classifier (primary), applied without refitting. ${m.labels}`} />
-      <Row k="Model evaluation" v={<span className="text-[11px]">test precision {pct(t.precision)} · recall {pct(t.recall)} · ROC-AUC {t.roc_auc?.toFixed(2) ?? '—'}</span>}
+      <Row k="Computer model" v={<span className="text-[11px]">{m.name} {m.version} · {m.algorithm}</span>} hint={`Supervised plume classifier (primary), applied without refitting. ${m.labels}`} />
+      <Row k="How well it tested" v={<span className="text-[11px]">test precision {pct(t.precision)} · recall {pct(t.recall)} · ROC-AUC {t.roc_auc?.toFixed(2) ?? '—'}</span>}
         hint={`Independent 2025 H2 test split, positive prevalence ${pct(t.prevalence)}. ${m.meets_promotion_criteria ? '' : 'Below the pre-declared promotion criteria: weak skill, treat as experimental.'}`} />
-      {result.supplementary_model && <Row k="Supplementary" v={<span className="text-[11px]">{result.supplementary_model.name} {result.supplementary_model.version}</span>} hint="Isolation Forest anomaly detector" />}
+      {result.supplementary_model && <Row k="Backup method" v={<span className="text-[11px]">{result.supplementary_model.name} {result.supplementary_model.version}</span>} hint="Isolation Forest anomaly detector" />}
     </div>
   )
 }
@@ -1292,50 +1294,50 @@ function FindingPanel({ f, result, onThermal }: { f: LiveFinding; result: LiveRe
       <Section title={`Investigation result · ${f.ref}`}>
         <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
           <SeverityChip severity={f.severity} />
-          <Badge cls={FRESH_STYLE[f.observation.classification] ?? FRESH_STYLE.UNAVAILABLE}>{f.observation.classification}</Badge>
+          <Badge cls={FRESH_STYLE[f.observation.classification] ?? FRESH_STYLE.UNAVAILABLE}>{plainFreshness(f.observation.classification)}</Badge>
           <span className="text-[12px] font-medium text-amber-700">{!isEnhancement(f) ? `Model anomaly — ${f.signal ? f.signal.label.toLowerCase() : 'no measured enhancement'}` : methane ? 'Measured methane enhancement — not a confirmed leak' : f.pollutant === 'AER_AI' ? 'Absorbing-aerosol anomaly (smoke or dust; not PM2.5/PM10)' : `${f.pollutant} column above its seasonal baseline — not an attributed emission`}</span>
         </div>
-        <Row k="Latitude, longitude" v={<span data-testid="finding-coords">{f.lat.toFixed(4)}, {f.lon.toFixed(4)}</span>} hint="Centre of the 27.75 km observed cell" />
+        <Row k="Map position" v={<span data-testid="finding-coords">{f.lat.toFixed(4)}, {f.lon.toFixed(4)}</span>} hint="Centre of the 28 km satellite square" />
         <Row k="Gas" v={result.gas ?? 'Methane (CH₄)'} />
         {methane ? (
           <>
-            <Row k="Observed concentration" v={<span data-testid="finding-value">{ppb(f.measured.xch4_30d_median_ppb)}</span>} hint="30-day median XCH4 (bias-corrected column average)" />
-            <Row k="Regional baseline" v={ppb(f.baselines.seasonal_ppb)} hint={f.baselines.seasonal_kind ?? ''} />
-            <Row k="Deviation from baseline" v={<span data-testid="finding-deviation">{signed(f.baselines.seasonal_deviation_ppb)}</span>} />
+            <Row k="Methane measured" v={<span data-testid="finding-value">{ppb(f.measured.xch4_30d_median_ppb)}</span>} hint="Middle value of the last 30 days of methane readings for the air above this square" />
+            <Row k="Usual level" v={ppb(f.baselines.seasonal_ppb)} hint={f.baselines.seasonal_kind ?? ''} />
+            <Row k="Difference from usual" v={<span data-testid="finding-deviation">{signed(f.baselines.seasonal_deviation_ppb)}</span>} />
           </>
         ) : (
           <>
-            <Row k="Observed column" v={<span data-testid="finding-value">{qty(f.measured.value, f.measured.unit)}</span>} hint="30-day median of valid near-real-time passes" />
-            <Row k="Seasonal baseline" v={qty(f.baselines.seasonal_ppb, f.measured.unit)} hint={f.baselines.seasonal_kind ?? ''} />
-            <Row k="Deviation from baseline" v={<span data-testid="finding-deviation">{sqty(f.baselines.seasonal_deviation_ppb, f.measured.unit)}</span>} />
-            <Row k="Robust z" v={<span data-testid="finding-z">{f.model.score.toFixed(2)}</span>} hint="Deviation ÷ (1.4826 × MAD) of this cell's same-month history; flag at z ≥ 3" />
+            <Row k="Gas measured" v={<span data-testid="finding-value">{qty(f.measured.value, f.measured.unit)}</span>} hint="30-day median of valid near-real-time passes" />
+            <Row k="Usual level" v={qty(f.baselines.seasonal_ppb, f.measured.unit)} hint={f.baselines.seasonal_kind ?? ''} />
+            <Row k="Difference from usual" v={<span data-testid="finding-deviation">{sqty(f.baselines.seasonal_deviation_ppb, f.measured.unit)}</span>} />
+            <Row k="How unusual (score)" v={<span data-testid="finding-z">{f.model.score.toFixed(2)}</span>} hint="How many times bigger the difference is than this square's normal ups and downs; 3 or more counts as unusual" />
           </>
         )}
         {f.model.kind === 'supervised' && (
           <>
-            <Row k="Measured signal" v={<span data-testid="finding-signal" className="text-[11px]">{f.signal?.label ?? '—'}</span>} hint={f.signal ? `Rule: ${f.signal.rule}` : ''} />
+            <Row k="Methane vs normal" v={<span data-testid="finding-signal" className="text-[11px]">{f.signal?.label ?? '—'}</span>} hint={f.signal ? `Rule: ${f.signal.rule}` : ''} />
             {f.screening && (
-              <Row k="Screening outcome" v={<span data-testid="finding-screening" className="text-[11px]">{f.screening.label}</span>}
+              <Row k="Overall result" v={<span data-testid="finding-screening" className="text-[11px]">{f.screening.label}</span>}
                 hint={`${f.screening.meaning} ${f.screening.why.join('; ')}. ${f.screening.never}`} />
             )}
-            <Row k="Model output class" v={<span data-testid="finding-class" className="text-[11px]">{f.model.predicted_class}</span>} hint={`${f.model.name} ${f.model.version} · supervised plume classifier. A model pattern, not a measurement of elevated methane.`} />
+            <Row k="Computer says" v={<span data-testid="finding-class" className="text-[11px]">{plainClass(f.model.predicted_class)}</span>} hint={`${f.model.name} ${f.model.version} · supervised plume classifier. A model pattern, not a measurement of elevated methane.`} />
             {(f.model.input_validation?.outside_validated_conditions?.length ?? 0) > 0 && (
-              <Row k="Validated conditions" v={<span className="text-[11px]">Outside for {f.model.input_validation!.outside_validated_conditions.map((x) => FEATURE_LABEL[x] ?? x).join(', ')}</span>}
+              <Row k="Unusual inputs" v={<span className="text-[11px]">Outside the range the model was tested on: {f.model.input_validation!.outside_validated_conditions.map((x) => FEATURE_LABEL[x] ?? x).join(', ')}</span>}
                 hint="These inputs lie outside the 0.5–99.5 percentile range of the data the model was validated on, so its score is less reliable here." />
             )}
-            <Row k="Model plume score" v={<span data-testid="finding-probability">{fmtScore(f.model.plume_probability)}</span>} hint={`${f.model.probability_meaning ?? ''} Ranking score from 0 to 1, not a probability. Threshold ${fmtScore(f.model.threshold)}.`} />
+            <Row k="Computer score (0–1)" v={<span data-testid="finding-probability">{fmtScore(f.model.plume_probability)}</span>} hint={`${f.model.probability_meaning ?? ''} Ranking score from 0 to 1, not a probability. Threshold ${fmtScore(f.model.threshold)}.`} />
             {(f.model.contributions?.length ?? 0) > 0 && (
-              <Row k="Main factors" v={<span className="text-[11.5px]" data-testid="finding-factors">{f.model.contributions!.slice(0, 3).map((c) => `${FEATURE_LABEL[c.feature] ?? c.feature} ${c.contribution_log_odds > 0 ? '↑' : '↓'}`).join(' · ')}</span>} hint="Per-cell TreeSHAP contributions: ↑ pushes towards the plume class, ↓ away from it" />
+              <Row k="What drove the score" v={<span className="text-[11.5px]" data-testid="finding-factors">{f.model.contributions!.slice(0, 3).map((c) => `${FEATURE_LABEL[c.feature] ?? c.feature} ${c.contribution_log_odds > 0 ? '↑' : '↓'}`).join(' · ')}</span>} hint="Per-cell TreeSHAP contributions: ↑ pushes towards the plume class, ↓ away from it" />
             )}
           </>
         )}
         {f.model.kind === 'baseline'
           ? <Row k="Method" v={<span className="text-[11px]">{f.model.name} {f.model.version} · statistical baseline</span>} hint="No supervised model: no independent labelled events exist for this pollutant." />
           : <Row k={f.model.kind === 'supervised' ? 'Supplementary anomaly score' : 'Anomaly score (percentile)'} v={`${f.model.score.toFixed(4)} (${f.model.percentile?.toFixed(2) ?? '—'})`} hint="Isolation Forest decision score; lower is more unusual. Not a leak probability." />}
-        <Row k="Acquired" v={fmtUtc(f.observation.latest_overpass_utc)} />
-        <Row k="Processed" v={fmtUtc(f.observation.processing_utc ?? null)} hint={f.observation.product_id ?? ''} />
+        <Row k="Satellite passed over" v={fmtUtc(f.observation.latest_overpass_utc)} />
+        <Row k="Data processed" v={fmtUtc(f.observation.processing_utc ?? null)} hint={f.observation.product_id ?? ''} />
         <Row k="Data source" v={<span className="text-[11px]">Sentinel-5P TROPOMI · {f.observation.dataset ?? 'Google Earth Engine'}</span>} />
-        <Row k="Evidence quality" v={f.evidence_quality} />
+        <Row k="Data quality" v={f.evidence_quality} />
       </Section>
       {([
         ['What was observed?', pick(e.what_was_observed, e.what_it_means)],
@@ -1371,7 +1373,7 @@ function FindingPanel({ f, result, onThermal }: { f: LiveFinding; result: LiveRe
         <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Technical details</summary>
         <div className="mt-2">
           <Row k="Model" v={`${f.model.name} ${f.model.version}`} />
-          {f.model.kind === 'supervised' && f.model.supplementary && <Row k="Supplementary" v={`${f.model.supplementary.name} ${f.model.supplementary.version}`} />}
+          {f.model.kind === 'supervised' && f.model.supplementary && <Row k="Backup method" v={`${f.model.supplementary.name} ${f.model.supplementary.version}`} />}
           <Row k="Anomaly band" v={<span className="text-[11.5px]">{f.model.band}</span>} />
           {(f.model.missing_features?.length ?? 0) > 0 && <Row k="Missing features" v={<span className="text-[11.5px]">{f.model.missing_features!.join(', ')}</span>} hint="Handled as missing values by the model" />}
           {f.model.contributions?.map((c) => <Row key={`c-${c.feature}`} k={`contribution · ${c.feature}`} v={`${c.contribution_log_odds > 0 ? '+' : ''}${c.contribution_log_odds.toFixed(3)} (value ${c.value ?? '—'})`} />)}
@@ -1415,20 +1417,20 @@ function PlainSummary({ result }: { result: LiveResult }) {
   const scored = result.summary?.cells_scored ?? result.cells.length
   const v = result.verification
   let text: string
-  if (result.status === 'LIVE_DATA_UNAVAILABLE') text = `No new ${gas} observation could be retrieved for ${result.location.label}. Nothing was assessed, and no older data was substituted.`
-  else if (result.status === 'INSUFFICIENT_EVIDENCE') text = `${gas} over ${result.location.label} could not be assessed: ${result.insufficient_reason ?? 'the observation was too weak'}.`
-  else if (n === 0) text = `Sentinel-5P last observed ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. ${scored} area cells were checked and none is unusual for this time of year. This is not a clearance: emissions too small for a ${'27.75 km'} cell, or hidden by cloud, are not visible.`
+  if (result.status === 'LIVE_DATA_UNAVAILABLE') text = `We could not get new satellite data for ${gas} over ${result.location.label}. Nothing was checked, and older data was not used instead.`
+  else if (result.status === 'INSUFFICIENT_EVIDENCE') text = `${gas} over ${result.location.label} could not be checked: ${result.insufficient_reason ?? 'the satellite data was too poor'}. This does not mean there is no gas.`
+  else if (n === 0) text = `The satellite last measured ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. We checked ${scored} squares (about 28 km each) and none had more than its usual amount for this time of year. This is not an all-clear: small releases, or ones hidden by cloud, cannot be seen.`
   else {
     const e = result.findings.filter(isEnhancement).length
-    const measured = e === n ? `All ${n} assessed cell(s) are measurably above their usual level.`
-      : e === 0 ? `None of the ${n} assessed cell(s) is measurably above its usual level: these are model anomalies, not ${isMethane(result) ? 'methane ' : ''}enhancements.`
-      : `${e} of the ${n} assessed cells are measurably above their usual level; the other ${n - e} are model anomalies without an enhancement.`
-    text = `Sentinel-5P last observed ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. The model flagged ${flagged} of ${scored} cells${flagged > n ? `; the ${n} strongest were assessed in detail` : ''}. ${measured} After checking data quality, repeat observations, neighbouring cells, wind and independent sources, the assessment is: ${v?.summary ?? 'not yet assessed'}.`
+    const measured = e === n ? `In all ${n} of them, methane is clearly higher than usual.`
+      : e === 0 ? `In none of them is ${isMethane(result) ? 'methane' : 'the gas'} clearly higher than usual, so these are computer flags only.`
+      : `In ${e} of them, methane is clearly higher than usual; the other ${n - e} are computer flags only.`
+    text = `The satellite last measured ${gas} over ${result.location.label} on ${when}${age != null ? ` (${age.toFixed(1)} days ago)` : ''}. The computer flagged ${flagged} of ${scored} squares${flagged > n ? `; the ${n} strongest were checked in detail` : ''}. ${measured} After checking data quality, repeat sightings, nearby squares, wind and other satellites, the result is: ${v?.summary ?? 'not checked yet'}.`
   }
   return (
     <div data-testid="plain-summary">
       <div className="mb-1 flex flex-wrap items-center gap-2">
-        <span className="text-[11.5px] font-medium text-muted">Assessment</span>
+        <span className="text-[11.5px] font-medium text-muted">Result</span>
         {v && <ClassBadge code={v.classification} label={v.label} />}
       </div>
       <p className="text-[12.5px] leading-relaxed text-ink">{text}</p>
@@ -1478,11 +1480,11 @@ function PlaceName({ place, loading, lat, lon, testid }: { place: OsmPlace | nul
 }
 
 const HEADLINE: Record<LiveStatus, { title: (methane: boolean) => string; cls: string }> = {
-  ENHANCEMENT_DETECTED: { title: (m) => (m ? 'Methane enhancement detected' : 'Enhancement detected'), cls: 'border-amber-300 bg-amber-50 text-amber-700' },
-  MODEL_ANOMALY_NO_ENHANCEMENT: { title: (m) => `Model anomaly without ${m ? 'methane ' : ''}enhancement`, cls: 'border-slate-300 bg-mist/70 text-ink' },
-  NO_ENHANCEMENT_DETECTED: { title: () => 'No anomaly detected', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
-  INSUFFICIENT_EVIDENCE: { title: () => 'Insufficient evidence', cls: 'border-slate-300 bg-mist/70 text-ink' },
-  LIVE_DATA_UNAVAILABLE: { title: () => 'Insufficient evidence · satellite data unavailable', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
+  ENHANCEMENT_DETECTED: { title: (m) => (m ? 'More methane than normal found' : 'Higher-than-normal gas found'), cls: 'border-amber-300 bg-amber-50 text-amber-700' },
+  MODEL_ANOMALY_NO_ENHANCEMENT: { title: (m) => `Flagged by the computer, but ${m ? 'methane' : 'gas'} is not higher than normal`, cls: 'border-slate-300 bg-mist/70 text-ink' },
+  NO_ENHANCEMENT_DETECTED: { title: () => 'Nothing unusual found', cls: 'border-sky-300 bg-sky-50 text-sky-700' },
+  INSUFFICIENT_EVIDENCE: { title: () => 'Not enough data to tell', cls: 'border-slate-300 bg-mist/70 text-ink' },
+  LIVE_DATA_UNAVAILABLE: { title: () => 'No new satellite data available', cls: 'border-rose-300 bg-rose-50 text-rose-700' },
 }
 
 const isEnhancement = (f: LiveFinding) => (f.finding_type ? f.finding_type === 'ENHANCEMENT' : Boolean(f.signal?.enhanced))
@@ -1501,7 +1503,7 @@ function ResultHeadline({ result }: { result: LiveResult }) {
     <div className={`rounded-xl border p-3 ${h?.cls ?? 'border-line bg-mist text-ink'}`} data-testid="result-headline" data-status={result.status}>
       <div className="flex items-start justify-between gap-2">
         <div className="text-[15px] font-semibold leading-tight" data-testid="result-title">{h ? h.title(methane) : result.status}{count}</div>
-        <Badge cls={FRESH_STYLE[(fn?.state as keyof typeof FRESH_STYLE) ?? result.freshness] ?? FRESH_STYLE.DELAYED}>{fn?.state ?? result.freshness}</Badge>
+        <Badge cls={FRESH_STYLE[(fn?.state as keyof typeof FRESH_STYLE) ?? result.freshness] ?? FRESH_STYLE.DELAYED}>{plainFreshness(fn?.state ?? result.freshness)}</Badge>
       </div>
       {(result.status === 'ENHANCEMENT_DETECTED' || result.status === 'MODEL_ANOMALY_NO_ENHANCEMENT') && (
         <p className="mt-1 text-[12px] leading-snug opacity-90" data-testid="result-headline-text">{result.headline}</p>
@@ -1531,9 +1533,9 @@ function signalNote(f: LiveFinding): string | null {
   const s = f.signal
   if (!s || s.enhanced) return null
   const gas = isMethane(f) ? 'Methane' : 'The measured column'
-  if (s.code === 'NOT_ELEVATED') return `${gas} here is not above its usual level. The model flagged the cell for other factors (neighbouring cells, recent change, weather), not for higher methane.`
-  if (s.code === 'WITHIN_UNCERTAINTY') return `${gas} is only ${s.deviation?.toFixed(1)} ppb above its usual level, inside twice the ±${s.uncertainty?.toFixed(1)} ppb measurement uncertainty, so it is not a measurable enhancement.`
-  return 'No seasonal baseline exists for this cell, so an enhancement cannot be established.'
+  if (s.code === 'NOT_ELEVATED') return `${gas} here is not above its usual level. The computer flagged this square for other reasons (its neighbours, a recent change, or the weather), not because methane is higher.`
+  if (s.code === 'WITHIN_UNCERTAINTY') return `${gas} is only ${s.deviation?.toFixed(1)} ppb above its usual level. The satellite can be off by about ±${s.uncertainty?.toFixed(1)} ppb, so this is too small to be sure.`
+  return 'There is no record of the usual level for this square, so we cannot say whether methane is higher.'
 }
 
 function AnomalyRow({ f, active, onSelect }: { f: LiveFinding; active: boolean; onSelect: (ref: string) => void }) {
@@ -1574,12 +1576,12 @@ function AnomalyLocations({ result, selected, onSelect }: { result: LiveResult; 
   if (result.findings.length === 0) return null
   const methane = isMethane(result)
   const groups = [
-    { key: 'ENHANCEMENT', title: methane ? 'Methane enhancement' : 'Enhancement above the seasonal baseline', sub: 'Measured above the usual level for this place and month, beyond the measurement uncertainty', items: result.findings.filter(isEnhancement) },
-    { key: 'MODEL_ANOMALY', title: `Model anomaly without ${methane ? 'methane ' : ''}enhancement`, sub: 'Flagged by the model, but the measured value is not above its usual level beyond the uncertainty. Kept for transparency.', items: result.findings.filter((f) => !isEnhancement(f)) },
+    { key: 'ENHANCEMENT', title: methane ? 'More methane than normal' : 'Higher than normal', sub: 'The satellite measured clearly more than usual for this place and time of year', items: result.findings.filter(isEnhancement) },
+    { key: 'MODEL_ANOMALY', title: `Computer flag only (${methane ? 'methane' : 'gas'} not higher than normal)`, sub: 'The computer picked these out, but the measured amount is not clearly higher than usual. Shown so nothing is hidden.', items: result.findings.filter((f) => !isEnhancement(f)) },
   ].filter((g) => g.items.length > 0)
   return (
     <section className="rounded-xl border border-line/70 bg-white/75 p-3" data-testid="live-findings">
-      <h3 className="mb-2 text-[13px] font-semibold text-ink">Flagged locations</h3>
+      <h3 className="mb-2 text-[13px] font-semibold text-ink">Places the satellite flagged</h3>
       <div className="space-y-3">
         {groups.map((g) => (
           <div key={g.key} data-group={g.key}>
@@ -1599,6 +1601,59 @@ function AnomalyLocations({ result, selected, onSelect }: { result: LiveResult; 
       </p>
     </section>
   )
+}
+
+/** Plumes photographed by high-resolution satellites in the investigated area, in plain English (backend plume_catalogue.py). */
+function DetectedPlumesCard({ dp }: { dp: NonNullable<LiveResult['detected_plumes']> }) {
+  const [showAll, setShowAll] = useState(false)
+  const [open, setOpen] = useState<number | null>(null)
+  if (dp.error) {
+    return <section className="rounded-xl border border-line/70 bg-white/75 p-3 text-[12px] text-muted" data-testid="detected-plumes">{dp.error}</section>
+  }
+  const sites = dp.sites ?? []
+  const shown = showAll ? sites : sites.slice(0, 6)
+  const found = (dp.counts?.plumes ?? 0) > 0
+  return (
+    <section className={`rounded-xl border p-3 ${found ? 'border-rose-200 bg-rose-50/50' : 'border-line/70 bg-white/75'}`} data-testid="detected-plumes">
+      <div className="text-[11.5px] font-medium text-muted">Methane plumes photographed in this area</div>
+      <p className="mt-1 text-[13px] font-semibold leading-snug text-ink" data-testid="detected-plumes-headline">{dp.headline}</p>
+      {shown.length > 0 && (
+        <ol className="mt-2 space-y-1.5" data-testid="detected-plume-sites">
+          {shown.map((s, i) => (
+            <li key={`${s.lat},${s.lon}`} className="rounded-lg border border-line/60 bg-white/80 p-2">
+              <button type="button" className="w-full text-left text-[12px] leading-snug text-ink" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+                <span className="font-semibold">{i + 1}.</span> {s.sentence}
+                <span className="ml-1 text-[11px] text-sky-700">{open === i ? 'Hide' : 'Details'}</span>
+              </button>
+              {open === i && (
+                <ul className="mt-1.5 space-y-0.5 border-t border-line/50 pt-1.5 text-[11.5px] text-ink/85">
+                  {s.plumes.map((p) => (
+                    <li key={p.id}>{fmtPlumeDate(p.date)} · {p.emission_text} · seen by {p.instrument === 'tan' ? 'Tanager' : p.instrument === 'emi' ? 'NASA EMIT' : (p.instrument ?? 'unknown instrument')} · {p.lat.toFixed(4)}, {p.lon.toFixed(4)}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {sites.length > 6 && (
+        <button type="button" className="mt-1.5 text-[11.5px] font-medium text-sky-700" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Show fewer sites' : `Show all ${sites.length} sites`}
+        </button>
+      )}
+      {(dp.points?.length ?? 0) > 0 && (
+        <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-ink" data-testid="detected-plumes-points">
+          {dp.points!.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+      {dp.absence_note && <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">{dp.absence_note}</p>}
+    </section>
+  )
+}
+
+function fmtPlumeDate(d: string) {
+  const x = new Date(`${d}T00:00:00Z`)
+  return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 function PlainSummaryCard({ result }: { result: LiveResult }) {

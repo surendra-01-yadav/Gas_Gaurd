@@ -1,3 +1,4 @@
+import { SEVERITY_PLAIN, plainClass, plainFreshness } from '../plain'
 /**
  * Right-side intelligence panel for a selected anomaly ("Methane Anomaly – 3D Thermal View"). Compact: key facts and the
  * active view's controls first, details in collapsible sections. Every value comes from the stored live result or the
@@ -177,25 +178,25 @@ export default function AnomalyCard({
         <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[12.5px] font-semibold tracking-tight text-ink" title={f.place?.display_name ?? undefined} data-testid="anomaly-card-place">
-            {f.place?.found && f.place.name ? f.place.name : f.finding_type === 'MODEL_ANOMALY' ? 'Model anomaly – 3D view' : 'Methane Anomaly – 3D Thermal View'}
+            {f.place?.found && f.place.name ? f.place.name : f.finding_type === 'MODEL_ANOMALY' ? 'Flagged area – 3D view' : 'Extra methane – 3D view'}
           </div>
           <div className="truncate font-mono text-[10px] text-muted">{f.ref} · {f.place?.found ? `${f.lat.toFixed(4)}, ${f.lon.toFixed(4)}` : result.id}</div>
         </div>
-        {onStreet && <button className="icon-btn h-6 w-6" onClick={onStreet} data-camera="street" aria-label="Ground-level context" title="Ground-level context near the anomaly"><Camera size={13} /></button>}
+        {onStreet && <button className="icon-btn h-6 w-6" onClick={onStreet} data-camera="street" aria-label="Street view nearby" title="See the ground near this spot"><Camera size={13} /></button>}
         {onSnapshot && (
           <button className="icon-btn h-6 w-6" onClick={() => void takeSnapshot()} data-testid="snapshot" data-state={snap}
             aria-label="Add this view to the report" title={snap === 'idle' ? 'Add this view to the investigation PDF report' : snapMsg}>
             {snap === 'saving' ? <Loader2 size={13} className="animate-spin" /> : snap === 'saved' ? <Check size={13} className="text-emerald-400" /> : <ImagePlus size={13} className={snap === 'error' ? 'text-rose-400' : ''} />}
           </button>
         )}
-        <button className="icon-btn h-6 w-6" onClick={onRecentre} aria-label="Fly to anomaly" title="Fly to anomaly"><Crosshair size={13} /></button>
+        <button className="icon-btn h-6 w-6" onClick={onRecentre} aria-label="Zoom to this spot" title="Zoom to this spot"><Crosshair size={13} /></button>
         <button className="icon-btn h-6 w-6" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Collapse' : 'Expand'} aria-expanded={open}>
           <ChevronDown size={13} className={`transition-transform ${open ? '' : '-rotate-90'}`} />
         </button>
         <button className="icon-btn h-6 w-6" onClick={onClose} aria-label="Close anomaly view" title={['cutaway', 'section', 'thermal'].includes(view) ? 'Back to the overview' : 'Deselect'}><X size={13} /></button>
       </div>
       <div className="flex gap-0.5 border-b border-line px-1.5 py-1" role="tablist" aria-label="Anomaly view">
-        {([['cutaway', '3D View'], ['section', 'Cross-Section'], ['thermal', 'Thermal Map']] as const).map(([k, l]) => (
+        {([['cutaway', '3D view'], ['section', 'Slice view'], ['thermal', 'Heat map']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} data-anomaly-view={k} onClick={() => onView(k)}
             className={`flex-1 whitespace-nowrap rounded-md px-1 py-1 text-[11px] font-semibold transition-colors ${view === k ? 'bg-sky-100 text-sky-800 ring-1 ring-sky-400/30' : 'text-muted hover:bg-mist hover:text-ink'}`}>
             {l}
@@ -208,12 +209,12 @@ export default function AnomalyCard({
             <div data-testid="mode-3d">
               <DeviationLegend S={S} positiveOnly />
               <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
-                <span><b className="font-semibold text-emerald-700">MEASURED</b> <span className="text-muted">footprint · deviation · terrain</span></span>
-                <span><b className="font-semibold text-amber-700">ILLUSTRATIVE</b> <span className="text-muted">vertical structure</span></span>
-                <span><b className="font-semibold text-sky-700">{wind && windFrame ? 'MODELLED' : 'NO WIND'}</b> <span className="text-muted">{wind && windFrame ? `lean ${f.wind.speed_ms!.toFixed(1)} m/s from ${compass(f.wind.direction_from_deg)}` : wind ? 'record not for this frame' : 'no lean drawn'}</span></span>
+                <span><b className="font-semibold text-emerald-700">Measured</b> <span className="text-muted">area, extra methane, ground shape</span></span>
+                <span><b className="font-semibold text-amber-700">Drawn for illustration</b> <span className="text-muted">plume height and shape</span></span>
+                <span><b className="font-semibold text-sky-700">{wind && windFrame ? 'Weather model' : 'No wind data'}</b> <span className="text-muted">{wind && windFrame ? `wind ${f.wind.speed_ms!.toFixed(1)} m/s from the ${compass(f.wind.direction_from_deg)}` : wind ? 'wind is for a different date' : 'plume drawn upright'}</span></span>
               </div>
-              {site == null && <div className="mt-1 text-[10px] text-amber-700" data-testid="no-site-observation">No observation of this footprint in the selected frame: no volume is drawn.</div>}
-              {site != null && (site.seasonal_deviation_ppb ?? 0) <= 0 && <div className="mt-1 text-[10px] text-amber-700">The footprint is at or below its seasonal baseline in this frame ({(site.seasonal_deviation_ppb ?? 0).toFixed(1)} ppb): no volume is drawn.</div>}
+              {site == null && <div className="mt-1 text-[10px] text-amber-700" data-testid="no-site-observation">The satellite has no reading for this square on the chosen date, so nothing is drawn.</div>}
+              {site != null && (site.seasonal_deviation_ppb ?? 0) <= 0 && <div className="mt-1 text-[10px] text-amber-700">Methane here is not higher than usual on this date ({(site.seasonal_deviation_ppb ?? 0).toFixed(1)} ppb), so nothing is drawn.</div>}
             </div>
           )}
           {view === 'section' && (
@@ -221,7 +222,7 @@ export default function AnomalyCard({
               <DeviationLegend S={S} />
               {section && onSection && (
                 <div className="mt-1.5 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-[11px]">
-                  <span className="text-muted">Orientation</span>
+                  <span className="text-muted">Direction</span>
                   <select className="h-6 rounded-md border border-line bg-white px-1 text-[11px] text-ink" data-testid="section-azimuth" value={section.azimuthDeg}
                     onChange={(e) => onSection({ ...section, azimuthDeg: Number(e.target.value) })}>
                     <option value={90}>West – East</option>
@@ -230,14 +231,14 @@ export default function AnomalyCard({
                     <option value={135}>NW – SE</option>
                     {wind && f.wind.direction_from_deg != null && <option value={Math.round(((f.wind.direction_from_deg + 180) % 180))}>Along the wind</option>}
                   </select>
-                  <span className="text-muted">Offset</span>
+                  <span className="text-muted">Shift</span>
                   <label className="flex items-center gap-2">
                     <input type="range" min={-20} max={20} step={1} value={offset} onChange={(e) => setOffset(Number(e.target.value))} data-testid="section-offset" aria-label="Transect offset (km)" className="h-1 flex-1 accent-sky-400" />
                     <span className="w-11 text-right tabular-nums text-ink">{offset > 0 ? '+' : ''}{offset} km</span>
                   </label>
                 </div>
               )}
-              <p className="mt-1 text-[10px] leading-snug text-slate-500">Each step is one measured 27.75 km cell crossed by the transect; gaps have no observation. Column measurement: no vertical or underground structure.</p>
+              <p className="mt-1 text-[10px] leading-snug text-slate-500">Each step is one 28 km satellite square along the line; gaps mean no reading. The satellite measures the whole air column, so this does not show height or anything underground.</p>
             </div>
           )}
           {view === 'thermal' && (
@@ -245,11 +246,11 @@ export default function AnomalyCard({
               <DeviationLegend S={S} />
               {display && onDisplay && (
                 <div className="mt-1.5 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 text-[11px]">
-                  <span className="text-muted">Field</span>
-                  <Seg testid="thermal-style" value={display.thermalStyle} options={[['cells', 'Measured cells'], ['interpolated', 'Interpolated']]} onChange={(s) => onDisplay({ ...display, thermalStyle: s })} />
-                  <span className="text-muted">Basemap</span>
-                  <Seg testid="thermal-basemap" value={display.basemap} options={[['satellite', 'Satellite'], ['dark', 'Overlay only']]} onChange={(s) => onDisplay({ ...display, basemap: s })} />
-                  <span className="text-muted">Opacity</span>
+                  <span className="text-muted">Show</span>
+                  <Seg testid="thermal-style" value={display.thermalStyle} options={[['cells', 'Measured squares'], ['interpolated', 'Smoothed']]} onChange={(s) => onDisplay({ ...display, thermalStyle: s })} />
+                  <span className="text-muted">Background</span>
+                  <Seg testid="thermal-basemap" value={display.basemap} options={[['satellite', 'Satellite photo'], ['dark', 'Colours only']]} onChange={(s) => onDisplay({ ...display, basemap: s })} />
+                  <span className="text-muted">See-through</span>
                   <label className="flex items-center gap-2">
                     <input type="range" min="0.2" max="1" step="0.05" value={display.thermalOpacity} data-testid="thermal-opacity" aria-label="Thermal map opacity"
                       onChange={(e) => onDisplay({ ...display, thermalOpacity: Number(e.target.value) })} className="h-1 flex-1 accent-sky-400" />
@@ -258,21 +259,21 @@ export default function AnomalyCard({
                 </div>
               )}
               <div className="mt-1.5 grid grid-cols-2 gap-1">
-                <Metric k="Measured cells" v={sceneInfo?.fieldCells ?? '—'} sub="0.25° Sentinel-5P cells of the selected frame within 60 km (each labelled with its deviation)" />
-                <Metric k="Range in frame" v={sceneInfo?.fieldMin != null && sceneInfo.fieldMax != null ? `${fmtPpb(sceneInfo.fieldMin)} … ${fmtPpb(sceneInfo.fieldMax)}` : '—'} sub="Lowest and highest measured cell deviation (ppb)" />
+                <Metric k="Squares measured" v={sceneInfo?.fieldCells ?? '—'} sub="Satellite squares (28 km each) within 60 km on the chosen date" />
+                <Metric k="Lowest to highest" v={sceneInfo?.fieldMin != null && sceneInfo.fieldMax != null ? `${fmtPpb(sceneInfo.fieldMin)} … ${fmtPpb(sceneInfo.fieldMax)}` : '—'} sub="Least and most extra methane among these squares (parts per billion)" />
               </div>
-              {display?.thermalStyle === 'interpolated' && <p className="mt-1 text-[10px] leading-snug text-amber-700">Interpolated between cell centres (Gaussian, σ 14 km): a smoothing of {sceneInfo?.fieldCells ?? 'few'} measurements, not additional data.</p>}
+              {display?.thermalStyle === 'interpolated' && <p className="mt-1 text-[10px] leading-snug text-amber-700">Smoothed between square centres to make it easier to read. It is based on {sceneInfo?.fieldCells ?? 'a few'} measurements; no new data is added.</p>}
             </div>
           )}
 
           <div className="mt-2 grid grid-cols-2 gap-1" data-testid="anomaly-metrics">
-            <Metric k="Measured signal" v={<span data-testid="anomaly-card-signal" data-signal={f.signal?.code}>{f.signal ? (f.signal.enhanced ? 'Enhancement' : f.signal.code === 'NOT_ELEVATED' ? 'Not elevated' : f.signal.code === 'WITHIN_UNCERTAINTY' ? 'Within uncertainty' : 'No baseline') : '—'}</span>} sub={f.signal ? `${f.signal.label}. Rule: ${f.signal.rule}` : 'Not classified'} />
-            <Metric k="Model severity" v={<span className={`rounded px-1.5 py-[1px] text-[10.5px] font-bold uppercase ring-1 ${SEV_CLS[sev] ?? SEV_CLS.low}`}>{sev}</span>} sub="Severity of the model flag (ranking score), not of the measured methane and not a leak probability" />
-            <Metric k="Deviation at site" v={site?.seasonal_deviation_ppb != null ? `${fmtPpb(site.seasonal_deviation_ppb)} ppb` : 'no observation'} sub={frame ? `${frame.label}: footprint cell minus its seasonal baseline` : undefined} />
-            <Metric k="XCH₄ at site" v={site ? `${site.value_ppb.toFixed(1)} ppb` : '—'} sub="Measured column-averaged methane of the footprint cell in the selected frame" />
-            <Metric k="Observation" v={frame ? (frame.kind === 'monthly' ? frame.date.slice(0, 7) : `to ${frame.date.slice(0, 10)}`) : (f.observation.latest_overpass_utc ?? '').slice(0, 10) || '—'} sub={frame?.label} />
-            <Metric k="Coordinates" v={<span className="font-mono text-[11px]">{f.lat.toFixed(4)}, {f.lon.toFixed(4)}</span>} sub="Centre of the 27.75 km analysed cell" />
-            <Metric k="Model" v={<span className="text-[11px]">{f.model.name} {f.model.version}</span>} sub={f.model.kind === 'supervised' ? 'Experimental supervised model' : 'Statistical baseline'} />
+            <Metric k="Methane vs normal" v={<span data-testid="anomaly-card-signal" data-signal={f.signal?.code}>{f.signal ? (f.signal.enhanced ? 'Higher' : f.signal.code === 'NOT_ELEVATED' ? 'Not higher' : f.signal.code === 'WITHIN_UNCERTAINTY' ? 'Too small to tell' : 'No normal level') : '—'}</span>} sub={f.signal ? `${f.signal.label}: compared with this square's usual level at this time of year, allowing for measuring error.` : 'Not checked'} />
+            <Metric k="Computer flag" v={<span className={`rounded px-1.5 py-[1px] text-[10.5px] font-bold ring-1 ${SEV_CLS[sev] ?? SEV_CLS.low}`}>{SEVERITY_PLAIN[sev] ?? sev}</span>} sub="How strongly the computer model picked this square out. It is not the amount of gas and not the chance of a leak." />
+            <Metric k="Extra methane" v={site?.seasonal_deviation_ppb != null ? `${fmtPpb(site.seasonal_deviation_ppb)} ppb` : 'no reading'} sub={`${frame ? `${frame.label}: ` : ''}methane here minus its usual level for this time of year (parts per billion)`} />
+            <Metric k="Methane measured" v={site ? `${site.value_ppb.toFixed(1)} ppb` : '—'} sub="Average methane in the air above this square, in parts per billion (normal is about 1,900–1,960)" />
+            <Metric k="Satellite date" v={frame ? (frame.kind === 'monthly' ? frame.date.slice(0, 7) : `to ${frame.date.slice(0, 10)}`) : (f.observation.latest_overpass_utc ?? '').slice(0, 10) || '—'} sub={frame?.label} />
+            <Metric k="Coordinates" v={<span className="font-mono text-[11px]">{f.lat.toFixed(4)}, {f.lon.toFixed(4)}</span>} sub="Centre of the 28 km satellite square" />
+            <Metric k="Computer model" v={<span className="text-[11px]">{f.model.name} {f.model.version}</span>} sub={f.model.kind === 'supervised' ? 'Learned from past plume photos; makes many mistakes, so treat it as a hint' : 'Simple comparison with past readings'} />
           </div>
 
           {(view === 'cutaway' || view === 'section') && (
@@ -331,28 +332,30 @@ export default function AnomalyCard({
             </div>
           )}
 
-          <Section title="Investigation measurement" open={sec.measure} onToggle={() => setSec((s) => ({ ...s, measure: !s.measure }))}>
-            {value != null && <Row k={methane ? 'XCH₄ (30-day median)' : 'Column (30-day median)'} v={`${fmt(value, methane ? 1 : 3)} ${unit}`} />}
-            {f.baselines.seasonal_ppb != null && <Row k="Seasonal baseline" v={`${fmt(f.baselines.seasonal_ppb, methane ? 1 : 3)} ${unit}`} />}
-            {dev != null && <Row k="Deviation" v={<span className={dev > 0 ? 'text-orange-700' : 'text-sky-700'}>{dev > 0 ? '+' : ''}{fmt(dev, methane ? 1 : 3)} {unit}</span>} />}
-            <Row k="Wind" v={wind ? `${f.wind.speed_ms!.toFixed(1)} m/s from ${compass(f.wind.direction_from_deg)} · modelled` : 'not available'} />
+          <Section title="What the satellite measured" open={sec.measure} onToggle={() => setSec((s) => ({ ...s, measure: !s.measure }))}>
+            {value != null && <Row k={methane ? 'Methane (middle of last 30 days)' : 'Gas level (middle of last 30 days)'} v={`${fmt(value, methane ? 1 : 3)} ${unit}`} />}
+            {f.baselines.seasonal_ppb != null && <Row k="Usual level for this time of year" v={`${fmt(f.baselines.seasonal_ppb, methane ? 1 : 3)} ${unit}`} />}
+            {dev != null && <Row k="Difference from usual" v={<span className={dev > 0 ? 'text-orange-700' : 'text-sky-700'}>{dev > 0 ? '+' : ''}{fmt(dev, methane ? 1 : 3)} {unit}</span>} />}
+            <Row k="Wind" v={wind ? `${f.wind.speed_ms!.toFixed(1)} m/s from the ${compass(f.wind.direction_from_deg)} (weather model)` : 'not available'} />
+            {f.wind.temperature_c != null && <Row k="Temperature" v={`${f.wind.temperature_c.toFixed(1)} °C (weather model)`} />}
+            {f.wind.relative_humidity_pct != null && <Row k="Humidity" v={`${Math.round(f.wind.relative_humidity_pct)}% (weather model)`} />}
           </Section>
 
-          <Section title="Evidence & model" open={sec.evidence} onToggle={() => setSec((s) => ({ ...s, evidence: !s.evidence }))} testid="evidence-section">
-            {f.screening && <Row k="Screening" v={<span className="font-medium text-slate-800" data-testid="card-screening">{f.screening.label}</span>} sub={`${f.screening.why.join('; ')}. ${f.screening.never}`} />}
-            {v && <Row k="Verification" v={<span className="font-medium text-amber-700">{v.label}</span>} sub={v.why} />}
-            {plume && <Row k="Carbon Mapper / EMIT" v={<span className="text-[11px]">{plume.finding.toLowerCase()}</span>} sub={plume.detail} />}
-            {methane && f.cams.record && <Row k="CAMS (model)" v={`${f.cams.record.value} ppb · ${f.cams.record.period}`} sub={f.cams.note} />}
-            {v && <Row k="Supporting" v={<span className="text-[11px]">{v.supporting.length ? v.supporting.join(', ') : 'none'}</span>} />}
+          <Section title="Checks and computer result" open={sec.evidence} onToggle={() => setSec((s) => ({ ...s, evidence: !s.evidence }))} testid="evidence-section">
+            {f.screening && <Row k="Overall result" v={<span className="font-medium text-slate-800" data-testid="card-screening">{f.screening.label}</span>} sub={`${f.screening.why.join('; ')}. ${f.screening.never}`} />}
+            {v && <Row k="Evidence check" v={<span className="font-medium text-amber-700">{v.label}</span>} sub={v.why} />}
+            {plume && <Row k="Sharper satellites" v={<span className="text-[11px]">{plume.finding.toLowerCase()}</span>} sub={plume.detail} />}
+            {methane && f.cams.record && <Row k="Forecast model (CAMS)" v={`${f.cams.record.value} ppb · ${f.cams.record.period}`} sub={f.cams.note} />}
+            {v && <Row k="Evidence for it" v={<span className="text-[11px]">{v.supporting.length ? v.supporting.join(', ') : 'none'}</span>} />}
             {f.model.kind === 'supervised' && f.model.plume_probability != null && (
-              <Row k="Plume score (0–1)" v={`${f.model.plume_probability.toFixed(3)}${f.model.threshold != null ? ` / thr ${f.model.threshold.toFixed(3)}` : ''}`} sub="Ranking score, not a probability; the colour scale is unrelated to this threshold" />
+              <Row k="Computer score (0–1)" v={`${f.model.plume_probability.toFixed(3)}${f.model.threshold != null ? ` (flag above ${f.model.threshold.toFixed(3)})` : ''}`} sub="Higher means more worth checking. It is not the chance that a leak exists." />
             )}
-            {f.model.predicted_class && <Row k="Classification" v={<span className="text-[11px]">{f.model.predicted_class}</span>} />}
-            {(town || result.location.state) && <Row k="Area" v={town ? `${town.name}${town.district ? `, ${town.district}` : ''} · ${town.distance_km} km` : result.location.state} />}
-            {f.observation.latest_overpass_utc && <Row k="Latest overpass" v={f.observation.latest_overpass_utc.slice(0, 16).replace('T', ' ') + ' UTC'} />}
-            {fresh?.state && <Row k="Freshness" v={`${fresh.state}${fresh.age_days != null ? ` · ${fresh.age_days.toFixed(1)} d` : ''}`} />}
+            {f.model.predicted_class && <Row k="Computer says" v={<span className="text-[11px]">{plainClass(f.model.predicted_class)}</span>} />}
+            {(town || result.location.state) && <Row k="Nearest town" v={town ? `${town.name}${town.district ? `, ${town.district}` : ''} · ${town.distance_km} km` : result.location.state} />}
+            {f.observation.latest_overpass_utc && <Row k="Satellite passed over" v={f.observation.latest_overpass_utc.slice(0, 16).replace('T', ' ') + ' UTC'} />}
+            {fresh?.state && <Row k="How old the data is" v={`${plainFreshness(fresh.state)}${fresh.age_days != null ? ` · ${fresh.age_days.toFixed(1)} days old` : ''}`} />}
           </Section>
-          <p className="mt-1.5 text-[10px] leading-snug text-slate-500">Severity is the investigation's model result; colours show the measured seasonal deviation of the selected frame. An atmospheric anomaly is not a confirmed leak.</p>
+          <p className="mt-1.5 text-[10px] leading-snug text-slate-500">Colours show how much more methane than usual each square had on the chosen date. Extra methane is a lead to check, not a confirmed leak.</p>
         </div>
       )}
     </div>

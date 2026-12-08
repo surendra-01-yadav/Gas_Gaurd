@@ -2230,6 +2230,9 @@ if _FRONTEND_DIST and Path(_FRONTEND_DIST, "index.html").is_file():
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not found")
         target = (_DIST / full_path).resolve()
-        if full_path and target.is_file() and _DIST in target.parents:
-            return FileResponse(target)
-        return FileResponse(_DIST / "index.html")  # client-side routes (/live, /investigations, ...)
+        if full_path and target.is_file() and _DIST in target.parents and target.name != "index.html":
+            # Vite file names carry a content hash, so they never change and can be cached for good
+            hashed = full_path.startswith("assets/")
+            return FileResponse(target, headers={"Cache-Control": "public, max-age=31536000, immutable"} if hashed else None)
+        # index.html must never be reused from a browser cache: after a deploy it points at the new asset files
+        return FileResponse(_DIST / "index.html", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
